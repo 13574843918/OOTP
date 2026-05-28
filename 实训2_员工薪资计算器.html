@@ -1,0 +1,2776 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>实训 2：员工薪资计算器 —— 完整指导手册</title>
+<style>
+  :root {
+    --primary: #2563eb;
+    --primary-light: #3b82f6;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --text: #1e293b;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    --accent-green: #22c55e;
+    --accent-yellow: #eab308;
+    --accent-red: #ef4444;
+    --code-bg: #1e293b;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.8;
+    font-size: 15px;
+  }
+  /* ===== TOP NAV ===== */
+  .top-nav {
+    position: sticky; top: 0; z-index: 100;
+    background: var(--primary);
+    color: #fff;
+    padding: 12px 24px;
+    display: flex; align-items: center; gap: 16px;
+    box-shadow: 0 2px 8px rgba(37,99,235,.3);
+  }
+  .top-nav h1 {
+    font-size: 18px; font-weight: 600; flex: 1;
+  }
+  .top-nav .badge {
+    background: rgba(255,255,255,.2);
+    padding: 4px 12px; border-radius: 20px;
+    font-size: 13px;
+  }
+  .toc-toggle {
+    background: rgba(255,255,255,.15);
+    border: none; color: #fff; padding: 6px 14px;
+    border-radius: 6px; cursor: pointer; font-size: 14px;
+  }
+  .toc-toggle:hover { background: rgba(255,255,255,.25); }
+
+  /* ===== SIDEBAR TOC ===== */
+  .sidebar {
+    position: fixed; left: -320px; top: 56px; bottom: 0;
+    width: 300px; background: var(--card);
+    border-right: 1px solid var(--border);
+    overflow-y: auto; transition: left .3s;
+    z-index: 90; padding: 16px 0;
+  }
+  .sidebar.open { left: 0; }
+  .sidebar .toc-title {
+    font-size: 13px; font-weight: 600;
+    color: var(--text-muted); text-transform: uppercase;
+    letter-spacing: 1px; padding: 8px 20px;
+  }
+  .sidebar a {
+    display: block; padding: 6px 20px;
+    color: var(--text); text-decoration: none;
+    font-size: 14px; border-left: 3px solid transparent;
+    transition: all .15s;
+  }
+  .sidebar a:hover { background: #f1f5f9; color: var(--primary); }
+  .sidebar a.l2 { padding-left: 36px; font-size: 13px; }
+  .sidebar a.l3 { padding-left: 52px; font-size: 12px; color: var(--text-muted); }
+  .sidebar a.active { border-left-color: var(--primary); color: var(--primary); font-weight: 500; }
+  .overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.3);
+    z-index: 80; display: none;
+  }
+  .overlay.show { display: block; }
+
+  /* ===== MAIN CONTENT ===== */
+  .container {
+    max-width: 900px; margin: 0 auto;
+    padding: 32px 24px 80px;
+  }
+
+  /* ===== COVER ===== */
+  .cover {
+    background: linear-gradient(135deg, #1e40af, #3b82f6);
+    color: #fff; border-radius: 16px;
+    padding: 48px 40px; margin-bottom: 40px;
+    text-align: center;
+  }
+  .cover h2 { font-size: 28px; margin-bottom: 8px; }
+  .cover .subtitle { font-size: 16px; opacity: .8; margin-bottom: 24px; }
+  .cover .info-grid {
+    display: flex; flex-wrap: wrap; gap: 16px; justify-content: center;
+  }
+  .cover .info-item {
+    background: rgba(255,255,255,.12);
+    padding: 8px 18px; border-radius: 20px;
+    font-size: 14px;
+  }
+
+  /* ===== CHAPTERS ===== */
+  .chapter {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 32px 36px;
+    margin-bottom: 24px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.06);
+    border: 1px solid var(--border);
+  }
+  .chapter h2 {
+    font-size: 22px; font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+  }
+  .chapter h3 {
+    font-size: 18px; font-weight: 600;
+    margin: 24px 0 12px;
+    color: #1e293b;
+  }
+  .chapter h4 {
+    font-size: 16px; font-weight: 600;
+    margin: 20px 0 10px;
+    color: #334155;
+  }
+  .chapter p { margin-bottom: 12px; }
+  .chapter ul, .chapter ol { margin: 8px 0 12px 24px; }
+  .chapter li { margin-bottom: 4px; }
+
+  /* ===== TABLES ===== */
+  table {
+    width: 100%; border-collapse: collapse;
+    margin: 12px 0 20px;
+    font-size: 14px;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 10px 14px; text-align: left;
+  }
+  th {
+    background: #f1f5f9;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  tr:hover td { background: #f8fafc; }
+
+  /* ===== CODE ===== */
+  pre {
+    background: var(--code-bg);
+    color: #e2e8f0;
+    padding: 16px 20px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-family: "JetBrains Mono", "Fira Code", "Cascadia Code", "Consolas", monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 12px 0 16px;
+  }
+  code {
+    font-family: "JetBrains Mono", "Fira Code", "Cascadia Code", "Consolas", monospace;
+    font-size: 13px;
+  }
+  p code, li code {
+    background: #f1f5f9;
+    padding: 2px 6px;
+    border-radius: 4px;
+    color: #dc2626;
+  }
+  /* Java syntax highlight (lightweight) */
+  .kw { color: #c792ea; }    /* keyword */
+  .tp { color: #82aaff; }    /* type */
+  .cm { color: #546e7a; font-style: italic; } /* comment */
+  .str { color: #c3e88d; }  /* string */
+  .num { color: #f78c6c; }  /* number */
+  .an { color: #ffcb6b; }   /* annotation */
+
+  /* ===== CALLOUTS ===== */
+  .callout {
+    padding: 14px 18px;
+    border-radius: 8px;
+    margin: 16px 0;
+    font-size: 14px;
+    border-left: 4px solid;
+  }
+  .callout.info { background: #eff6ff; border-left-color: var(--primary); }
+  .callout.warn { background: #fefce8; border-left-color: var(--accent-yellow); }
+  .callout.danger { background: #fef2f2; border-left-color: var(--accent-red); }
+  .callout.success { background: #f0fdf4; border-left-color: var(--accent-green); }
+
+  /* ===== PRIORITY BADGES ===== */
+  .p-high { color: #dc2626; font-weight: 600; }
+  .p-mid { color: #ca8a04; font-weight: 600; }
+  .p-low { color: #16a34a; font-weight: 600; }
+
+  /* ===== CONSOLE OUTPUT ===== */
+  .console {
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 16px 20px;
+    border-radius: 8px;
+    font-family: "Consolas", monospace;
+    font-size: 13px;
+    line-height: 1.5;
+    margin: 12px 0 16px;
+    white-space: pre;
+    overflow-x: auto;
+  }
+
+  /* ===== UML (移入章节内联 style) ===== */
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 768px) {
+    .container { padding: 16px 12px 60px; }
+    .chapter { padding: 20px 16px; }
+    .cover { padding: 32px 20px; }
+    .cover h2 { font-size: 22px; }
+    .sidebar { width: 260px; left: -280px; }
+  }
+  @media print {
+    .top-nav, .sidebar, .overlay, .toc-toggle { display: none; }
+    .chapter { break-inside: avoid; box-shadow: none; border: 1px solid #ddd; }
+    pre { background: #f5f5f5; color: #333; }
+  }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/svg-pan-zoom@3.6.1/dist/svg-pan-zoom.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral', fontFamily: '"Microsoft YaHei","PingFang SC",sans-serif' });</script>
+</head>
+<body>
+
+<!-- ===== TOP NAV ===== -->
+<nav class="top-nav">
+  <button class="toc-toggle" onclick="toggleToc()">📖 目录</button>
+  <h1>📚 实训 2：员工薪资计算器</h1>
+  <span class="badge">完整指导手册</span>
+</nav>
+
+<!-- ===== SIDEBAR ===== -->
+<div class="overlay" id="overlay" onclick="toggleToc()"></div>
+<aside class="sidebar" id="sidebar">
+  <div class="toc-title">📑 章节目录</div>
+  <a href="#ch1" class="l1">1. 📝 项目描述</a>
+  <a href="#ch2" class="l1">2. 🛠 技术架构与环境</a>
+  <a href="#ch3" class="l1">3. 👥 角色设定</a>
+  <a href="#ch4" class="l1">4. 🧩 功能结构图</a>
+  <a href="#ch5" class="l1">5. 🏛 类设计与UML图</a>
+  <a href="#ch5-1" class="l2">5.1 UML类图</a>
+  <a href="#ch5-2" class="l2">5.2 类职责说明</a>
+  <a href="#ch6" class="l1">6. 📖 核心知识点详解</a>
+  <a href="#ch6-1" class="l2">6.1 继承</a>
+  <a href="#ch6-2" class="l2">6.2 抽象类与方法</a>
+  <a href="#ch6-3" class="l2">6.3 方法重写</a>
+  <a href="#ch6-4" class="l2">6.4 多态</a>
+  <a href="#ch6-5" class="l2">6.5 instanceof</a>
+  <a href="#ch6-6" class="l2">6.6 数组遍历</a>
+  <a href="#ch7" class="l1">7. 🌳 编码实训流程</a>
+  <a href="#ch7-1" class="l2">步骤1：创建项目</a>
+  <a href="#ch7-2" class="l2">步骤2：Employee.java</a>
+  <a href="#ch7-3" class="l2">步骤3：三种员工子类</a>
+  <a href="#ch7-4" class="l2">步骤4：SalarySystem.java</a>
+  <a href="#ch7-5" class="l2">步骤5：TestSystem.java</a>
+  <a href="#ch7-6" class="l2">步骤6：运行测试</a>
+  <a href="#ch7-7" class="l2">步骤7：进阶挑战</a>
+  <a href="#ch8" class="l1">8. 🧪 系统测试步骤</a>
+  <a href="#ch9" class="l1">9. 📝 实训提交</a>
+</aside>
+
+<div class="container">
+
+<!-- ===== COVER ===== -->
+<div class="cover">
+  <h2>💰 实训 2：员工薪资计算器</h2>
+  <div class="subtitle">基于继承与多态的薪资管理系统 —— 完整指导手册</div>
+  <div class="info-grid">
+    <span class="info-item">📅 2026年及以后</span>
+    <span class="info-item">📍 高校计算机实验室</span>
+    <span class="info-item">🎓 Java面向对象编程</span>
+    <span class="info-item">⏱ 180分钟</span>
+  </div>
+</div>
+
+<!-- ===== CH1: 项目描述 ===== -->
+<div class="chapter" id="ch1">
+<h2>1. 📝 项目描述</h2>
+
+<h3>🌏 项目背景：智慧企业下的薪资管理升级</h3>
+<ul>
+  <li><strong>时间</strong>：2026年6月</li>
+  <li><strong>地点</strong>：湖南省长沙市 · 某科技公司（模拟场景）</li>
+  <li><strong>项目发起方</strong>：公司人力资源信息化中心</li>
+</ul>
+<p>随着2026年企业数字化转型的全面铺开，公司薪酬核算仍依赖Excel手工操作，每月月底HR需要花费大量时间逐一计算不同岗位员工的薪资，效率低下且容易出错。</p>
+<p>为了配合长沙市"数字企业示范区"的建设要求，公司决定开发一套轻量级的薪资计算系统。作为试点项目，你需要为公司开发一套控制台版薪资计算核心模块，支持<strong>多类型员工薪资的自动计算</strong>。</p>
+
+<h3>🎯 项目目标与意义</h3>
+<p>本项目不仅是一次编码练习，更是对<strong>面向对象三大特性——继承、多态、抽象类</strong>的深度实践：</p>
+<ol>
+  <li><strong>解决痛点</strong>：替代手工Excel核算，实现多种薪资结构的自动化计算，减少HR重复劳动。</li>
+  <li><strong>技术练兵</strong>：深入掌握Java继承体系的设计与多态的应用，理解"父类引用指向子类对象"这一核心机制。</li>
+  <li><strong>可扩展性</strong>：系统设计的员工类层次结构，未来可方便地增加新的员工类型（如实习生、兼职人员），无需修改核心计算逻辑。</li>
+</ol>
+</div>
+
+<!-- ===== CH2: 技术架构 ===== -->
+<div class="chapter" id="ch2">
+<h2>2. 🛠 技术架构与环境</h2>
+<table>
+  <tr><th>项目</th><th>内容</th></tr>
+  <tr><td><strong>开发模式</strong></td><td>面向对象分析与设计 (OOAD)</td></tr>
+  <tr><td><strong>运行环境</strong></td><td>JDK 17 以上</td></tr>
+  <tr><td><strong>开发工具</strong></td><td>IntelliJ IDEA</td></tr>
+  <tr><td><strong>数据存储</strong></td><td>内存对象数组（模拟数据暂存）</td></tr>
+  <tr><td><strong>核心技术</strong></td><td>继承、抽象类、方法重写、多态、instanceof</td></tr>
+</table>
+</div>
+
+<!-- ===== CH3: 角色设定 ===== -->
+<div class="chapter" id="ch3">
+<h2>3. 👥 角色设定</h2>
+<ul>
+  <li><strong>你（学生）</strong>：软件研发中心 · 初级Java开发工程师</li>
+  <li><strong>任务</strong>：在 <strong>180分钟</strong> 内，完成薪资计算核心逻辑的编码与自测，向技术主管（老师）提交可运行的程序包。</li>
+</ul>
+</div>
+
+<!-- ===== CH4: 功能结构图 ===== -->
+<div class="chapter" id="ch4">
+<h2>4. 🧩 功能结构图</h2>
+<p>本系统包含 <strong>6 个核心功能</strong>，按模块划分为三大子系统。下图以<strong>树形组织结构图</strong>展示各功能模块的层级关系：</p>
+
+<h3 id="ch4-1">📊 系统功能树</h3>
+
+<div class="mermaid-box">
+<pre class="mermaid">
+flowchart TD
+    Root["📱 员工薪资计算器<br/><span style='font-size:12px;color:#64748b'>Employee Salary Calculator</span>"] --> Core["🔴 核心业务模块<br/><span style='font-size:11px;color:#dc2626;font-weight:700'>高优先级 · 必做</span>"]
+    Root --> Aux["🟡 辅助查询模块<br/><span style='font-size:11px;color:#ca8a04;font-weight:700'>中优先级</span>"]
+    Root --> Sys["🔵 系统管理模块<br/><span style='font-size:11px;color:#2563eb;font-weight:700'>低优先级</span>"]
+
+    Core --> F1["F01 · 显示所有员工<br/><span style='font-size:11px;color:#64748b'>showAllEmployees()</span>"]
+    Core --> F2["F02 · 计算指定员工薪资<br/><span style='font-size:11px;color:#64748b'>calculateSalary(int id)</span>"]
+    Core --> F3["F03 · 薪资统计报表<br/><span style='font-size:11px;color:#64748b'>showSalaryReport()</span>"]
+
+    Aux --> F4["F04 · 搜索员工<br/><span style='font-size:11px;color:#64748b'>searchEmployee(String kw)</span>"]
+    Aux --> F5["F05 · 按类型统计<br/><span style='font-size:11px;color:#64748b'>showTypeStatistics()</span>"]
+
+    Sys --> F6["F06 · 退出系统<br/><span style='font-size:11px;color:#64748b'>System.exit(0)</span>"]
+
+    F1 --> F1d["👥 遍历 Employee[] 数组<br/>打印 ID · 姓名 · 类型"]
+    F2 --> F2d["💰 按员工ID计算薪资<br/>调用 calculateSalary()"]
+    F3 --> F3d["📊 统计汇总<br/>最高/最低/平均薪资"]
+    F4 --> F4d["🔍 按关键词模糊搜索<br/>匹配姓名/ID"]
+    F5 --> F5d["📋 按员工类型分组<br/>统计人数 · 平均薪资"]
+    F6 --> F6d["🚪 结束程序运行"]
+
+    style Root fill:#f8fafc,stroke:#475569,stroke-width:3,color:#1e293b,font-weight:700
+    style Core fill:#fef2f2,stroke:#ef4444,stroke-width:2,color:#991b1b
+    style Aux fill:#fefce8,stroke:#eab308,stroke-width:2,color:#854d0e
+    style Sys fill:#eff6ff,stroke:#3b82f6,stroke-width:2,color:#1e40af
+    style F1 fill:#fff,stroke:#e2e8f0
+    style F2 fill:#fff,stroke:#e2e8f0
+    style F3 fill:#fff,stroke:#e2e8f0
+    style F4 fill:#fff,stroke:#e2e8f0
+    style F5 fill:#fff,stroke:#e2e8f0
+    style F6 fill:#fff,stroke:#e2e8f0
+    style F1d fill:#f1f5f9,stroke:#e2e8f0,stroke-dasharray:4
+    style F2d fill:#f1f5f9,stroke:#e2e8f0,stroke-dasharray:4
+    style F3d fill:#f1f5f9,stroke:#e2e8f0,stroke-dasharray:4
+    style F4d fill:#f1f5f9,stroke:#e2e8f0,stroke-dasharray:4
+    style F5d fill:#f1f5f9,stroke:#e2e8f0,stroke-dasharray:4
+    style F6d fill:#f1f5f9,stroke:#e2e8f0,stroke-dasharray:4
+</pre>
+</div>
+
+<div class="callout info">💡 <strong>图例说明：</strong> 实线矩形 = 功能模块，虚线矩形 = 功能描述/代码映射。颜色区分优先级：🔴高 🟡中 🔵系统。<br><strong>🖱 操作提示：</strong> 点击图片全屏查看大图，全屏后支持滚轮缩放和拖拽平移。</div>
+
+<h3 id="ch4-2">📋 功能-方法映射表</h3>
+<p>各功能模块与代码实现的 <strong>功能-方法映射表</strong> 如下：</p>
+<table>
+  <tr><th>功能ID</th><th>功能名称</th><th>优先级</th><th>对应方法</th><th>所属类</th></tr>
+  <tr><td><strong>F01</strong></td><td>👥 显示所有员工</td><td class="p-high">🔴 高</td><td><code>showAllEmployees()</code></td><td>SalarySystem</td></tr>
+  <tr><td><strong>F02</strong></td><td>💰 计算指定员工薪资</td><td class="p-high">🔴 高</td><td><code>calculateSalary(int id)</code></td><td>SalarySystem</td></tr>
+  <tr><td><strong>F03</strong></td><td>📊 薪资报表</td><td class="p-high">🔴 高</td><td><code>showSalaryReport()</code></td><td>SalarySystem</td></tr>
+  <tr><td><strong>F04</strong></td><td>🔍 搜索员工</td><td class="p-mid">🟡 中</td><td><code>searchEmployee(String keyword)</code></td><td>SalarySystem</td></tr>
+  <tr><td><strong>F05</strong></td><td>📋 按类型统计</td><td class="p-low">🟢 低</td><td><code>showTypeStatistics()</code></td><td>SalarySystem</td></tr>
+  <tr><td><strong>F06</strong></td><td>🚪 退出系统</td><td class="p-high">🔴 高</td><td><code>System.exit(0)</code></td><td>TestSystem</td></tr>
+</table>
+
+<h3 id="ch4-3">📄 功能详细描述（SRS 标准）</h3>
+<p>以下按照<strong>软件工程需求说明书（SRS）</strong>标准格式，对系统六大功能逐一进行详细描述，明确输入、处理逻辑、输出及异常处理规则。</p>
+
+<div class="func-srs" id="func-f01">
+<h4>4.3.1 F01 — 显示所有员工</h4>
+<table class="srs-table">
+  <tr><th style="width:120px;">属性</th><th>内容</th></tr>
+  <tr><td><strong>功能ID</strong></td><td>F01</td></tr>
+  <tr><td><strong>功能名称</strong></td><td>👥 显示所有员工</td></tr>
+  <tr><td><strong>所属模块</strong></td><td>🔴 核心业务模块（高优先级 · 必做）</td></tr>
+  <tr><td><strong>对应方法</strong></td><td><code>public void showAllEmployees()</code></td></tr>
+  <tr><td><strong>功能描述</strong></td><td>遍历员工数组，以表格形式展示系统中所有员工的基本信息，包括员工ID、姓名、员工类型。</td></tr>
+  <tr><td><strong>输入</strong></td><td>无（直接在菜单输入 <kbd>1</kbd> 触发）</td></tr>
+  <tr><td><strong>处理逻辑</strong></td><td>
+    <ol>
+      <li>遍历 <code>Employee[] employees</code> 数组</li>
+      <li>对每个非空元素，调用 <code>toString()</code> 或直接读取 <code>id</code>、<code>name</code> 属性</li>
+      <li>使用 <code>instanceof</code> 判断员工具体类型（Fixed／Hourly／Sales）</li>
+      <li>格式化输出为表格：<code>ID | 姓名 | 类型</code></li>
+    </ol>
+  </tr>
+  <tr><td><strong>输出</strong></td><td>控制台打印表格：<pre style="font-size:13px;">员工编号    姓名        员工类型
+E001        张三        固定工资员工
+E002        李四        小时工
+...（共6条）</pre></td></tr>
+  <tr><td><strong>异常处理</strong></td><td>数组为空时打印"暂无员工数据"提示；空指针元素跳过继续</td></tr>
+  <tr><td><strong>前置条件</strong></td><td>SalarySystem 实例已初始化且 <code>initData()</code> 已加载预设员工数据</td></tr>
+  <tr><td><strong>后置条件</strong></td><td>无状态变更（只读操作）</td></tr>
+</table>
+</div>
+
+<div class="func-srs" id="func-f02">
+<h4>4.3.2 F02 — 计算指定员工薪资</h4>
+<table class="srs-table">
+  <tr><th style="width:120px;">属性</th><th>内容</th></tr>
+  <tr><td><strong>功能ID</strong></td><td>F02</td></tr>
+  <tr><td><strong>功能名称</strong></td><td>💰 计算指定员工薪资</td></tr>
+  <tr><td><strong>所属模块</strong></td><td>🔴 核心业务模块（高优先级 · 必做）</td></tr>
+  <tr><td><strong>对应方法</strong></td><td><code>public void calculateSalary(int id)</code></td></tr>
+  <tr><td><strong>功能描述</strong></td><td>根据用户输入的员工ID，查找对应员工并计算其当月薪资。不同员工类型使用不同的薪资计算规则。</td></tr>
+  <tr><td><strong>输入</strong></td><td>员工ID（String 类型，格式如 <code>E001</code>）</td></tr>
+  <tr><td><strong>处理逻辑</strong></td><td>
+    <ol>
+      <li>用户输入员工ID（字符串）</li>
+      <li>调用 <code>searchEmployeeById(String id)</code> 遍历数组匹配 ID</li>
+      <li>若未找到，给出错误提示并返回菜单</li>
+      <li>若找到：通过多态调用 <code>calculateSalary()</code>（抽象方法的具体实现）：
+        <ul>
+          <li><strong>FixedSalaryEmployee</strong>：<code>salary = baseSalary + bonus - absenceDays × 200</code></li>
+          <li><strong>HourlyEmployee</strong>：<code>salary = hourlyRate × workHours</code></li>
+          <li><strong>SalesEmployee</strong>：<code>salary = baseSalary + salesCommission + tieredBonus</code>（阶梯提成计算）</li>
+        </ul>
+      </li>
+      <li>输出员工姓名及其当月实发薪资</li>
+    </ol>
+  </tr>
+  <tr><td><strong>输出</strong></td><td>控制台打印：<pre style="font-size:13px;">请输入员工ID：E001
+员工：张三 | 当月薪资：9800.00 元</pre></td></tr>
+  <tr><td><strong>异常处理</strong></td><td>ID 不存在时提示"未找到ID为'xxx'的员工"；输入为空时提示重新输入</td></tr>
+  <tr><td><strong>前置条件</strong></td><td>SalarySystem 实例已初始化且员工数组不为空</td></tr>
+  <tr><td><strong>后置条件</strong></td><td>无状态变更（只读操作）</td></tr>
+  <tr><td><strong>涉及知识点</strong></td><td>多态、抽象方法重写、方法重写、instanceof</td></tr>
+</table>
+</div>
+
+<div class="func-srs" id="func-f03">
+<h4>4.3.3 F03 — 薪资统计报表</h4>
+<table class="srs-table">
+  <tr><th style="width:120px;">属性</th><th>内容</th></tr>
+  <tr><td><strong>功能ID</strong></td><td>F03</td></tr>
+  <tr><td><strong>功能名称</strong></td><td>📊 薪资统计报表</td></tr>
+  <tr><td><strong>所属模块</strong></td><td>🔴 核心业务模块（高优先级 · 必做）</td></tr>
+  <tr><td><strong>对应方法</strong></td><td><code>public void showSalaryReport()</code></td></tr>
+  <tr><td><strong>功能描述</strong></td><td>统计全体员工的薪资信息，生成汇总报表，包含：每位员工的姓名与薪资明细、员工总数、薪资总额、最高薪资、最低薪资、平均薪资。</td></tr>
+  <tr><td><strong>输入</strong></td><td>无（直接在菜单输入 <kbd>3</kbd> 触发）</td></tr>
+  <tr><td><strong>处理逻辑</strong></td><td>
+    <ol>
+      <li>遍历整个员工数组</li>
+      <li>对每个员工调用 <code>calculateSalary()</code> 获取当月薪资（多态分发）</li>
+      <li>动态维护统计变量：<code>totalSalary</code>、<code>count</code>、<code>maxSalary</code>、<code>minSalary</code></li>
+      <li>遍历结束后计算平均值：<code>avgSalary = totalSalary / count</code></li>
+      <li>使用 <code>System.out.printf()</code> 格式化为对齐表格输出</li>
+    </ol>
+  </tr>
+  <tr><td><strong>输出</strong></td><td>控制台打印：<pre style="font-size:13px;">员工薪资报表
+==================
+张三    9800.00 元
+李四    2400.00 元
+...
+==================
+员工总数：6    薪资总额：49800.00 元
+最高薪资：14000.00 元    最低薪资：1800.00 元
+平均薪资：8300.00 元</pre></td></tr>
+  <tr><td><strong>异常处理</strong></td><td>员工数组为空时提示"暂无数据，无法生成报表"</td></tr>
+  <tr><td><strong>前置条件</strong></td><td>至少有一名员工数据</td></tr>
+  <tr><td><strong>后置条件</strong></td><td>无状态变更（只读操作）</td></tr>
+</table>
+</div>
+
+<div class="func-srs" id="func-f04">
+<h4>4.3.4 F04 — 搜索员工</h4>
+<table class="srs-table">
+  <tr><th style="width:120px;">属性</th><th>内容</th></tr>
+  <tr><td><strong>功能ID</strong></td><td>F04</td></tr>
+  <tr><td><strong>功能名称</strong></td><td>🔍 搜索员工</td></tr>
+  <tr><td><strong>所属模块</strong></td><td>🟡 辅助查询模块（中优先级）</td></tr>
+  <tr><td><strong>对应方法</strong></td><td><code>public void searchEmployee(String keyword)</code></td></tr>
+  <tr><td><strong>功能描述</strong></td><td>根据用户输入的关键词，在员工姓名和员工ID中进行模糊匹配搜索，返回所有匹配的员工信息。</td></tr>
+  <tr><td><strong>输入</strong></td><td>搜索关键词（String，支持部分匹配，如"张"可匹配"张三"）</td></tr>
+  <tr><td><strong>处理逻辑</strong></td><td>
+    <ol>
+      <li>获取用户输入的关键词字符串</li>
+      <li>遍历员工数组，对每个员工：
+        <ul>
+          <li>判断 <code>name.contains(keyword)</code> （姓名模糊匹配）</li>
+          <li>或 <code>id.contains(keyword)</code> （ID模糊匹配）</li>
+        </ul>
+      </li>
+      <li>将所有匹配的员工信息加入结果列表</li>
+      <li>若匹配数为0，提示无匹配结果；否则以表格展示</li>
+    </ol>
+  </tr>
+  <tr><td><strong>输出</strong></td><td>控制台打印匹配结果：<pre style="font-size:13px;">请输入搜索关键词：张
+找到 1 个匹配结果：
+E001    张三    FixedSalaryEmployee</pre></td></tr>
+  <tr><td><strong>异常处理</strong></td><td>关键词为空时提示"请输入有效的关键词"；无匹配时提示"未找到匹配的员工信息"</td></tr>
+  <tr><td><strong>前置条件</strong></td><td>员工数组已初始化，至少有一条数据</td></tr>
+  <tr><td><strong>后置条件</strong></td><td>无状态变更（只读操作）</td></tr>
+</table>
+</div>
+
+<div class="func-srs" id="func-f05">
+<h4>4.3.5 F05 — 按类型统计</h4>
+<table class="srs-table">
+  <tr><th style="width:120px;">属性</th><th>内容</th></tr>
+  <tr><td><strong>功能ID</strong></td><td>F05</td></tr>
+  <tr><td><strong>功能名称</strong></td><td>📋 按类型统计</td></tr>
+  <tr><td><strong>所属模块</strong></td><td>🟡 辅助查询模块（中优先级）</td></tr>
+  <tr><td><strong>对应方法</strong></td><td><code>public void showTypeStatistics()</code></td></tr>
+  <tr><td><strong>功能描述</strong></td><td>按照员工类型（固定工资员工 / 小时工 / 销售员工）进行分组统计，分别展示每种类型的人数、平均薪资和最高薪资。</td></tr>
+  <tr><td><strong>输入</strong></td><td>无（直接在菜单输入 <kbd>5</kbd> 触发）</td></tr>
+  <tr><td><strong>处理逻辑</strong></td><td>
+    <ol>
+      <li>遍历员工数组</li>
+      <li>对每个员工使用 <code>instanceof</code> 判断其具体类型</li>
+      <li>按类型分别累计：人数 <code>+1</code>、薪资总额 <code>+= calculateSalary()</code>、更新最高薪资</li>
+      <li>遍历完成后，计算每种类型的平均薪资：<code>avg = total / count</code></li>
+      <li>以表格形式分组展示统计结果</li>
+    </ol>
+  </tr>
+  <tr><td><strong>输出</strong></td><td>控制台打印：<pre style="font-size:13px;">按员工类型统计
+==================
+固定工资员工    人数：2    平均薪资：9800.00 元    最高薪资：9800.00 元
+小时工          人数：2    平均薪资：2125.00 元    最高薪资：2450.00 元
+销售员工        人数：2    平均薪资：12750.00 元    最高薪资：14000.00 元</pre></td></tr>
+  <tr><td><strong>异常处理</strong></td><td>某类型无员工时显示"该类型暂无员工数据"</td></tr>
+  <tr><td><strong>前置条件</strong></td><td>员工数组已初始化且至少有一条数据</td></tr>
+  <tr><td><strong>后置条件</strong></td><td>无状态变更（只读操作）</td></tr>
+  <tr><td><strong>涉及知识点</strong></td><td>instanceof、多态、分类统计、printf 格式化输出</td></tr>
+</table>
+</div>
+
+<div class="func-srs" id="func-f06">
+<h4>4.3.6 F06 — 退出系统</h4>
+<table class="srs-table">
+  <tr><th style="width:120px;">属性</th><th>内容</th></tr>
+  <tr><td><strong>功能ID</strong></td><td>F06</td></tr>
+  <tr><td><strong>功能名称</strong></td><td>🚪 退出系统</td></tr>
+  <tr><td><strong>所属模块</strong></td><td>🔵 系统管理模块（低优先级）</td></tr>
+  <tr><td><strong>对应方法</strong></td><td><code>System.exit(0)</code>（在 <code>TestSystem.main()</code> 的 switch-case 中调用）</td></tr>
+  <tr><td><strong>功能描述</strong></td><td>结束程序运行，退出控制台应用。输出感谢信息后终止 JVM 进程。</td></tr>
+  <tr><td><strong>输入</strong></td><td>无（直接在菜单输入 <kbd>6</kbd> 触发）</td></tr>
+  <tr><td><strong>处理逻辑</strong></td><td>
+    <ol>
+      <li>switch-case 分支匹配到选项 6</li>
+      <li>输出结束提示语："感谢使用员工薪资计算器，系统已退出。"</li>
+      <li>调用 <code>System.exit(0)</code> 终止 JVM</li>
+    </ol>
+  </tr>
+  <tr><td><strong>输出</strong></td><td><pre style="font-size:13px;">感谢使用员工薪资计算器，系统已退出。</pre></td></tr>
+  <tr><td><strong>前置条件</strong></td><td>程序正在运行且处于主菜单循环中</td></tr>
+  <tr><td><strong>后置条件</strong></td><td>JVM 进程终止，所有资源释放</td></tr>
+</table>
+</div>
+
+<style>
+.func-srs {
+  margin-bottom: 24px;
+  background: #fafbfc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.func-srs h4 {
+  margin: 0;
+  padding: 10px 16px;
+  background: #f1f5f9;
+  border-bottom: 1px solid #e2e8f0;
+  font-size: 15px;
+}
+.srs-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.srs-table th,
+.srs-table td {
+  padding: 6px 14px;
+  border: 1px solid #e2e8f0;
+  text-align: left;
+  vertical-align: top;
+}
+.srs-table th {
+  background: #f8fafc;
+  font-weight: 600;
+  color: #334155;
+  white-space: nowrap;
+}
+.srs-table td ol,
+.srs-table td ul {
+  margin: 2px 0;
+  padding-left: 20px;
+}
+.srs-table td ol li,
+.srs-table td ul li {
+  margin-bottom: 1px;
+}
+.srs-table pre {
+  background: #1e293b;
+  color: #e2e8f0;
+  padding: 8px 12px;
+  border-radius: 6px;
+  margin: 6px 0;
+  line-height: 1.5;
+  font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+  font-size: 13px;
+  overflow-x: auto;
+}
+.srs-table kbd {
+  background: #e2e8f0;
+  border: 1px solid #cbd5e1;
+  border-radius: 3px;
+  padding: 1px 5px;
+  font-size: 12px;
+}
+
+/* ===== 代码块包装与复制按钮 ===== */
+.code-block-wrapper {
+  margin: 12px 0;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #0f172a;
+}
+.code-block-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #1e293b;
+  padding: 6px 14px;
+  border-bottom: 1px solid #334155;
+}
+.code-block-header .file-name {
+  color: #94a3b8;
+  font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+  font-size: 12px;
+  font-weight: 600;
+}
+.copy-btn {
+  background: #334155;
+  color: #e2e8f0;
+  border: 1px solid #475569;
+  padding: 3px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.copy-btn:hover {
+  background: #475569;
+  color: #fff;
+}
+.copy-btn.copied {
+  background: #065f46;
+  border-color: #059669;
+  color: #a7f3d0;
+}
+.code-block-wrapper pre {
+  margin: 0;
+  padding: 14px 16px;
+  background: #0f172a;
+  color: #e2e8f0;
+  border: none;
+  border-radius: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-x: auto;
+}
+
+/* ===== 代码解析区 ===== */
+.code-analysis {
+  margin: 12px 0 24px 0;
+  padding: 16px 20px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+}
+.code-analysis h4 {
+  margin: 0 0 12px 0;
+  font-size: 15px;
+  color: #1e293b;
+  border-bottom: 2px solid #e2e8f0;
+  padding-bottom: 8px;
+}
+.code-analysis h5 {
+  margin: 14px 0 6px 0;
+  font-size: 14px;
+  color: #334155;
+  font-weight: 600;
+}
+.code-analysis h5 .block-num {
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  line-height: 24px;
+  text-align: center;
+  background: #3b82f6;
+  color: #fff;
+  border-radius: 50%;
+  font-size: 12px;
+  margin-right: 8px;
+}
+.code-analysis p {
+  margin: 4px 0 8px 0;
+  color: #475569;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.code-analysis .highlight {
+  background: #fef9c3;
+  padding: 1px 4px;
+  border-radius: 3px;
+  font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+  font-size: 13px;
+}
+.code-analysis .knowledge-tag {
+  display: inline-block;
+  background: #dbeafe;
+  color: #1e40af;
+  padding: 1px 8px;
+  border-radius: 10px;
+  font-size: 11px;
+  margin-right: 4px;
+}
+
+/* ===== IDEA 使用技巧卡片 ===== */
+.idea-tips {
+  margin: 12px 0 20px 0;
+  padding: 14px 18px;
+  background: #f0f9ff;
+  border-left: 4px solid #3b82f6;
+  border-radius: 6px;
+}
+.idea-tips h4 {
+  margin: 0 0 8px 0;
+  font-size: 14px;
+  color: #1e40af;
+}
+.idea-tips ul {
+  margin: 0;
+  padding-left: 20px;
+}
+.idea-tips li {
+  margin-bottom: 4px;
+  font-size: 13px;
+  color: #334155;
+}
+.idea-tips li kbd {
+  background: #dbeafe;
+  border: 1px solid #bfdbfe;
+  border-radius: 3px;
+  padding: 1px 5px;
+  font-size: 12px;
+  font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+}
+
+/* ===== 代码悬停提示（data-tip） ===== */
+/*
+  悬停提示 — 由 JavaScript 动态创建 div 实现
+  CSS 伪元素仅作为降级方案，默认隐藏
+*/
+.has-tip:hover::after,
+.has-tip:hover::before {
+  display: none;
+}
+.has-tip {
+  position: relative;
+  cursor: help;
+  border-bottom: 1px dashed #fbbf24;
+}
+</style>
+</div>
+<div class="chapter" id="ch5">
+<h2>5. 🏛 类设计与UML图</h2>
+
+<p>本系统采用<strong>分层架构设计</strong>，共包含 <strong>6 个核心类</strong>，形成清晰的继承体系。以下使用 <strong>Mermaid 类图</strong>（Class Diagram）呈现系统完整的类结构及关系。</p>
+
+<h3 id="ch5-1">📘 UML 类图</h3>
+
+<div class="mermaid-box">
+<pre class="mermaid">
+---
+title: 员工薪资计算器 - UML类图
+---
+classDiagram
+    class Employee {
+        &lt;&lt;abstract&gt;&gt;
+        # String id
+        # String name
+        # double baseSalary
+        # int absentDays
+        + Employee(String id, String name, double baseSalary)
+        + calculateSalary()* double
+        + getDetails() String
+        + getId() String
+        + getName() String
+    }
+    class FixedSalaryEmployee {
+        - double bonus
+        + FixedSalaryEmployee(String id, String name, double baseSalary, double bonus)
+        + calculateSalary() double
+        + getDetails() String
+    }
+    class HourlyEmployee {
+        - double hourlyRate
+        - int workHours
+        + HourlyEmployee(String id, String name, double hourlyRate, int workHours)
+        + calculateSalary() double
+        + getDetails() String
+    }
+    class SalesEmployee {
+        - double salesAmount
+        - double commissionRate
+        + SalesEmployee(String id, String name, double baseSalary, double salesAmount, double commissionRate)
+        + calculateSalary() double
+        + getDetails() String
+    }
+    class SalarySystem {
+        - Employee[] employees
+        - int count
+        + SalarySystem()
+        + showAllEmployees() void
+        + calculateSalary(int id) void
+        + showSalaryReport() void
+        + searchEmployee(String keyword) void
+        + showTypeStatistics() void
+    }
+    class TestSystem {
+        - Scanner scanner
+        - SalarySystem salarySystem
+        + main(String[] args) void
+        + printMenu() void
+    }
+
+    %% 继承关系（泛化）
+    Employee &lt;|-- FixedSalaryEmployee : &lt;&lt;extends&gt;&gt;
+    Employee &lt;|-- HourlyEmployee : &lt;&lt;extends&gt;&gt;
+    Employee &lt;|-- SalesEmployee : &lt;&lt;extends&gt;&gt;
+
+    %% 组合关系
+    SalarySystem "1" *-- "0..*" Employee : 组合管理
+
+    %% 依赖关系
+    TestSystem ..&gt; SalarySystem : 依赖调用
+
+    %% 分层标注（使用Note）
+    note for Employee "💾 数据层\n(Entity)"
+    note for FixedSalaryEmployee "💾 数据层"
+    note for HourlyEmployee "💾 数据层"
+    note for SalesEmployee "💾 数据层"
+    note for SalarySystem "🧠 业务层\n(Service)"
+    note for TestSystem "🖥️ 表现层\n(Presentation)"
+</pre>
+</div>
+
+<div class="callout info">💡 <strong>UML 图阅读提示：</strong> 🖱 点击图片全屏查看大图，全屏后支持滚轮缩放和拖拽平移。如果上图未正常渲染，请检查网络连接或刷新页面。Mermaid 需要加载 CDN 脚本。</div>
+
+<h4>UML 符号说明</h4>
+<table>
+  <tr><th>符号</th><th>含义</th><th>示例</th></tr>
+  <tr><td><code>-</code></td><td>private（私有，仅本类可访问）</td><td><code>- bonus: double</code></td></tr>
+  <tr><td><code>#</code></td><td>protected（受保护，子类可访问）</td><td><code># id: String</code></td></tr>
+  <tr><td><code>+</code></td><td>public（公有，所有类可访问）</td><td><code>+ showAllEmployees()</code></td></tr>
+  <tr><td><code>&lt;&lt;abstract&gt;&gt;</code></td><td>抽象类 / 抽象方法（不能直接实例化，子类必须实现）</td><td><code>Employee</code> 的 <code>calculateSalary()</code></td></tr>
+  <tr><td><code>--|&gt;</code></td><td>继承（泛化，子类继承父类的属性和方法）</td><td><code>Employee</code> → <code>FixedSalaryEmployee</code></td></tr>
+  <tr><td><code>*--</code></td><td>组合（Composition，整体包含部分，生命周期绑定）</td><td><code>SalarySystem</code> ◆— <code>Employee</code></td></tr>
+  <tr><td><code>..&gt;</code></td><td>依赖（Dependency，一个类临时调用另一个类）</td><td><code>TestSystem</code> ╌╌▷ <code>SalarySystem</code></td></tr>
+  <tr><td><code>"1" / "0..*"</code></td><td>多重性：1 对 0~多个</td><td>1 个 SalarySystem 管理 0..* 个 Employee</td></tr>
+</table>
+
+<h3 id="ch5-2">📌 各核心类职责</h3>
+<table>
+  <tr><th>类名</th><th>架构分层</th><th>职责描述</th><th>关键成员/方法</th><th>一句话记忆</th></tr>
+  <tr>
+    <td><code>Employee</code>（抽象类）</td><td>💾 数据层(Entity)</td>
+    <td>定义员工公共属性与抽象薪资计算方法</td>
+    <td><code>id</code>, <code>name</code>, <code>baseSalary</code>, <code>calculateSalary()</code></td>
+    <td>"员工模板"</td>
+  </tr>
+  <tr>
+    <td><code>FixedSalaryEmployee</code></td><td>💾 数据层(Entity)</td>
+    <td>固定月薪员工：月薪 = 基本工资 + 奖金 − 缺勤扣款</td>
+    <td><code>bonus</code>, 重写 <code>calculateSalary()</code></td>
+    <td>"死工资族"</td>
+  </tr>
+  <tr>
+    <td><code>HourlyEmployee</code></td><td>💾 数据层(Entity)</td>
+    <td>时薪员工：月薪 = 小时工资 × 工时</td>
+    <td><code>hourlyRate</code>, <code>workHours</code>, 重写 <code>calculateSalary()</code></td>
+    <td>"按小时算钱"</td>
+  </tr>
+  <tr>
+    <td><code>SalesEmployee</code></td><td>💾 数据层(Entity)</td>
+    <td>销售员：月薪 = 基本工资 + 销售额 × 提成比例（阶梯制）</td>
+    <td><code>salesAmount</code>, <code>commissionRate</code>, 重写 <code>calculateSalary()</code></td>
+    <td>"底薪+提成"</td>
+  </tr>
+  <tr>
+    <td><code>SalarySystem</code></td><td>🧠 业务层(Service)</td>
+    <td>管理员工数组，处理薪资计算、统计等核心业务</td>
+    <td><code>Employee[] employees</code>, <code>count</code></td>
+    <td>"薪资计算引擎"</td>
+  </tr>
+  <tr>
+    <td><code>TestSystem</code></td><td>🖥️ 表现层(Presentation)</td>
+    <td>程序入口，菜单交互，用户输入输出</td>
+    <td><code>main()</code>, <code>printMenu()</code>, <code>Scanner</code></td>
+    <td>"前台接待员"</td>
+  </tr>
+</table>
+
+<h4>🔗 类关系详解</h4>
+<table>
+  <tr><th>关系类型</th><th>参与类</th><th>说明</th></tr>
+  <tr>
+    <td>🧬 继承（泛化）</td>
+    <td><code>Employee</code> ← <code>FixedSalaryEmployee</code><br><code>Employee</code> ← <code>HourlyEmployee</code><br><code>Employee</code> ← <code>SalesEmployee</code></td>
+    <td>三个子类继承 <code>Employee</code> 的公共属性，各自重写 <code>calculateSalary()</code> 实现不同的薪资算法，体现了 <strong>继承 + 多态</strong> 的核心设计思想。</td>
+  </tr>
+  <tr>
+    <td>◆ 组合（Composition）</td>
+    <td><code>SalarySystem</code> ◆— <code>Employee</code></td>
+    <td><code>SalarySystem</code> 内部使用 <code>Employee[] employees</code> 对象数组来管理所有员工对象。SalarySystem 负责创建和维护这些 Employee 对象，两者生命周期绑定。</td>
+  </tr>
+  <tr>
+    <td>╌╌▷ 依赖（Dependency）</td>
+    <td><code>TestSystem</code> ╌╌▷ <code>SalarySystem</code></td>
+    <td><code>TestSystem</code> 是程序的主入口，它创建 <code>SalarySystem</code> 对象并调用其方法（如 <code>showAllEmployees()</code>、<code>calculateSalary()</code> 等）来实现菜单交互功能。</td>
+  </tr>
+</table>
+
+<h4>三层架构关系</h4>
+<table>
+  <tr><th>层次</th><th>类名</th><th>职责</th><th>比喻</th></tr>
+  <tr><td>🖥️ 表现层</td><td><code>TestSystem</code></td><td>与用户交互，接收输入，显示菜单</td><td>"前台——接待用户"</td></tr>
+  <tr><td>🧠 业务逻辑层</td><td><code>SalarySystem</code></td><td>核心算法，薪资计算，数据管理</td><td>"后台——处理业务"</td></tr>
+  <tr><td>💾 数据层</td><td><code>Employee</code> 及其子类</td><td>单条数据封装，属性与方法</td><td>"档案柜——存放数据"</td></tr>
+</table>
+
+<div class="mermaid-box" style="margin-top:12px">
+  <span class="zoom-hint">⛶ 点击放大</span>
+  <pre class="mermaid">
+graph TB
+    User["👤 用户输入/输出"] -->|交互| UI["🖥️ TestSystem<br/><span style='font-size:11px'>表现层（交互）</span>"]
+    UI -->|依赖（调用）| Biz["🧠 SalarySystem<br/><span style='font-size:11px'>业务逻辑层（核心）</span>"]
+    Biz -->|组合（管理）| Data["💾 Employee[] 对象数组<br/><span style='font-size:11px'>数据层（实体）</span>"]
+  </pre>
+</div>
+
+<style>
+/* ===== 内联 Mermaid 图容器（缩略图）===== */
+.mermaid-box {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 20px 16px;
+  margin: 16px 0 12px;
+  overflow: hidden;
+  position: relative;
+  cursor: zoom-in;
+  transition: box-shadow 0.2s;
+}
+.mermaid-box:hover {
+  box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+}
+.mermaid-box .zoom-hint {
+  position: absolute;
+  bottom: 8px;
+  right: 12px;
+  font-size: 11px;
+  color: #94a3b8;
+  background: rgba(255,255,255,0.85);
+  padding: 2px 10px;
+  border-radius: 6px;
+  border: 1px solid #e2e8f0;
+  pointer-events: none;
+  z-index: 10;
+}
+.mermaid-box pre.mermaid {
+  display: flex;
+  justify-content: center;
+  background: transparent;
+  margin: 0;
+  padding: 0;
+  color: inherit;
+  min-height: 200px;
+}
+.mermaid-box pre.mermaid svg {
+  max-width: 100%;
+  height: auto;
+}
+
+/* ===== 全屏模态框 ===== */
+.mermaid-modal {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0,0,0,0.75);
+  z-index: 9999;
+  justify-content: center;
+  align-items: center;
+}
+.mermaid-modal.show {
+  display: flex;
+}
+.mermaid-modal .modal-close {
+  position: absolute;
+  top: 16px;
+  right: 24px;
+  font-size: 32px;
+  color: #fff;
+  cursor: pointer;
+  z-index: 10000;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.15);
+  transition: background 0.2s;
+  user-select: none;
+}
+.mermaid-modal .modal-close:hover {
+  background: rgba(255,255,255,0.3);
+}
+.mermaid-modal .modal-body {
+  width: 90vw;
+  height: 90vh;
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+  position: relative;
+}
+.mermaid-modal .modal-body svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.mermaid-modal .modal-hint {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #94a3b8;
+  font-size: 12px;
+  background: rgba(255,255,255,0.9);
+  padding: 4px 14px;
+  border-radius: 6px;
+  border: 1px solid #e2e8f0;
+  pointer-events: none;
+  z-index: 10000;
+  white-space: nowrap;
+}
+</style>
+</div>
+
+<!-- ===== CH6: 知识点 ===== -->
+<div class="chapter" id="ch6">
+<h2>6. 📖 核心知识点详解</h2>
+<p>为了顺利完成本次《员工薪资计算器》的开发，你需要扎实掌握以下 <strong>6 大 Java 核心知识点</strong>。</p>
+
+<h3 id="ch6-1">6.1 继承（Inheritance）</h3>
+<div class="callout info">定义类之间的父子关系，子类复用父类代码</div>
+<ul>
+  <li><strong>什么是继承</strong>：继承是面向对象三大特性之一，允许一个类（子类）继承另一个类（父类）的属性和方法。在本实训中，<code>FixedSalaryEmployee</code>、<code>HourlyEmployee</code>、<code>SalesEmployee</code> 都继承自 <code>Employee</code> 类，从而复用 <code>id</code>、<code>name</code>、<code>baseSalary</code> 等公共属性。</li>
+  <li><strong>extends 关键字</strong>：Java中使用 <code>extends</code> 关键字实现继承。</li>
+  <li><strong>super 关键字</strong>：在子类构造方法中通过 <code>super()</code> 调用父类构造方法，完成父类属性的初始化。</li>
+  <li><strong>核心逻辑</strong>：子类可以重写（Override）父类的方法，实现自己的特有行为。</li>
+</ul>
+
+<h3 id="ch6-2">6.2 抽象类与抽象方法（Abstract Class & Method）</h3>
+<div class="callout info">定义不完整的方法签名，强制子类提供具体实现</div>
+<ul>
+  <li><strong>为什么需要抽象类</strong>：<code>Employee</code> 类代表"员工"这个抽象概念，但"计算薪资"这个行为对不同类型员工是完全不同的（固定月薪 vs 时薪 vs 销售提成）。父类无法给出具体的实现，所以将 <code>calculateSalary()</code> 声明为<strong>抽象方法</strong>，强制每个子类提供自己的实现。</li>
+  <li><strong>如何定义抽象类</strong>：使用 <code>abstract</code> 关键字修饰类和抽象方法。</li>
+  <li><strong>关键规则</strong>：抽象类<strong>不能直接实例化</strong>（不能 <code>new Employee()</code>），必须通过子类实例化。</li>
+</ul>
+
+<h3 id="ch6-3">6.3 方法重写（Method Overriding）</h3>
+<div class="callout info">子类重新定义父类的方法，实现多态</div>
+<ul>
+  <li><strong>什么是重写</strong>：子类用 <code>@Override</code> 注解，重新实现父类中已有的方法（包括抽象方法）。</li>
+  <li><strong>重写 vs 重载</strong>：重写是父子类之间、方法签名完全相同的覆盖；重载是同一个类中方法名相同但参数列表不同。</li>
+  <li><strong>实训应用</strong>：每个子类重写 <code>calculateSalary()</code> 方法，嵌入不同的薪资计算公式。</li>
+</ul>
+
+<h3 id="ch6-4">6.4 多态（Polymorphism）</h3>
+<div class="callout info">父类引用指向子类对象，运行时动态绑定</div>
+<ul>
+  <li><strong>什么是多态</strong>：在 <code>SalarySystem</code> 中，我们有一个 <code>Employee[]</code> 数组。虽然数组类型是 <code>Employee</code>，但里面实际存储的是各种子类对象。遍历数组时调用 <code>calculateSalary()</code>，Java 虚拟机会自动根据对象的<strong>实际类型</strong>调用对应的重写方法。</li>
+  <li><strong>多态的条件</strong>：继承 + 方法重写 + 父类引用指向子类对象。</li>
+  <li><strong>实训应用</strong>：通过 <code>Employee[]</code> 数组统一管理所有类型员工，代码简洁且易扩展。</li>
+</ul>
+
+<h3 id="ch6-5">6.5 instanceof 类型判断</h3>
+<div class="callout info">运行时判断对象的真实类型</div>
+<ul>
+  <li><strong>为什么需要</strong>：在某些场景（如按类型统计），你需要知道数组中某个员工具体是哪一种类型，可以使用 <code>instanceof</code> 关键字。</li>
+  <li><strong>语法</strong>：<code>if (emp instanceof FixedSalaryEmployee) { ... }</code></li>
+  <li><strong>实训应用</strong>：在按类型统计功能中，通过 <code>instanceof</code> 区分不同类型员工，分别统计人数和平均薪资。</li>
+</ul>
+
+<h3 id="ch6-6">6.6 数组遍历与增强 for 循环</h3>
+<div class="callout info">遍历对象数组的多种方式</div>
+<ul>
+  <li><strong>传统 for 循环</strong>：通过索引遍历，适用于需要操作索引的场景（如按索引删除）。</li>
+  <li><strong>增强 for 循环（for-each）</strong>：语法简洁，适用于只读遍历。</li>
+</ul>
+</div>
+
+<!-- ===== CH7: 编码实训流程 ===== -->
+<div class="chapter" id="ch7">
+<h2>7. 🌳 编码实训流程</h2>
+<p>本阶段将带领大家在 <strong>IntelliJ IDEA</strong> 中，从零开始构建《员工薪资计算器》。我们将严格遵循<strong>"自底向上"</strong>的开发策略：<strong>数据层 → 业务逻辑层 → 表现层</strong>。</p>
+
+<h3 id="ch7-1">步骤 1：创建项目与基础包结构</h3>
+<ol>
+  <li><strong>新建项目</strong>：打开 IntelliJ IDEA，点击 <strong>New Project</strong>。
+    <ul>
+      <li><strong>Name（项目名称）</strong>：输入 <code>SalaryCalculator</code></li>
+      <li><strong>Location（项目路径）</strong>：选择你熟悉的本地磁盘路径</li>
+      <li><strong>JDK</strong>：确保选择 <strong>17</strong> 或更高版本</li>
+      <li>点击 <strong>Create</strong> 完成项目创建</li>
+    </ul>
+  </li>
+  <li><strong>创建包（Package）</strong>：
+    <ul>
+      <li>在左侧项目视图中，右键点击 <code>src</code> 文件夹 → <strong>New</strong> → <strong>Package</strong></li>
+      <li>输入包名：<code>com.salary</code>，按回车确认</li>
+    </ul>
+  </li>
+</ol>
+
+<div class="idea-tips">
+<h4>💡 IntelliJ IDEA 使用技巧</h4>
+<ul>
+  <li><kbd>Alt + Insert</kbd>（或右键 → Generate）：快速生成 Getter/Setter、构造方法、toString() 等代码</li>
+  <li><kbd>psvm</kbd> + <kbd>Tab</kbd>：快速输入 <code>public static void main(String[] args)</code></li>
+  <li><kbd>sout</kbd> + <kbd>Tab</kbd>：快速输入 <code>System.out.println()</code></li>
+  <li><kbd>Ctrl + Shift + F10</kbd>：运行当前文件的主方法（开发时最常用的快捷键）</li>
+  <li><kbd>Alt + Enter</kbd>：万能修复键——自动导包、修改变量名、添加 cast 等</li>
+  <li><kbd>Ctrl + /</kbd>：快速注释/取消注释当前行或选中代码块</li>
+  <li><kbd>Shift + F6</kbd>：重命名变量/类/方法（所有引用自动更新）</li>
+  <li>建议开启 <strong>Show line numbers</strong>（右键行号区域勾选），便于对照代码解析定位</li>
+</ul>
+</div>
+
+<h3 id="ch7-2">步骤 2：开发数据层 —— Employee.java（抽象父类）</h3>
+<p>数据层定义了员工的公共属性和抽象的薪资计算方法，是整个系统的基石。</p>
+<ol>
+  <li>创建类文件：右键点击 <code>com.salary</code> 包 → <strong>New</strong> → <strong>Java Class</strong></li>
+  <li>命名：输入 <code>Employee</code>，按回车</li>
+  <li>编写代码（点击右上方 📋 复制按钮一键复制）：</li>
+</ol>
+
+<div class="code-block-wrapper">
+  <div class="code-block-header">
+    <span class="file-name">📄 Employee.java</span>
+    <button class="copy-btn" onclick="copyCode(this)">📋 复制代码</button>
+  </div>
+<pre><span class="kw">package</span> com.salary;
+
+<span class="kw has-tip" data-tip="abstract 声明抽象类，不能被 new 直接实例化">public abstract class</span> <span class="tp has-tip" data-tip="作为父类被继承，子类通过 extends 继承">Employee</span> {
+    <span class="cm">// 1. 公共属性（protected 便于子类访问）</span>
+    <span class="kw has-tip" data-tip="protected：子类可直接访问，外部类不可见">protected</span> <span class="tp">String</span> id;
+    <span class="kw">protected</span> <span class="tp">String</span> name;
+    <span class="kw">protected</span> <span class="tp">double</span> baseSalary;
+    <span class="kw">protected</span> <span class="tp">int</span> absentDays;
+
+    <span class="cm">// 2. 构造方法</span>
+    <span class="kw">public</span> Employee(<span class="tp">String</span> id, <span class="tp">String</span> name, <span class="tp">double</span> baseSalary) {
+        <span class="kw">this</span>.id = id;
+        <span class="kw">this</span>.name = name;
+        <span class="kw">this</span>.baseSalary = baseSalary;
+        <span class="kw">this</span>.absentDays = 0;
+    }
+
+    <span class="cm">// 3. Getter 方法</span>
+    <span class="kw">public</span> <span class="tp">String</span> getId() { <span class="kw">return</span> id; }
+    <span class="kw">public</span> <span class="tp">String</span> getName() { <span class="kw">return</span> name; }
+    <span class="kw">public</span> <span class="tp">double</span> getBaseSalary() { <span class="kw">return</span> baseSalary; }
+    <span class="kw">public</span> <span class="tp">int</span> getAbsentDays() { <span class="kw">return</span> absentDays; }
+
+    <span class="kw">public</span> <span class="tp">void</span> setAbsentDays(<span class="tp">int</span> absentDays) {
+        <span class="kw">this</span>.absentDays = <span class="has-tip" data-tip="防止缺勤天数设为负数，保证数据合法性">Math.max(0, absentDays)</span>;
+    }
+
+    <span class="cm">// 4. 抽象方法：计算薪资（子类必须实现）</span>
+    <span class="kw has-tip" data-tip="抽象方法无方法体，子类必须 @Override 实现">public abstract</span> <span class="tp">double</span> calculateSalary();
+
+    <span class="cm">// 5. 获取员工基本信息</span>
+    <span class="kw">public</span> <span class="tp">String</span> getDetails() {
+        <span class="kw">return</span> String.format(<span class="str">"ID: %s | 姓名: %s | 基本工资: %.2f"</span>, id, name, baseSalary);
+    }
+
+    <span class="an">@Override</span>
+    <span class="kw">public</span> <span class="tp">String</span> toString() { <span class="kw">return</span> getDetails(); }
+}</pre>
+</div>
+
+<div class="code-analysis">
+  <h4>📖 代码解析</h4>
+  <h5><span class="block-num">①</span> 抽象类声明</h5>
+  <p><span class="highlight">public abstract class Employee</span> — 使用 <span class="knowledge-tag">abstract</span> 关键字声明抽象类，不能被直接实例化，只能作为父类被继承。</p>
+  <h5><span class="block-num">②</span> <span class="knowledge-tag">protected</span> 访问权限</h5>
+  <p>属性用 <span class="highlight">protected</span> 修饰，使得子类可以直接访问，而外部类不可见——恰如其分地平衡了封装性与继承性。</p>
+  <h5><span class="block-num">③</span> 抽象方法</h5>
+  <p><span class="highlight">public abstract double calculateSalary()</span> — 抽象方法没有方法体，强制每个子类提供自己的薪资计算实现，这是<strong>模板方法模式</strong>的体现。</p>
+  <h5><span class="block-num">④</span> 缺勤扣款校验</h5>
+  <p><span class="highlight">Math.max(0, absentDays)</span> — 防止缺勤天数被设为负数，保证数据合法性。</p>
+</div>
+
+<div class="callout warn">⚠️ <strong>重要提醒</strong>：抽象类 Employee 不能使用 <code>new Employee()</code> 实例化！必须通过子类（如 <code>new FixedSalaryEmployee(...)</code>）创建对象。如果 IDEA 编辑器提示"类未实现抽象方法"，说明子类缺少 <code>@Override</code> 的 <code>calculateSalary()</code> 方法。</div>
+
+<h3 id="ch7-3">步骤 3：开发数据层子类 —— 三种员工类型</h3>
+
+<h4>3.1 FixedSalaryEmployee.java（固定月薪员工）</h4>
+
+<div class="code-block-wrapper">
+  <div class="code-block-header">
+    <span class="file-name">📄 FixedSalaryEmployee.java</span>
+    <button class="copy-btn" onclick="copyCode(this)">📋 复制代码</button>
+  </div>
+<pre><span class="kw">package</span> com.salary;
+
+<span class="kw">public class</span> <span class="tp has-tip" data-tip="继承 Employee，自动拥有父类的 id、name 等属性">FixedSalaryEmployee</span> <span class="kw has-tip" data-tip="extends 表示继承关系，Java 单继承">extends</span> <span class="tp">Employee</span> {
+    <span class="kw has-tip" data-tip="private 私有属性，外部无法直接访问">private</span> <span class="tp">double</span> bonus;
+
+    <span class="kw">public</span> FixedSalaryEmployee(<span class="tp">String</span> id, <span class="tp">String</span> name,
+                               <span class="tp">double</span> baseSalary, <span class="tp">double</span> bonus) {
+        <span class="kw has-tip" data-tip="子类构造第一行必须调用 super()，否则编译报错">super</span>(id, name, baseSalary);
+        <span class="kw">this</span>.bonus = bonus;
+    }
+
+    <span class="an has-tip" data-tip="@Override 表示重写父类方法，方法签名必须一致">@Override</span>
+    <span class="kw">public</span> <span class="tp">double</span> calculateSalary() {
+        <span class="tp">double</span> absentDeduction = absentDays * 200;
+        <span class="tp">double</span> total = baseSalary + bonus - absentDeduction;
+        <span class="kw">return</span> <span class="has-tip" data-tip="Math.max(0,total) 保证薪资不会为负数">Math.max(0, total)</span>;
+    }
+
+    <span class="an">@Override</span>
+    <span class="kw">public</span> <span class="tp">String</span> getDetails() {
+        <span class="kw">return</span> String.format(<span class="str">"【固定月薪】%s | 奖金: %.2f | 缺勤: %d天"</span>,
+                <span class="kw">super</span>.getDetails(), bonus, absentDays);
+    }
+}</pre>
+</div>
+
+<div class="code-analysis">
+  <h4>📖 代码解析</h4>
+  <h5><span class="block-num">①</span> extends 继承</h5>
+  <p><span class="highlight">extends Employee</span> — 固定月薪员工继承自基类 Employee，自动拥有 id、name、baseSalary、absentDays 等属性。</p>
+  <h5><span class="block-num">②</span> super 调用父类构造</h5>
+  <p><span class="highlight">super(id, name, baseSalary)</span> — 子类构造方法第一行必须调用父类构造方法，否则编译报错。</p>
+  <h5><span class="block-num">③</span> @Override 重写</h5>
+  <p>两个 <span class="knowledge-tag">@Override</span> 方法分别重写了 <span class="highlight">calculateSalary()</span> 和 <span class="highlight">getDetails()</span>，实现固定月薪特有的计算逻辑。</p>
+</div>
+
+<div class="callout warn">⚠️ <strong>重要提醒</strong>：缺勤扣款 <code>absentDays * 200</code> 中的 <code>200</code> 是"每日扣款金额"。如果需求变更（如改为 300 元/天），只需修改此处即可。<code>Math.max(0, total)</code> 保证薪资不会为负数。</div>
+
+<h4>3.2 HourlyEmployee.java（时薪员工）</h4>
+
+<div class="code-block-wrapper">
+  <div class="code-block-header">
+    <span class="file-name">📄 HourlyEmployee.java</span>
+    <button class="copy-btn" onclick="copyCode(this)">📋 复制代码</button>
+  </div>
+<pre><span class="kw">package</span> com.salary;
+
+<span class="kw">public class</span> <span class="tp has-tip" data-tip="时薪员工子类，继承 Employee 的所有属性">HourlyEmployee</span> <span class="kw">extends</span> <span class="tp">Employee</span> {
+    <span class="kw has-tip" data-tip="时薪员工特有属性：时薪和工时">private</span> <span class="tp">double</span> hourlyRate;
+    <span class="kw">private</span> <span class="tp">int</span> workHours;
+
+    <span class="kw">public</span> HourlyEmployee(<span class="tp">String</span> id, <span class="tp">String</span> name,
+                           <span class="tp">double</span> baseSalary, <span class="tp">double</span> hourlyRate) {
+        <span class="kw has-tip" data-tip="调用父类构造方法，传入 id、name、baseSalary">super</span>(id, name, baseSalary);
+        <span class="kw">this</span>.hourlyRate = hourlyRate;
+        <span class="kw">this</span>.workHours = 0;
+    }
+
+    <span class="kw">public</span> <span class="tp">void</span> setWorkHours(<span class="tp">int</span> workHours) {
+        <span class="kw">this</span>.workHours = <span class="has-tip" data-tip="工时不能为负，Math.max(0, workHours) 保证合法性">Math.max(0, workHours)</span>;
+    }
+
+    <span class="an has-tip" data-tip="@Override 重写父类抽象方法，实现时薪计算">@Override</span>
+    <span class="kw">public</span> <span class="tp">double</span> calculateSalary() {
+        <span class="tp has-tip" data-tip="hourlyRate × workHours = 时薪收入">double</span> hourIncome = hourlyRate * workHours;
+        <span class="tp">double</span> absentDeduction = absentDays * 100;
+        <span class="tp has-tip" data-tip="薪资 = 基本工资 + 时薪收入 − 缺勤扣款">double</span> total = baseSalary + hourIncome - absentDeduction;
+        <span class="kw">return</span> Math.max(0, total);
+    }
+
+    <span class="an">@Override</span>
+    <span class="kw">public</span> <span class="tp">String</span> getDetails() {
+        <span class="kw">return</span> String.format(<span class="str">"【时薪员工】%s | 时薪: %.2f | 工时: %d小时"</span>,
+                <span class="kw">super</span>.getDetails(), hourlyRate, workHours);
+    }
+}</pre>
+</div>
+
+<div class="code-analysis">
+  <h4>📖 代码解析</h4>
+  <h5><span class="block-num">①</span> 特有属性</h5>
+  <p><span class="highlight">hourlyRate</span>（时薪）和 <span class="highlight">workHours</span>（工时）是时薪员工特有的属性，固定月薪和销售员工没有。</p>
+  <h5><span class="block-num">②</span> 工时合法性</h5>
+  <p><span class="highlight">Math.max(0, workHours)</span> — 工时不能为负，同理缺勤扣款为 <span class="highlight">absentDays * 100</span>（时薪员工的每日扣款金额低于固定月薪员工）。</p>
+  <h5><span class="block-num">③</span> 薪资公式</h5>
+  <p>时薪员工薪资 = 基本工资 + 时薪×工时 − 缺勤扣款。工时为 0 时仍可领取基本工资（底薪保障）。</p>
+</div>
+
+<div class="callout warn">⚠️ <strong>重要提醒</strong>：创建 <code>HourlyEmployee</code> 对象后，记得调用 <code>setWorkHours()</code> 设置工时，否则 <code>workHours</code> 默认为 0，此时 <code>calculateSalary()</code> 只返回基本工资。</div>
+
+<h4>3.3 SalesEmployee.java（销售员工）</h4>
+
+<div class="code-block-wrapper">
+  <div class="code-block-header">
+    <span class="file-name">📄 SalesEmployee.java</span>
+    <button class="copy-btn" onclick="copyCode(this)">📋 复制代码</button>
+  </div>
+<pre><span class="kw">package</span> com.salary;
+
+<span class="kw">public class</span> <span class="tp has-tip" data-tip="销售员工子类，拥有阶梯提成计算能力">SalesEmployee</span> <span class="kw has-tip" data-tip="extends 继承 Employee 基类">extends</span> <span class="tp">Employee</span> {
+    <span class="kw has-tip" data-tip="销售员工特有属性：销售额和提成率">private</span> <span class="tp">double</span> salesAmount;
+    <span class="kw">private</span> <span class="tp">double</span> commissionRate;
+
+    <span class="kw">public</span> SalesEmployee(<span class="tp">String</span> id, <span class="tp">String</span> name,
+                          <span class="tp">double</span> baseSalary, <span class="tp">double</span> commissionRate) {
+        <span class="kw has-tip" data-tip="调用父类构造函数，初始化公共属性">super</span>(id, name, baseSalary);
+        <span class="kw">this</span>.commissionRate = commissionRate;
+        <span class="kw">this</span>.salesAmount = 0;
+    }
+
+    <span class="kw">public</span> <span class="tp">void</span> setSalesAmount(<span class="tp">double</span> salesAmount) {
+        <span class="kw">this</span>.salesAmount = <span class="has-tip" data-tip="销售额不能为负，Math.max() 确保合法性">Math.max(0, salesAmount)</span>;
+    }
+
+    <span class="cm">// 阶梯提成计算：销售额 ≤10000 按基础提成，≤50000 超出部分10%，>50000 超出部分15%</span>
+    <span class="kw">private</span> <span class="tp">double</span> calculateCommission() {
+        <span class="kw">if</span> (salesAmount &lt;= 10000) {
+            <span class="kw">return</span> salesAmount * commissionRate;
+        } <span class="kw">else if</span> (salesAmount &lt;= 50000) {
+            <span class="kw">return</span> 10000 * commissionRate + (salesAmount - 10000) * 0.10;
+        } <span class="kw">else</span> {
+            <span class="tp">double</span> c = 10000 * commissionRate;
+            c += 40000 * 0.10;
+            c += (salesAmount - 50000) * 0.15;
+            <span class="kw">return</span> c;
+        }
+    }
+
+    <span class="an has-tip" data-tip="@Override 重写父类抽象方法">@Override</span>
+    <span class="kw">public</span> <span class="tp">double</span> calculateSalary() {
+        <span class="tp has-tip" data-tip="调用私有方法 calculateCommission() 计算阶梯提成">double</span> commission = calculateCommission();
+        <span class="tp">double</span> absentDeduction = absentDays * 300;
+        <span class="tp has-tip" data-tip="薪资 = 基本工资 + 提成 − 缺勤扣款">double</span> total = baseSalary + commission - absentDeduction;
+        <span class="kw">return</span> <span class="has-tip" data-tip="防止薪资为负数">Math.max(0, total)</span>;
+    }
+
+    <span class="an">@Override</span>
+    <span class="kw">public</span> <span class="tp">String</span> getDetails() {
+        <span class="kw">return</span> String.format(<span class="str">"【销售员工】%s | 销售额: %.2f | 提成率: %.0f%%"</span>,
+                <span class="kw">super</span>.getDetails(), salesAmount, commissionRate * 100);
+    }
+}</pre>
+</div>
+
+<div class="code-analysis">
+  <h4>📖 代码解析</h4>
+  <h5><span class="block-num">①</span> 阶梯提成</h5>
+  <p><span class="highlight">calculateCommission()</span> 是私有辅助方法，实现<strong>阶梯提成算法</strong>：销售额 ≤10000 按基础提成率，10001~50000 超出部分按 10%，>50000 超出部分按 15%。这是三类员工中最复杂的计算逻辑。</p>
+  <h5><span class="block-num">②</span> instanceOf 应用场景</h5>
+  <p>在 SalarySystem 的 <span class="highlight">showTypeStatistics()</span> 中通过 <span class="knowledge-tag">instanceof</span> 判断员工类型，是多态性的典型用法。</p>
+</div>
+
+<div class="callout warn">⚠️ <strong>重要提醒</strong>：销售员工的缺勤扣款为 <span class="highlight">absentDays * 300</span>（高于其他两类），因为销售岗位业绩导向，缺勤影响更大。创建对象后需调用 <code>setSalesAmount()</code> 设置销售额。</div>
+
+<h3 id="ch7-4">步骤 4：开发业务逻辑层 —— SalarySystem.java</h3>
+<p>业务层是系统的"大脑"，负责管理员工数组以及薪资计算的核心逻辑。</p>
+
+<div class="code-block-wrapper">
+  <div class="code-block-header">
+    <span class="file-name">📄 SalarySystem.java（核心业务类 — 本实训最重要的文件）</span>
+    <button class="copy-btn" onclick="copyCode(this)">📋 复制代码</button>
+  </div>
+<pre><span class="kw">package</span> com.salary;
+
+<span class="kw">public class</span> <span class="tp has-tip" data-tip="业务逻辑核心类，管理员工数组和所有操作">SalarySystem</span> {
+    <span class="kw has-tip" data-tip="父类数组存储子类对象，多态性典型应用">private</span> <span class="tp">Employee</span>[] employees;
+    <span class="kw">private</span> <span class="tp">int</span> count;
+
+    <span class="kw">public</span> SalarySystem() {
+        employees = <span class="kw has-tip" data-tip="创建 Employee 数组，长度为 20">new</span> <span class="tp">Employee</span>[20];
+        initData();
+    }
+
+    <span class="kw">private</span> <span class="tp">void</span> initData() {
+        <span class="cm">// 固定月薪员工</span>
+        FixedSalaryEmployee emp1 = <span class="kw">new</span> <span class="tp">FixedSalaryEmployee</span>(<span class="str">"E001"</span>, <span class="str">"张三"</span>, 8000, 2000);
+        emp1.setAbsentDays(1);
+        addEmployee(emp1);
+
+        FixedSalaryEmployee emp2 = <span class="kw">new</span> <span class="tp">FixedSalaryEmployee</span>(<span class="str">"E002"</span>, <span class="str">"李四"</span>, 10000, 3000);
+        addEmployee(emp2);
+
+        <span class="cm">// 时薪员工</span>
+        HourlyEmployee emp3 = <span class="kw">new</span> <span class="tp">HourlyEmployee</span>(<span class="str">"E003"</span>, <span class="str">"王五"</span>, 2000, 50);
+        emp3.setWorkHours(160);
+        addEmployee(emp3);
+
+        HourlyEmployee emp4 = <span class="kw">new</span> <span class="tp">HourlyEmployee</span>(<span class="str">"E004"</span>, <span class="str">"赵六"</span>, 1500, 45);
+        emp4.setWorkHours(120);
+        emp4.setAbsentDays(2);
+        addEmployee(emp4);
+
+        <span class="cm">// 销售员工</span>
+        SalesEmployee emp5 = <span class="kw">new</span> <span class="tp">SalesEmployee</span>(<span class="str">"E005"</span>, <span class="str">"钱七"</span>, 5000, 0.05);
+        emp5.setSalesAmount(80000);
+        addEmployee(emp5);
+
+        SalesEmployee emp6 = <span class="kw">new</span> <span class="tp">SalesEmployee</span>(<span class="str">"E006"</span>, <span class="str">"孙八"</span>, 4000, 0.05);
+        emp6.setSalesAmount(15000);
+        addEmployee(emp6);
+    }
+
+    <span class="kw">private</span> <span class="tp">void</span> addEmployee(<span class="tp">Employee</span> emp) {
+        <span class="kw has-tip" data-tip="边界检查防止数组越界异常">if</span> (count &lt; employees.length) {
+            employees[count++] = emp;
+        }
+    }
+
+    <span class="cm">// F01: 显示所有员工</span>
+    <span class="kw">public</span> <span class="tp">void</span> showAllEmployees() {
+        System.out.println(<span class="str">"\n========== 👥 员工列表 =========="</span>);
+        <span class="kw">for</span> (<span class="tp">int</span> i = 0; i &lt; count; i++) {
+            System.out.println((i + 1) + <span class="str">". "</span> + employees[i].getDetails());
+        }
+        System.out.println(<span class="str">"共 "</span> + count + <span class="str">" 名员工"</span>);
+    }
+
+    <span class="cm">// F02: 计算指定员工薪资</span>
+    <span class="kw">public</span> <span class="tp">void</span> calculateSalary(<span class="tp">String</span> id) {
+        <span class="kw">for</span> (<span class="tp">int</span> i = 0; i &lt; count; i++) {
+            <span class="kw">if</span> (employees[i].getId().equals(id)) {
+                Employee emp = employees[i];
+                <span class="tp has-tip" data-tip="多态调用：运行时调用实际子类的 calculateSalary 方法">double</span> salary = emp.calculateSalary();
+                System.out.println(<span class="str">"\n--- 💰 薪资明细 ---"</span>);
+                System.out.println(emp.getDetails());
+                System.out.printf(<span class="str">"当月应发薪资: %.2f 元\n"</span>, salary);
+                <span class="kw">return</span>;
+            }
+        }
+        System.out.println(<span class="str">"❌ 未找到 ID 为 '"</span> + id + <span class="str">"' 的员工。"</span>);
+    }
+
+    <span class="cm">// F03: 薪资报表</span>
+    <span class="kw">public</span> <span class="tp">void</span> showSalaryReport() {
+        System.out.println(<span class="str">"\n========== 📊 薪资报表 =========="</span>);
+        System.out.printf(<span class="str">"%-8s %-8s %-10s %-12s\n"</span>, <span class="str">"ID"</span>, <span class="str">"姓名"</span>, <span class="str">"类型"</span>, <span class="str">"应发薪资"</span>);
+        <span class="tp">double</span> totalSalary = 0;
+        <span class="kw">for</span> (<span class="tp">int</span> i = 0; i &lt; count; i++) {
+            Employee emp = employees[i];
+            <span class="tp">double</span> salary = emp.calculateSalary();
+            totalSalary += salary;
+            <span class="tp">String</span> type = emp <span class="kw has-tip" data-tip="instanceof 判断对象实际类型，多态性典型用法">instanceof</span> FixedSalaryEmployee ? <span class="str">"固定月薪"</span>
+                        : emp <span class="kw">instanceof</span> HourlyEmployee ? <span class="str">"时薪"</span> : <span class="str">"销售"</span>;
+            System.out.printf(<span class="str">"%-8s %-8s %-10s %-12.2f\n"</span>, emp.getId(), emp.getName(), type, salary);
+        }
+        System.out.printf(<span class="str">"🧾 员工总数: %d 人 | 💰 薪资总额: %.2f 元 | 📈 平均薪资: %.2f 元\n"</span>,
+                count, totalSalary, totalSalary / count);
+    }
+
+    <span class="cm">// F04: 搜索员工</span>
+    <span class="kw">public</span> <span class="tp">void</span> searchEmployee(<span class="tp">String</span> keyword) {
+        System.out.println(<span class="str">"\n--- 🔍 搜索结果 ---"</span>);
+        <span class="tp">boolean</span> found = <span class="kw">false</span>;
+        <span class="kw">for</span> (<span class="tp">int</span> i = 0; i &lt; count; i++) {
+            <span class="kw">if</span> (employees[i].getName().toLowerCase().contains(keyword.toLowerCase())) {
+                System.out.println(employees[i].getDetails());
+                found = <span class="kw">true</span>;
+            }
+        }
+        <span class="kw">if</span> (!found) System.out.println(<span class="str">"❌ 未找到匹配的员工。"</span>);
+    }
+
+    <span class="cm">// F05: 按类型统计</span>
+    <span class="kw">public</span> <span class="tp">void</span> showTypeStatistics() {
+        <span class="tp">int</span> fc = 0, hc = 0, sc = 0;
+        <span class="tp">double</span> fs = 0, hs = 0, ss = 0, fmax = 0, hmax = 0, smax = 0;
+        <span class="kw">for</span> (<span class="tp">int</span> i = 0; i &lt; count; i++) {
+            Employee e = employees[i];
+            <span class="tp">double</span> s = e.calculateSalary();
+            <span class="kw">if</span> (e <span class="kw">instanceof</span> FixedSalaryEmployee) { fc++; fs += s; <span class="kw">if</span> (s &gt; fmax) fmax = s; }
+            <span class="kw">else if</span> (e <span class="kw">instanceof</span> HourlyEmployee) { hc++; hs += s; <span class="kw">if</span> (s &gt; hmax) hmax = s; }
+            <span class="kw">else if</span> (e <span class="kw">instanceof</span> SalesEmployee) { sc++; ss += s; <span class="kw">if</span> (s &gt; smax) smax = s; }
+        }
+        System.out.printf(<span class="str">"固定月薪: %d人 均%.2f 最高%.2f\n"</span>, fc, fs/fc, fmax);
+        System.out.printf(<span class="str">"时薪: %d人 均%.2f 最高%.2f\n"</span>, hc, hs/hc, hmax);
+        System.out.printf(<span class="str">"销售: %d人 均%.2f 最高%.2f\n"</span>, sc, ss/sc, smax);
+    }
+}</pre>
+</div>
+
+<div class="code-analysis">
+  <h4>📖 代码解析</h4>
+  <h5><span class="block-num">①</span> 对象数组</h5>
+  <p><span class="highlight">Employee[] employees = new Employee[20]</span> — 用父类数组存储子类对象，这是<strong>向上转型</strong>的典型应用。数组长度为 20，即最多管理 20 名员工。</p>
+  <h5><span class="block-num">②</span> 多态调用</h5>
+  <p><span class="highlight">emp.calculateSalary()</span> — 虽然数组类型是 Employee，但运行时调用的是实际子类（FixedSalaryEmployee/HourlyEmployee/SalesEmployee）的重写方法。这就是<strong>动态绑定</strong>。</p>
+  <h5><span class="block-num">③</span> 防御式编程</h5>
+  <p><span class="highlight">if (count &lt; employees.length)</span> — 防止数组越界异常。如果业务扩展，可改为 ArrayList 动态扩容。</p>
+</div>
+
+<div class="callout warn">⚠️ <strong>重要提醒</strong>：<code>showTypeStatistics()</code> 中计算平均值时做了 <code>fs/fc</code> 除法，如果某类型人数为 0 会抛出 <code>ArithmeticException</code>。本实训已预置了每个类型至少 2 名员工，所以安全。若自行添加新员工类型，记得做除零检查。</div>
+
+<h3 id="ch7-5">步骤 5：开发表现层 —— TestSystem.java</h3>
+<p>表现层是系统的"脸面"，负责与用户交互，接收键盘指令并调用业务层的方法。</p>
+
+<div class="code-block-wrapper">
+  <div class="code-block-header">
+    <span class="file-name">📄 TestSystem.java</span>
+    <button class="copy-btn" onclick="copyCode(this)">📋 复制代码</button>
+  </div>
+<pre><span class="kw">package</span> com.salary;
+
+<span class="kw">import</span> java.util.Scanner;
+
+<span class="kw">public class</span> <span class="tp has-tip" data-tip="表现层入口，接收用户输入并调用业务逻辑">TestSystem</span> {
+    <span class="kw">private static</span> <span class="tp">Scanner</span> scanner = <span class="kw">new</span> <span class="tp">Scanner</span>(System.in);
+    <span class="kw">private static</span> <span class="tp has-tip" data-tip="组合 SalarySystem 对象，表现层与业务层分离">SalarySystem</span> salarySystem = <span class="kw">new</span> <span class="tp">SalarySystem</span>();
+
+    <span class="kw">public static</span> <span class="tp">void</span> main(<span class="tp">String</span>[] args) {
+        System.out.println(<span class="str">"========================================"</span>);
+        System.out.println(<span class="str">"   💰 员工薪资计算系统 v1.0"</span>);
+        System.out.println(<span class="str">"   长沙某科技公司 · 人力资源部"</span>);
+        System.out.println(<span class="str">"========================================"</span>);
+
+        <span class="kw">while</span> (<span class="kw has-tip" data-tip="while(true) 保持程序一直运行，直到用户选择退出">true</span>) {
+            printMenu();
+            System.out.print(<span class="str">"请选择操作 (1-6): "</span>);
+
+            <span class="kw">try</span> {
+                <span class="tp">int</span> choice = Integer.parseInt(scanner.nextLine());
+                <span class="kw">switch</span> (choice) {
+                    <span class="kw">case</span> 1: salarySystem.showAllEmployees(); <span class="kw">break</span>;
+                    <span class="kw">case</span> 2:
+                        System.out.print(<span class="str">"请输入员工ID: "</span>);
+                        salarySystem.calculateSalary(scanner.nextLine());
+                        <span class="kw">break</span>;
+                    <span class="kw">case</span> 3: salarySystem.showSalaryReport(); <span class="kw">break</span>;
+                    <span class="kw">case</span> 4:
+                        System.out.print(<span class="str">"请输入员工姓名关键词: "</span>);
+                        salarySystem.searchEmployee(scanner.nextLine());
+                        <span class="kw">break</span>;
+                    <span class="kw">case</span> 5: salarySystem.showTypeStatistics(); <span class="kw">break</span>;
+                    <span class="kw">case</span> 6:
+                        System.out.println(<span class="str">"感谢使用薪资计算系统，再见！"</span>);
+                        System.exit(0);
+                    <span class="kw">default</span>:
+                        System.out.println(<span class="str">"❌ 输入无效，请输入 1-6 之间的数字。"</span>);
+                }
+            } <span class="kw">catch</span> (NumberFormatException e) {
+                System.out.println(<span class="str">"❌ 格式错误，请输入数字！"</span>);
+            }
+        }
+    }
+
+    <span class="kw">private static</span> <span class="tp">void</span> printMenu() {
+        System.out.println(<span class="str">"\n========== 菜单 =========="</span>);
+        System.out.println(<span class="str">"1. 👥 显示所有员工"</span>);
+        System.out.println(<span class="str">"2. 💰 计算指定员工薪资"</span>);
+        System.out.println(<span class="str">"3. 📊 薪资报表"</span>);
+        System.out.println(<span class="str">"4. 🔍 搜索员工"</span>);
+        System.out.println(<span class="str">"5. 📋 按类型统计"</span>);
+        System.out.println(<span class="str">"6. 🚪 退出系统"</span>);
+        System.out.println(<span class="str">"=========================="</span>);
+    }
+}</pre>
+</div>
+
+<div class="code-analysis">
+  <h4>📖 代码解析</h4>
+  <h5><span class="block-num">①</span> 死循环 + break 模式</h5>
+  <p><span class="highlight">while (true)</span> 配合用户选择 <code>6</code> 时调用 <span class="highlight">System.exit(0)</span> 退出——这是控制台菜单程序的经典模式。</p>
+  <h5><span class="block-num">②</span> try-catch 异常处理</h5>
+  <p><span class="highlight">Integer.parseInt()</span> 可能抛出 <span class="knowledge-tag">NumberFormatException</span>，用 <span class="knowledge-tag">try-catch</span> 捕获后给出友好的错误提示，避免程序直接崩溃。</p>
+  <h5><span class="block-num">③</span> 静态成员</h5>
+  <p><span class="highlight">private static Scanner</span> 和 <span class="highlight">private static SalarySystem</span> — 工具类 Scanner 和业务核心 SalarySystem 都声明为 <span class="knowledge-tag">static</span>，方便在 <span class="knowledge-tag">main</span> 方法中直接使用。</p>
+</div>
+
+<div class="callout warn">⚠️ <strong>重要提醒</strong>：使用 <code>scanner.nextLine()</code> 而非 <code>scanner.next()</code> 或 <code>scanner.nextInt()</code>，因为 nextLine() 会正确读取整行输入并消费换行符，避免"跳过输入"的经典 bug。另外，菜单打印方法 <code>printMenu()</code> 提取为独立方法，保持了 main 方法的整洁度。</div>
+
+<h3 id="ch7-6">步骤 6：运行与基础测试</h3>
+<ol>
+  <li><strong>启动程序</strong>：打开 <code>TestSystem.java</code> 文件，点击代码左侧行号旁边的绿色小三角 <kbd>▶</kbd>，选择 <strong>Run 'TestSystem.main()'</strong></li>
+  <li><strong>快捷方式</strong>：也可以按 <kbd>Ctrl + Shift + F10</kbd>（Windows）或 <kbd>⌃ + ⇧ + R</kbd>（macOS）直接运行当前文件</li>
+  <li><strong>Debug 模式</strong>：点击绿色小三角旁边的 <kbd>🐛</kbd>（Debug）按钮，可在断点处暂停查看变量值</li>
+</ol>
+
+<div class="idea-tips">
+<h4>💡 IDEA 运行调试技巧</h4>
+<ul>
+  <li>点击行号右侧的灰色区域即可设置 <strong>断点</strong>（红点），程序运行到该行时会暂停</li>
+  <li>Debug 模式下按 <kbd>F8</kbd> 单步执行，<kbd>F9</kbd> 跳到下一个断点</li>
+  <li><strong>Watch 窗口</strong>：在 Debug 面板中右键变量 → Add to Watches，实时监控变量值变化</li>
+  <li>如果想重新运行，按 <kbd>Ctrl + F5</kbd> 即可，不需要每次重新点击 Run</li>
+</ul>
+</div>
+
+<table>
+  <tr><th>操作</th><th>输入</th><th>预期结果</th></tr>
+  <tr><td>查看列表</td><td>输入 <code>1</code></td><td>显示 6 名员工基本信息</td></tr>
+  <tr><td>查询薪资</td><td>输入 <code>2</code> → <code>E001</code></td><td>显示张三的薪资明细（9800元）</td></tr>
+  <tr><td>薪资报表</td><td>输入 <code>3</code></td><td>显示所有员工的薪资表格，含总额和平均值</td></tr>
+  <tr><td>搜索员工</td><td>输入 <code>4</code> → <code>张</code></td><td>模糊匹配出张三</td></tr>
+  <tr><td>类型统计</td><td>输入 <code>5</code></td><td>分类型显示人数、平均薪资和最高薪资</td></tr>
+  <tr><td>退出系统</td><td>输入 <code>6</code></td><td>程序正常结束</td></tr>
+</table>
+
+<h3 id="ch7-7">步骤 7：🚀 进阶实训（挑战题）</h3>
+
+<div class="callout success"><strong>🔥 挑战一：按薪资排序（F04 增强）</strong> ⭐⭐
+<br><strong>目标</strong>：在薪资报表中，支持按实发薪资从高到低排序显示。
+<br><strong>修改位置</strong>：<code>SalarySystem.java</code> 中的 <code>showSalaryReport()</code> 方法
+<br><strong>思路</strong>：创建临时数组，使用冒泡排序按 <code>calculateSalary()</code> 结果降序排列。</div>
+
+<div class="callout success"><strong>🔥 挑战二：新员工入职注册（新增功能 F07）</strong> ⭐⭐
+<br><strong>目标</strong>：增加菜单选项，支持在系统运行中添加新员工。
+<br><strong>修改位置</strong>：<code>TestSystem.java</code> + <code>SalarySystem.java</code>
+<br><strong>要求</strong>：菜单增加选项7，用户选择员工类型并输入信息，工号不能重复。</div>
+
+<div class="callout success"><strong>🔥 挑战三：薪资数据持久化（文件存储）</strong> ⭐⭐⭐
+<br><strong>目标</strong>：将员工数据和计算结果保存到文件中，实现程序重启后数据不丢失。
+<br><strong>修改位置</strong>：<code>SalarySystem.java</code>
+<br><strong>要求</strong>：使用 <code>BufferedReader</code>/<code>BufferedWriter</code> 进行文本读写。</div>
+</div>
+
+<!-- ===== CH8: 测试 ===== -->
+<div class="chapter" id="ch8">
+<h2>8. 🧪 系统测试步骤</h2>
+
+<h3>8.1 测试概述</h3>
+
+<h4>8.1.0 编制依据</h4>
+<p>本《员工薪资计算器》实训项目的需求分析、设计建模、编码开发、文档编制及系统测试全过程，依据以下软件工程国家标准及行业规范编制：</p>
+
+<table>
+  <tr><th style="width:180px;">类别</th><th style="width:160px;">标准编号</th><th>标准名称</th><th>应用环节</th></tr>
+
+  <!-- 需求与设计 -->
+  <tr>
+    <td rowspan="3" style="background:#f1f5f9;font-weight:bold;">需求与设计</td>
+    <td><strong>GB/T 9385-2008</strong></td>
+    <td>《计算机软件需求规格说明规范》<br><small>（修改采用 IEEE Std 830-1998）</small></td>
+    <td>需求描述与功能规约（F01~F06）</td>
+  </tr>
+  <tr>
+    <td><strong>ISO/IEC 19501:2005</strong></td>
+    <td>Unified Modeling Language (UML) — Superstructure</td>
+    <td>类图建模（继承体系、关联关系、方法标识）</td>
+  </tr>
+  <tr>
+    <td><strong>GB/T 28174.1-2011</strong></td>
+    <td>《统一建模语言(UML) 第1部分：基础结构》</td>
+    <td>UML类图、对象图、包图的规范表达</td>
+  </tr>
+
+  <!-- 编码实现 -->
+  <tr>
+    <td rowspan="4" style="background:#f1f5f9;font-weight:bold;">编码实现</td>
+    <td><strong>GB/T 25654-2010</strong></td>
+    <td>《面向对象软件设计规范》</td>
+    <td>抽象类设计、继承层次、多态实现、封装原则</td>
+  </tr>
+  <tr>
+    <td><strong>JCC 1999</strong></td>
+    <td>Java Code Conventions<br><small>（Sun/Oracle Java编码规范）</small></td>
+    <td>命名规则（类名PascalCase、方法camelCase）、包结构、缩进与注释</td>
+  </tr>
+  <tr>
+    <td><strong>SOLID</strong></td>
+    <td>面向对象设计五原则<br><small>（Liskov替换原则、接口隔离原则等）</small></td>
+    <td>子类替换父类（LSP）、职责分离（SRP）</td>
+  </tr>
+  <tr>
+    <td><strong>GB/T 11457-2006</strong></td>
+    <td>《信息技术 软件工程术语》</td>
+    <td>术语定义（抽象类、继承、多态、重写、异常）</td>
+  </tr>
+
+  <!-- 文档编制 -->
+  <tr>
+    <td rowspan="2" style="background:#f1f5f9;font-weight:bold;">文档编制</td>
+    <td><strong>GB/T 8567-2006</strong></td>
+    <td>《计算机软件文档编制规范》</td>
+    <td>实训报告结构（项目概述→设计→编码→测试→总结）</td>
+  </tr>
+  <tr>
+    <td><strong>GB/T 32421-2015</strong></td>
+    <td>《软件工程 软件评审与审核指南》</td>
+    <td>代码走查与实训成果互评</td>
+  </tr>
+
+  <!-- 系统测试 -->
+  <tr>
+    <td rowspan="5" style="background:#f1f5f9;font-weight:bold;">系统测试</td>
+    <td><strong>GB/T 15532-2008</strong></td>
+    <td>《计算机软件测试规范》</td>
+    <td>测试级别与测试方法（8.1.3）</td>
+  </tr>
+  <tr>
+    <td><strong>GB/T 9386-2008</strong></td>
+    <td>《计算机软件测试文档编制规范》<br><small>（修改采用 IEEE Std 829-1998）</small></td>
+    <td>测试用例格式（测试项、用例ID、前置条件、测试步骤、预期结果）</td>
+  </tr>
+  <tr>
+    <td><strong>IEEE Std 829-2008</strong></td>
+    <td>IEEE Standard for Software and System Test Documentation</td>
+    <td>测试设计规格说明与测试用例规格说明的结构组织</td>
+  </tr>
+  <tr>
+    <td><strong>ISO/IEC/IEEE 29119-3:2013</strong></td>
+    <td>Software testing — Part 3: Test documentation</td>
+    <td>测试用例字段定义、测试数据规范、测试环境描述</td>
+  </tr>
+  <tr>
+    <td><strong>GB/T 18905.5-2002</strong></td>
+    <td>《软件工程 产品评价 第5部分：评价者用的过程》</td>
+    <td>测试结果评价与通过/失败判定</td>
+  </tr>
+
+</table>
+
+<h4>8.1.1 测试范围</h4>
+<p>本测试说明书覆盖《员工薪资计算器》系统的全部六大功能模块（F01~F06），包括：员工展示、薪资计算、统计报表、搜索查询、类型统计、系统退出，以及异常输入处理场景。测试对象为 <code>com.salary</code> 包下的所有 Java 类。</p>
+
+<h4>8.1.2 测试环境</h4>
+<table>
+  <tr><th style="width:140px;">项目</th><th>配置</th></tr>
+  <tr><td><strong>硬件环境</strong></td><td>Intel Core i5 / 8GB RAM 以上</td></tr>
+  <tr><td><strong>操作系统</strong></td><td>Windows 10/11 / macOS 12+ / Linux (任意发行版)</td></tr>
+  <tr><td><strong>运行环境</strong></td><td>JDK 17+</td></tr>
+  <tr><td><strong>开发工具</strong></td><td>IntelliJ IDEA 2023+ (或 VS Code + Java Extension Pack)</td></tr>
+  <tr><td><strong>测试方式</strong></td><td>控制台交互式手动测试 + 结果断言验证</td></tr>
+</table>
+
+<h4>8.1.3 测试策略</h4>
+<ul>
+  <li><strong>测试级别</strong>：单元测试（类方法级）+ 集成测试（子系统联调）</li>
+  <li><strong>测试方法</strong>：黑盒测试（等价类划分 + 边界值分析 + 错误推测法）</li>
+  <li><strong>通过标准</strong>：所有测试用例实际结果与预期结果完全一致，且未发现阻塞性缺陷</li>
+  <li><strong>暂停条件</strong>：系统编译报错无法运行，或菜单无法正常显示</li>
+  <li><strong>恢复条件</strong>：修复编译错误后重新执行全部测试</li>
+</ul>
+
+<h4>8.1.4 通用前置条件</h4>
+<ol>
+  <li>在 IntelliJ IDEA 中成功导入项目，JDK 17+ 已正确配置</li>
+  <li><code>src/com/salary/</code> 下所有 Java 文件编译通过，无红叉错误</li>
+  <li>员工测试数据已通过 <code>TestSystem.initData()</code> 初始化完毕</li>
+  <li>系统控制台编码设置为 UTF-8（防止中文乱码）</li>
+</ol>
+
+<h4>8.1.5 测试数据准备</h4>
+<p>系统预置 6 名员工数据如下：</p>
+<table>
+  <tr><th>工号</th><th>姓名</th><th>员工类型</th><th>薪资参数</th></tr>
+  <tr><td>E001</td><td>张三</td><td>固定薪资</td><td>底薪 8000&ensp;|&ensp;津贴 2000&ensp;|&ensp;迟到扣款 200/次</td></tr>
+  <tr><td>E002</td><td>李四</td><td>固定薪资</td><td>底薪 7500&ensp;|&ensp;津贴 1500&ensp;|&ensp;迟到扣款 100/次</td></tr>
+  <tr><td>E003</td><td>王五</td><td>小时工</td><td>时薪 25&ensp;|&ensp;工时 180h&ensp;|&ensp;加班工时 12h</td></tr>
+  <tr><td>E004</td><td>赵六</td><td>小时工</td><td>时薪 20&ensp;|&ensp;工时 160h&ensp;|&ensp;加班工时 0h</td></tr>
+  <tr><td>E005</td><td>钱七</td><td>销售</td><td>底薪 5000&ensp;|&ensp;餐补 500&ensp;|&ensp;销售额 8万→提成 4000&ensp;|&ensp;销售额 5万→提成 4500</td></tr>
+  <tr><td>E006</td><td>孙八</td><td>销售</td><td>底薪 4500&ensp;|&ensp;餐补 400&ensp;|&ensp;销售额 3万→提成 1500&ensp;|&ensp;销售额 2万→提成 1800</td></tr>
+</table>
+
+<hr style="margin:24px 0;">
+
+<h3>8.2 测试用例明细</h3>
+
+<!-- ======== 模块 A：系统启动 ======== -->
+<h4 style="margin-top:24px;">模块 A — 系统启动与界面验证</h4>
+
+<table class="testcase-table">
+  <tr><th style="width:110px;">测试项</th><th>内容</th></tr>
+  <tr>
+    <td><strong>用例ID</strong></td>
+    <td><code>TC-01</code></td>
+  </tr>
+  <tr>
+    <td><strong>对应需求</strong></td>
+    <td>F01~F06 菜单导航</td>
+  </tr>
+  <tr>
+    <td><strong>测试名称</strong></td>
+    <td>系统启动与菜单完整性检查</td>
+  </tr>
+  <tr>
+    <td><strong>测试目的</strong></td>
+    <td>验证系统能否正常启动、菜单是否完整显示六个功能选项及欢迎信息</td>
+  </tr>
+  <tr>
+    <td><strong>前置条件</strong></td>
+    <td>通用前置条件已满足</td>
+  </tr>
+  <tr>
+    <td><strong>测试数据</strong></td>
+    <td>无需输入</td>
+  </tr>
+  <tr>
+    <td><strong>测试步骤</strong></td>
+    <td>
+      <ol>
+        <li>在 IntelliJ IDEA 中打开 <code>TestSystem.java</code></li>
+        <li>右键 → <strong>Run 'TestSystem.main()'</strong>（或 <kbd>Ctrl+Shift+F10</kbd>）</li>
+        <li>观察控制台输出的欢迎界面和菜单选项</li>
+      </ol>
+    </td>
+  </tr>
+  <tr>
+    <td><strong>预期结果</strong></td>
+    <td>
+      <ul>
+        <li>控制台顶部显示系统标题与欢迎语</li>
+        <li>菜单列出 <strong>1~6</strong> 共六个功能选项：显示员工、计算薪资、薪资报表、搜索员工、按类型统计、退出系统</li>
+        <li>底部显示提示信息 "请选择（1-6）："</li>
+        <li>无异常堆栈打印</li>
+      </ul>
+    </td>
+  </tr>
+  <tr>
+    <td><strong>实际结果</strong></td>
+    <td style="background:#fef9ef;">________（测试后填写）</td>
+  </tr>
+  <tr>
+    <td><strong>状态</strong></td>
+    <td style="background:#fef9ef;">☐ 通过 &ensp; ☐ 失败</td>
+  </tr>
+</table>
+
+<!-- ======== 模块 B：核心业务 ======== -->
+<h4 style="margin-top:32px;">模块 B — 核心业务功能（F01~F03）</h4>
+
+<table class="testcase-table">
+  <tr><th style="width:110px;">测试项</th><th>内容</th></tr>
+  <tr>
+    <td><strong>用例ID</strong></td>
+    <td><code>TC-02</code></td>
+  </tr>
+  <tr>
+    <td><strong>对应需求</strong></td>
+    <td>F01 — 显示所有员工</td>
+  </tr>
+  <tr>
+    <td><strong>测试名称</strong></td>
+    <td>员工列表展示</td>
+  </tr>
+  <tr>
+    <td><strong>测试目的</strong></td>
+    <td>验证 F01 功能能否正确遍历 Employee[] 数组，输出每位员工的基本信息（工号、姓名、员工类型）</td>
+  </tr>
+  <tr>
+    <td><strong>前置条件</strong></td>
+    <td>TC-01 通过，系统处于菜单等待输入状态</td>
+  </tr>
+  <tr>
+    <td><strong>测试数据</strong></td>
+    <td>键盘输入：<code>1</code></td>
+  </tr>
+  <tr>
+    <td><strong>测试步骤</strong></td>
+    <td>
+      <ol>
+        <li>在控制台提示 "请选择（1-6）：" 时，输入 <code>1</code></li>
+        <li>按 <kbd>Enter</kbd> 确认</li>
+        <li>观察输出的员工列表</li>
+      </ol>
+    </td>
+  </tr>
+  <tr>
+    <td><strong>预期结果</strong></td>
+    <td>
+      <ul>
+        <li>列表表头完整：工号、姓名、员工类型</li>
+        <li>共列出 <strong>6 名员工</strong>，覆盖三种类型（固定薪资 2 人、小时工 2 人、销售 2 人）</li>
+        <li>数据与测试数据准备表一致</li>
+        <li>操作完成后自动返回主菜单</li>
+      </ul>
+    </td>
+  </tr>
+  <tr>
+    <td><strong>实际结果</strong></td>
+    <td style="background:#fef9ef;">________（测试后填写）</td>
+  </tr>
+  <tr>
+    <td><strong>状态</strong></td>
+    <td style="background:#fef9ef;">☐ 通过 &ensp; ☐ 失败</td>
+  </tr>
+</table>
+
+<table class="testcase-table">
+  <tr><th style="width:110px;">测试项</th><th>内容</th></tr>
+  <tr>
+    <td><strong>用例ID</strong></td>
+    <td><code>TC-03A</code></td>
+  </tr>
+  <tr>
+    <td><strong>对应需求</strong></td>
+    <td>F02 — 计算指定员工薪资（正常场景-固定薪资）</td>
+  </tr>
+  <tr>
+    <td><strong>测试名称</strong></td>
+    <td>固定薪资员工薪资计算</td>
+  </tr>
+  <tr>
+    <td><strong>测试目的</strong></td>
+    <td>验证固定薪资员工（FixedSalaryEmployee）的薪资计算公式正确性：底薪 + 津贴 - 迟到次数 × 扣款</td>
+  </tr>
+  <tr>
+    <td><strong>前置条件</strong></td>
+    <td>系统处于主菜单等待输入状态</td>
+  </tr>
+  <tr>
+    <td><strong>测试数据</strong></td>
+    <td>
+      <ul>
+        <li>菜单选择：<code>2</code></li>
+        <li>员工工号：<code>E001</code>（张三）</li>
+      </ul>
+    </td>
+  </tr>
+  <tr>
+    <td><strong>测试步骤</strong></td>
+    <td>
+      <ol>
+        <li>输入 <code>2</code>，按 <kbd>Enter</kbd></li>
+        <li>系统提示 "请输入要查询的员工工号："</li>
+        <li>输入 <code>E001</code>，按 <kbd>Enter</kbd></li>
+        <li>观察输出的薪资明细与总额</li>
+      </ol>
+    </td>
+  </tr>
+  <tr>
+    <td><strong>预期结果</strong></td>
+    <td>
+      <ul>
+        <li>显示张三的完整薪资明细：底薪 8000 + 津贴 2000 - 迟到扣款 1×200</li>
+        <li><strong>实发薪资 = 8000 + 2000 - 200 = 9800 元</strong></li>
+        <li>操作完成后自动返回主菜单</li>
+      </ul>
+    </td>
+  </tr>
+  <tr>
+    <td><strong>实际结果</strong></td>
+    <td style="background:#fef9ef;">________（测试后填写）</td>
+  </tr>
+  <tr>
+    <td><strong>状态</strong></td>
+    <td style="background:#fef9ef;">☐ 通过 &ensp; ☐ 失败</td>
+  </tr>
+</table>
+
+<table class="testcase-table">
+  <tr><th style="width:110px;">测试项</th><th>内容</th></tr>
+  <tr>
+    <td><strong>用例ID</strong></td>
+    <td><code>TC-03B</code></td>
+  </tr>
+  <tr>
+    <td><strong>对应需求</strong></td>
+    <td>F02 — 计算指定员工薪资（正常场景-销售阶梯提成）</td>
+  </tr>
+  <tr>
+    <td><strong>测试名称</strong></td>
+    <td>销售员工阶梯提成薪资计算</td>
+  </tr>
+  <tr>
+    <td><strong>测试目的</strong></td>
+    <td>验证销售员工（SalesEmployee）阶梯式提成计算逻辑的正确定性：底薪 + 餐补 + 销售额₁×提成率₁ + 销售额₂×提成率₂</td>
+  </tr>
+  <tr>
+    <td><strong>前置条件</strong></td>
+    <td>系统处于主菜单等待输入状态</td>
+  </tr>
+  <tr>
+    <td><strong>测试数据</strong></td>
+    <td>
+      <ul>
+        <li>菜单选择：<code>2</code></li>
+        <li>员工工号：<code>E005</code>（钱七）</li>
+      </ul>
+    </td>
+  </tr>
+  <tr>
+    <td><strong>测试步骤</strong></td>
+    <td>
+      <ol>
+        <li>输入 <code>2</code>，按 <kbd>Enter</kbd></li>
+        <li>输入 <code>E005</code>，按 <kbd>Enter</kbd></li>
+        <li>观察输出的薪资明细与总额</li>
+      </ol>
+    </td>
+  </tr>
+  <tr>
+    <td><strong>预期结果</strong></td>
+    <td>
+      <ul>
+        <li>显示钱七的薪资明细：底薪 5000 + 餐补 500 + 第一阶梯提成 4000 + 第二阶梯提成 4500</li>
+        <li><strong>实发薪资 = 5000 + 500 + 4000 + 4500 = 14000 元</strong></li>
+        <li>操作完成后自动返回主菜单</li>
+      </ul>
+    </td>
+  </tr>
+  <tr>
+    <td><strong>实际结果</strong></td>
+    <td style="background:#fef9ef;">________（测试后填写）</td>
+  </tr>
+  <tr>
+    <td><strong>状态</strong></td>
+    <td style="background:#fef9ef;">☐ 通过 &ensp; ☐ 失败</td>
+  </tr>
+</table>
+
+<table class="testcase-table">
+  <tr><th style="width:110px;">测试项</th><th>内容</th></tr>
+  <tr>
+    <td><strong>用例ID</strong></td>
+    <td><code>TC-03C</code></td>
+  </tr>
+  <tr>
+    <td><strong>对应需求</strong></td>
+    <td>F02 — 计算指定员工薪资（异常场景-工号不存在）</td>
+  </tr>
+  <tr>
+    <td><strong>测试名称</strong></td>
+    <td>查询不存在的员工工号</td>
+  </tr>
+  <tr>
+    <td><strong>测试目的</strong></td>
+    <td>验证系统对"工号不存在"场景的异常处理能力，应提示错误信息而非崩溃</td>
+  </tr>
+  <tr>
+    <td><strong>前置条件</strong></td>
+    <td>系统处于主菜单等待输入状态</td>
+  </tr>
+  <tr>
+    <td><strong>测试数据</strong></td>
+    <td>
+      <ul>
+        <li>菜单选择：<code>2</code></li>
+        <li>员工工号：<code>E999</code>（不存在于数据中）</li>
+      </ul>
+    </td>
+  </tr>
+  <tr>
+    <td><strong>测试步骤</strong></td>
+    <td>
+      <ol>
+        <li>输入 <code>2</code>，按 <kbd>Enter</kbd></li>
+        <li>输入 <code>E999</code>，按 <kbd>Enter</kbd></li>
+        <li>观察系统输出</li>
+      </ol>
+    </td>
+  </tr>
+  <tr>
+    <td><strong>预期结果</strong></td>
+    <td>
+      <ul>
+        <li>系统输出提示信息：<code>未找到工号为'E999'的员工</code>（字体通常为红色或醒目标识）</li>
+        <li><strong>程序不崩溃</strong>，不输出异常堆栈</li>
+        <li>操作完成后自动返回主菜单</li>
+      </ul>
+    </td>
+  </tr>
+  <tr>
+    <td><strong>实际结果</strong></td>
+    <td style="background:#fef9ef;">________（测试后填写）</td>
+  </tr>
+  <tr>
+    <td><strong>状态</strong></td>
+    <td style="background:#fef9ef;">☐ 通过 &ensp; ☐ 失败</td>
+  </tr>
+</table>
+
+<table class="testcase-table">
+  <tr><th style="width:110px;">测试项</th><th>内容</th></tr>
+  <tr>
+    <td><strong>用例ID</strong></td>
+    <td><code>TC-04</code></td>
+  </tr>
+  <tr>
+    <td><strong>对应需求</strong></td>
+    <td>F03 — 薪资统计报表</td>
+  </tr>
+  <tr>
+    <td><strong>测试名称</strong></td>
+    <td>薪资报表统计汇总</td>
+  </tr>
+  <tr>
+    <td><strong>测试目的</strong></td>
+    <td>验证系统能否正确遍历全部员工调用 calculateSalary()，输出薪资明细表及统计汇总（员工总数、薪资总额、平均薪资、最高/最低薪资）</td>
+  </tr>
+  <tr>
+    <td><strong>前置条件</strong></td>
+    <td>系统处于主菜单等待输入状态</td>
+  </tr>
+  <tr>
+    <td><strong>测试数据</strong></td>
+    <td>键盘输入：<code>3</code></td>
+  </tr>
+  <tr>
+    <td><strong>测试步骤</strong></td>
+    <td>
+      <ol>
+        <li>输入 <code>3</code>，按 <kbd>Enter</kbd></li>
+        <li>观察控制台输出的报表内容</li>
+      </ol>
+    </td>
+  </tr>
+  <tr>
+    <td><strong>预期结果</strong></td>
+    <td>
+      <ul>
+        <li>输出 6 行员工薪资明细，每行包含：工号、姓名、类型、实发薪资</li>
+        <li>底部统计汇总行包含：<strong>员工总数</strong>（6人）、<strong>薪资总额</strong>、<strong>平均薪资</strong>、<strong>最高薪资</strong>、<strong>最低薪资</strong></li>
+        <li>数值计算正确（总额 = 各员工薪资之和，平均值 = 总额 ÷ 6）</li>
+      </ul>
+    </td>
+  </tr>
+  <tr>
+    <td><strong>实际结果</strong></td>
+    <td style="background:#fef9ef;">________（测试后填写）</td>
+  </tr>
+  <tr>
+    <td><strong>状态</strong></td>
+    <td style="background:#fef9ef;">☐ 通过 &ensp; ☐ 失败</td>
+  </tr>
+</table>
+
+<!-- ======== 模块 C：辅助查询 ======== -->
+<h4 style="margin-top:32px;">模块 C — 辅助查询功能（F04~F05）</h4>
+
+<table class="testcase-table">
+  <tr><th style="width:110px;">测试项</th><th>内容</th></tr>
+  <tr>
+    <td><strong>用例ID</strong></td>
+    <td><code>TC-05A</code></td>
+  </tr>
+  <tr>
+    <td><strong>对应需求</strong></td>
+    <td>F04 — 搜索员工（精确匹配）</td>
+  </tr>
+  <tr>
+    <td><strong>测试名称</strong></td>
+    <td>精确姓名搜索</td>
+  </tr>
+  <tr>
+    <td><strong>测试目的</strong></td>
+    <td>验证系统是否能通过完整姓名精确匹配到对应的员工记录</td>
+  </tr>
+  <tr>
+    <td><strong>前置条件</strong></td>
+    <td>系统处于主菜单等待输入状态</td>
+  </tr>
+  <tr>
+    <td><strong>测试数据</strong></td>
+    <td>
+      <ul>
+        <li>菜单选择：<code>4</code></li>
+        <li>搜索关键词：<code>张三</code></li>
+      </ul>
+    </td>
+  </tr>
+  <tr>
+    <td><strong>测试步骤</strong></td>
+    <td>
+      <ol>
+        <li>输入 <code>4</code>，按 <kbd>Enter</kbd></li>
+        <li>系统提示 "请输入搜索关键词："</li>
+        <li>输入 <code>张三</code>，按 <kbd>Enter</kbd></li>
+        <li>观察搜索结果</li>
+      </ol>
+    </td>
+  </tr>
+  <tr>
+    <td><strong>预期结果</strong></td>
+    <td>
+      <ul>
+        <li>搜索结果中匹配到 <strong>张三</strong>（E001）</li>
+        <li>显示张三的完整信息</li>
+        <li>输出匹配条数提示，如 "找到 1 条记录"</li>
+      </ul>
+    </td>
+  </tr>
+  <tr>
+    <td><strong>实际结果</strong></td>
+    <td style="background:#fef9ef;">________（测试后填写）</td>
+  </tr>
+  <tr>
+    <td><strong>状态</strong></td>
+    <td style="background:#fef9ef;">☐ 通过 &ensp; ☐ 失败</td>
+  </tr>
+</table>
+
+<table class="testcase-table">
+  <tr><th style="width:110px;">测试项</th><th>内容</th></tr>
+  <tr>
+    <td><strong>用例ID</strong></td>
+    <td><code>TC-05B</code></td>
+  </tr>
+  <tr>
+    <td><strong>对应需求</strong></td>
+    <td>F04 — 搜索员工（模糊匹配）</td>
+  </tr>
+  <tr>
+    <td><strong>测试名称</strong></td>
+    <td>姓氏模糊搜索</td>
+  </tr>
+  <tr>
+    <td><strong>测试目的</strong></td>
+    <td>验证系统是否支持按姓氏或关键词进行模糊匹配搜索，而非仅支持精确匹配</td>
+  </tr>
+  <tr>
+    <td><strong>前置条件</strong></td>
+    <td>系统处于主菜单等待输入状态</td>
+  </tr>
+  <tr>
+    <td><strong>测试数据</strong></td>
+    <td>
+      <ul>
+        <li>菜单选择：<code>4</code></li>
+        <li>搜索关键词：<code>张</code>（单字姓氏）</li>
+      </ul>
+    </td>
+  </tr>
+  <tr>
+    <td><strong>测试步骤</strong></td>
+    <td>
+      <ol>
+        <li>输入 <code>4</code>，按 <kbd>Enter</kbd></li>
+        <li>输入 <code>张</code>，按 <kbd>Enter</kbd></li>
+        <li>观察搜索结果</li>
+      </ol>
+    </td>
+  </tr>
+  <tr>
+    <td><strong>预期结果</strong></td>
+    <td>
+      <ul>
+        <li>模糊匹配到姓名中包含"张"的员工：<strong>张三</strong>（E001工号中包含"张"的也可能被匹配到）</li>
+        <li>输出匹配条数提示</li>
+      </ul>
+    </td>
+  </tr>
+  <tr>
+    <td><strong>实际结果</strong></td>
+    <td style="background:#fef9ef;">________（测试后填写）</td>
+  </tr>
+  <tr>
+    <td><strong>状态</strong></td>
+    <td style="background:#fef9ef;">☐ 通过 &ensp; ☐ 失败</td>
+  </tr>
+</table>
+
+<table class="testcase-table">
+  <tr><th style="width:110px;">测试项</th><th>内容</th></tr>
+  <tr>
+    <td><strong>用例ID</strong></td>
+    <td><code>TC-05C</code></td>
+  </tr>
+  <tr>
+    <td><strong>对应需求</strong></td>
+    <td>F04 — 搜索员工（无匹配场景）</td>
+  </tr>
+  <tr>
+    <td><strong>测试名称</strong></td>
+    <td>搜索不存在的关键词</td>
+  </tr>
+  <tr>
+    <td><strong>测试目的</strong></td>
+    <td>验证系统在搜索无匹配结果时的处理能力，应给出友好提示而非异常</td>
+  </tr>
+  <tr>
+    <td><strong>前置条件</strong></td>
+    <td>系统处于主菜单等待输入状态</td>
+  </tr>
+  <tr>
+    <td><strong>测试数据</strong></td>
+    <td>
+      <ul>
+        <li>菜单选择：<code>4</code></li>
+        <li>搜索关键词：<code>刘</code>（不存在于当前数据中的姓氏）</li>
+      </ul>
+    </td>
+  </tr>
+  <tr>
+    <td><strong>测试步骤</strong></td>
+    <td>
+      <ol>
+        <li>输入 <code>4</code>，按 <kbd>Enter</kbd></li>
+        <li>输入 <code>刘</code>，按 <kbd>Enter</kbd></li>
+        <li>观察搜索结果</li>
+      </ol>
+    </td>
+  </tr>
+  <tr>
+    <td><strong>预期结果</strong></td>
+    <td>
+      <ul>
+        <li>系统提示：<code>未找到与"刘"匹配的员工记录</code></li>
+        <li>程序不崩溃，自动返回主菜单</li>
+      </ul>
+    </td>
+  </tr>
+  <tr>
+    <td><strong>实际结果</strong></td>
+    <td style="background:#fef9ef;">________（测试后填写）</td>
+  </tr>
+  <tr>
+    <td><strong>状态</strong></td>
+    <td style="background:#fef9ef;">☐ 通过 &ensp; ☐ 失败</td>
+  </tr>
+</table>
+
+<table class="testcase-table">
+  <tr><th style="width:110px;">测试项</th><th>内容</th></tr>
+  <tr>
+    <td><strong>用例ID</strong></td>
+    <td><code>TC-06</code></td>
+  </tr>
+  <tr>
+    <td><strong>对应需求</strong></td>
+    <td>F05 — 按类型统计</td>
+  </tr>
+  <tr>
+    <td><strong>测试名称</strong></td>
+    <td>员工类型分组统计</td>
+  </tr>
+  <tr>
+    <td><strong>测试目的</strong></td>
+    <td>验证系统能否按三种员工类型（固定薪资、小时工、销售）分别统计人数、平均薪资和最高薪资</td>
+  </tr>
+  <tr>
+    <td><strong>前置条件</strong></td>
+    <td>系统处于主菜单等待输入状态</td>
+  </tr>
+  <tr>
+    <td><strong>测试数据</strong></td>
+    <td>键盘输入：<code>5</code></td>
+  </tr>
+  <tr>
+    <td><strong>测试步骤</strong></td>
+    <td>
+      <ol>
+        <li>输入 <code>5</code>，按 <kbd>Enter</kbd></li>
+        <li>观察控制台输出的分组统计信息</li>
+      </ol>
+    </td>
+  </tr>
+  <tr>
+    <td><strong>预期结果</strong></td>
+    <td>
+      <ul>
+        <li>按 <strong>三种员工类型</strong> 分别展示统计结果</li>
+        <li>每种类型包含：员工人数、平均薪资、最高薪资</li>
+        <li>三种类型人数之和 = 6 人</li>
+        <li>各类型内的薪资数据与 TC-03 中手动计算的薪资一致</li>
+      </ul>
+    </td>
+  </tr>
+  <tr>
+    <td><strong>实际结果</strong></td>
+    <td style="background:#fef9ef;">________（测试后填写）</td>
+  </tr>
+  <tr>
+    <td><strong>状态</strong></td>
+    <td style="background:#fef9ef;">☐ 通过 &ensp; ☐ 失败</td>
+  </tr>
+</table>
+
+<!-- ======== 模块 D：系统管理 ======== -->
+<h4 style="margin-top:32px;">模块 D — 系统管理与异常处理（F06 + 异常场景）</h4>
+
+<table class="testcase-table">
+  <tr><th style="width:110px;">测试项</th><th>内容</th></tr>
+  <tr>
+    <td><strong>用例ID</strong></td>
+    <td><code>TC-07A</code></td>
+  </tr>
+  <tr>
+    <td><strong>对应需求</strong></td>
+    <td>系统健壮性 — 非法输入处理</td>
+  </tr>
+  <tr>
+    <td><strong>测试名称</strong></td>
+    <td>非数字字符输入处理</td>
+  </tr>
+  <tr>
+    <td><strong>测试目的</strong></td>
+    <td>验证系统在接收到非数字输入（如字母）时，能否捕获 InputMismatchException 并给出友好提示，且不终止程序运行</td>
+  </tr>
+  <tr>
+    <td><strong>前置条件</strong></td>
+    <td>系统处于主菜单等待输入状态</td>
+  </tr>
+  <tr>
+    <td><strong>测试数据</strong></td>
+    <td>键盘输入：<code>a</code>（小写英文字母）</td>
+  </tr>
+  <tr>
+    <td><strong>测试步骤</strong></td>
+    <td>
+      <ol>
+        <li>输入 <code>a</code>，按 <kbd>Enter</kbd></li>
+        <li>观察系统输出</li>
+      </ol>
+    </td>
+  </tr>
+  <tr>
+    <td><strong>预期结果</strong></td>
+    <td>
+      <ul>
+        <li>系统提示：<code>输入格式错误，请输入数字 1-6</code>（或类似提示）</li>
+        <li><strong>程序不退出</strong>，不清空输入缓冲区后返回主菜单</li>
+        <li>无异常堆栈信息输出</li>
+      </ul>
+    </td>
+  </tr>
+  <tr>
+    <td><strong>实际结果</strong></td>
+    <td style="background:#fef9ef;">________（测试后填写）</td>
+  </tr>
+  <tr>
+    <td><strong>状态</strong></td>
+    <td style="background:#fef9ef;">☐ 通过 &ensp; ☐ 失败</td>
+  </tr>
+</table>
+
+<table class="testcase-table">
+  <tr><th style="width:110px;">测试项</th><th>内容</th></tr>
+  <tr>
+    <td><strong>用例ID</strong></td>
+    <td><code>TC-07B</code></td>
+  </tr>
+  <tr>
+    <td><strong>对应需求</strong></td>
+    <td>F06 — 退出系统</td>
+  </tr>
+  <tr>
+    <td><strong>测试名称</strong></td>
+    <td>正常系统退出</td>
+  </tr>
+  <tr>
+    <td><strong>测试目的</strong></td>
+    <td>验证选择退出选项（6）后，系统能否正常输出结束语并终止进程</td>
+  </tr>
+  <tr>
+    <td><strong>前置条件</strong></td>
+    <td>系统处于主菜单等待输入状态</td>
+  </tr>
+  <tr>
+    <td><strong>测试数据</strong></td>
+    <td>键盘输入：<code>6</code></td>
+  </tr>
+  <tr>
+    <td><strong>测试步骤</strong></td>
+    <td>
+      <ol>
+        <li>输入 <code>6</code>，按 <kbd>Enter</kbd></li>
+        <li>观察控制台输出及进程状态</li>
+      </ol>
+    </td>
+  </tr>
+  <tr>
+    <td><strong>预期结果</strong></td>
+    <td>
+      <ul>
+        <li>系统输出结束语：<code>感谢使用员工薪资计算器，再见！</code>（或类似语句）</li>
+        <li>控制台提示 "进程已结束，退出代码 0"（Process finished with exit code 0）</li>
+      </ul>
+    </td>
+  </tr>
+  <tr>
+    <td><strong>实际结果</strong></td>
+    <td style="background:#fef9ef;">________（测试后填写）</td>
+  </tr>
+  <tr>
+    <td><strong>状态</strong></td>
+    <td style="background:#fef9ef;">☐ 通过 &ensp; ☐ 失败</td>
+  </tr>
+</table>
+
+<h3>8.3 测试用例汇总表</h3>
+<table>
+  <tr><th>用例ID</th><th>测试名称</th><th>所属模块</th><th>测试类型</th><th>优先级</th></tr>
+  <tr><td>TC-01</td><td>系统启动与菜单完整性检查</td><td>系统启动</td><td>功能测试</td><td>🔴 高</td></tr>
+  <tr><td>TC-02</td><td>员工列表展示</td><td>F01</td><td>功能测试</td><td>🔴 高</td></tr>
+  <tr><td>TC-03A</td><td>固定薪资员工薪资计算</td><td>F02</td><td>功能测试</td><td>🔴 高</td></tr>
+  <tr><td>TC-03B</td><td>销售员工阶梯提成计算</td><td>F02</td><td>功能测试</td><td>🔴 高</td></tr>
+  <tr><td>TC-03C</td><td>查询不存在的工号</td><td>F02</td><td>异常测试</td><td>🟡 中</td></tr>
+  <tr><td>TC-04</td><td>薪资报表统计汇总</td><td>F03</td><td>功能测试</td><td>🔴 高</td></tr>
+  <tr><td>TC-05A</td><td>精确姓名搜索</td><td>F04</td><td>功能测试</td><td>🟡 中</td></tr>
+  <tr><td>TC-05B</td><td>姓氏模糊搜索</td><td>F04</td><td>功能测试</td><td>🟡 中</td></tr>
+  <tr><td>TC-05C</td><td>搜索不存在的关键词</td><td>F04</td><td>异常测试</td><td>🟢 低</td></tr>
+  <tr><td>TC-06</td><td>员工类型分组统计</td><td>F05</td><td>功能测试</td><td>🟡 中</td></tr>
+  <tr><td>TC-07A</td><td>非数字字符输入处理</td><td>系统健壮性</td><td>异常测试</td><td>🟡 中</td></tr>
+  <tr><td>TC-07B</td><td>正常系统退出</td><td>F06</td><td>功能测试</td><td>🔴 高</td></tr>
+</table>
+
+<h3>8.4 测试通过标准</h3>
+<div class="callout success">
+  <strong>✅ 通过标准（全部满足）：</strong>
+  <ol>
+    <li>所有 <strong>12 个测试用例</strong>的实际结果与预期结果完全一致</li>
+    <li>TC-03A ~ TC-03C 涉及的薪资计算数值精确到元，无计算误差</li>
+    <li>TC-07A 非法输入处理后系统能正常继续运行（非直接退出）</li>
+    <li>TC-01 ~ TC-07B 全流程串联执行一遍无中断</li>
+  </ol>
+  <p style="margin-top:8px;">⏩ 只有当以上条件全部满足时，方可视为本次《员工薪资计算器》实训项目编码完成。</p>
+</div>
+
+<h3>8.5 缺陷记录表</h3>
+<table>
+  <tr><th>缺陷ID</th><th>关联用例</th><th>缺陷描述</th><th>严重级别</th><th>状态</th></tr>
+  <tr><td colspan="5" style="text-align:center;color:#94a3b8;">（测试过程中如发现缺陷，在此处登记）</td></tr>
+</table>
+</div>
+
+<!-- ===== CH9: 提交 ===== -->
+<div class="chapter" id="ch9">
+<h2>9. 📝 实训提交</h2>
+<ul>
+  <li>按实训报告模板填写，提交至职教云</li>
+  <li><strong>提交时间</strong>：当天 23:59 之前</li>
+  <li><strong>提交格式</strong>：<code>学号_姓名_实训2.docx</code> 或 <code>学号_姓名_实训2.pdf</code></li>
+  <li><strong>提交内容</strong>：仅提交实训报告（Word / PDF），<strong>无需提交源文件</strong></li>
+  <li><strong>实训报告应包含</strong>：
+    <ul>
+      <li>📄 项目概述与需求分析</li>
+      <li>🏛 类设计与继承体系说明（附UML类图）</li>
+      <li>💻 核心代码片段（Employee抽象类、子类重写、多态调用）</li>
+      <li>🧪 系统测试结果（测试用例表 + 运行截图）</li>
+      <li>📊 运行结果截图（菜单、计算、报表各至少一张）</li>
+      <li>📝 实训总结与心得体会</li>
+    </ul>
+  </li>
+</ul>
+<div style="text-align:center;margin-top:32px;padding:24px;background:#f1f5f9;border-radius:12px;color:var(--text-muted);">
+  🎉 祝你编码顺利！
+</div>
+</div>
+
+</div><!-- /container -->
+
+<script>
+function toggleToc() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('show');
+}
+// Highlight active section on scroll
+const sections = document.querySelectorAll('.chapter[id]');
+const links = document.querySelectorAll('.sidebar a');
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(s => {
+    if (window.scrollY >= s.offsetTop - 120) current = s.id;
+  });
+  links.forEach(a => {
+    a.classList.remove('active');
+    if (a.getAttribute('href') === '#' + current) a.classList.add('active');
+  });
+});
+// ===== Mermaid 图点击全屏模态框 =====
+(function() {
+  // 创建模态框 DOM
+  var modal = document.createElement('div');
+  modal.className = 'mermaid-modal';
+  modal.innerHTML =
+    '<div class="modal-close" id="modalClose">✕</div>' +
+    '<div class="modal-body" id="modalBody">' +
+      '<div class="modal-hint">🖱 滚轮缩放 · 拖拽平移 · 点击 ✕ 或按 ESC 关闭</div>' +
+    '</div>';
+  document.body.appendChild(modal);
+  var modalBody = document.getElementById('modalBody');
+  var span = document.getElementById('modalClose');
+  var currentInstance = null;
+
+  // 关闭
+  function closeModal() {
+    if (currentInstance) { try { currentInstance.destroy(); } catch(e) {} currentInstance = null; }
+    modal.classList.remove('show');
+    modal.style.display = 'none';
+    modalBody.innerHTML =
+      '<div class="modal-hint">🖱 滚轮缩放 · 拖拽平移 · 点击 ✕ 或按 ESC 关闭</div>';
+    document.body.style.overflow = '';
+  }
+
+  span.addEventListener('click', closeModal);
+  modal.addEventListener('click', function(e) {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && modal.classList.contains('show')) closeModal();
+  });
+
+  // 给每个 .mermaid-box 绑定点击事件
+  function bindClicks() {
+    document.querySelectorAll('.mermaid-box').forEach(function(box) {
+      if (box._panzoomBound) return;
+      box._panzoomBound = true;
+
+      // 添加 zoom-hint（如果还没有）
+      if (!box.querySelector('.zoom-hint')) {
+        var hint = document.createElement('div');
+        hint.className = 'zoom-hint';
+        hint.textContent = '🖱 点击全屏查看';
+        box.appendChild(hint);
+      }
+
+      box.addEventListener('click', function() {
+        var srcSvg = box.querySelector('svg');
+        if (!srcSvg) return;
+
+        // 克隆 SVG，避免干扰原图
+        var clone = srcSvg.cloneNode(true);
+        // 清除旧的内联 transform（如果有）
+        clone.removeAttribute('transform');
+        // 清空 modal-body 并放入克隆的 SVG
+        modalBody.innerHTML = '';
+        modalBody.appendChild(clone);
+        modalBody.appendChild(
+          (function() {
+            var h = document.createElement('div');
+            h.className = 'modal-hint';
+            h.textContent = '🖱 滚轮缩放 · 拖拽平移 · 点击 ✕ 或按 ESC 关闭';
+            return h;
+          })()
+        );
+
+        // 显示模态框
+        modal.style.display = 'flex';
+        // 用 RAF 确保 DOM 渲染后再初始化 pan-zoom
+        requestAnimationFrame(function() {
+          modal.classList.add('show');
+          document.body.style.overflow = 'hidden';
+          var svgInModal = modalBody.querySelector('svg');
+          if (svgInModal && typeof svgPanZoom !== 'undefined') {
+            currentInstance = svgPanZoom(svgInModal, {
+              zoomEnabled: true,
+              controlIconsEnabled: false,
+              fit: true,
+              center: true,
+              minZoom: 0.5,
+              maxZoom: 8,
+              preventMouseEventsDefault: false
+            });
+          }
+        });
+      });
+    });
+  }
+
+  // 等待 Mermaid SVG 渲染完成后绑定
+  function waitAndBind() {
+    if (document.querySelectorAll('.mermaid-box svg').length >= 2) {
+      bindClicks();
+    } else {
+      var timer = setInterval(function() {
+        if (document.querySelectorAll('.mermaid-box svg').length >= 2) {
+          clearInterval(timer);
+          setTimeout(bindClicks, 300);
+        }
+      }, 200);
+      window.addEventListener('load', function() { setTimeout(bindClicks, 500); });
+    }
+  }
+  waitAndBind();
+})();
+
+// ===== 悬停提示边界保护 =====
+document.addEventListener('mouseover', function(e) {
+  var tip = e.target.closest('.has-tip');
+  if (!tip) return;
+  requestAnimationFrame(function() {
+    var rect = tip.getBoundingClientRect();
+    // 用伪元素无法直接获取，改用动态创建的 div
+    var existing = tip._tipEl;
+    if (!existing) {
+      existing = document.createElement('div');
+      existing.className = 'tip-floater';
+      existing.textContent = tip.getAttribute('data-tip');
+      existing.style.cssText =
+        'position:fixed;background:#0f172a;color:#f8fafc;font-size:12px;' +
+        'line-height:1.5;white-space:normal;max-width:360px;padding:6px 12px;' +
+        'border-radius:6px;border:1px solid #334155;box-shadow:0 4px 12px rgba(0,0,0,0.4);' +
+        'z-index:9999;pointer-events:none;word-break:break-word;';
+      document.body.appendChild(existing);
+      tip._tipEl = existing;
+    }
+    existing.style.display = 'block';
+    var tw = existing.offsetWidth;
+    var th = existing.offsetHeight;
+    // 定位：在元素正上方居中
+    var left = rect.left + rect.width / 2 - tw / 2;
+    var top = rect.top - th - 8;
+    // 边界纠正
+    if (left < 8) left = 8;
+    if (left + tw > window.innerWidth - 8) left = window.innerWidth - tw - 8;
+    if (top < 4) {
+      top = rect.bottom + 8; // 空间不够则移到下方
+    }
+    // 如果移到下方后依然超出底边，再上移
+    if (top + th > window.innerHeight - 4) {
+      top = window.innerHeight - th - 4;
+    }
+    existing.style.left = left + 'px';
+    existing.style.top = top + 'px';
+  });
+});
+document.addEventListener('mouseout', function(e) {
+  if (e.target.closest('.has-tip')) {
+    var tip = e.target.closest('.has-tip');
+    if (tip._tipEl) tip._tipEl.style.display = 'none';
+  }
+});
+
+// ===== 代码复制功能 =====
+function copyCode(btn) {
+  var wrapper = btn.closest('.code-block-wrapper');
+  var pre = wrapper.querySelector('pre');
+  var code = pre.textContent || pre.innerText;
+  navigator.clipboard.writeText(code).then(function() {
+    btn.textContent = '✅ 已复制';
+    btn.classList.add('copied');
+    setTimeout(function() {
+      btn.textContent = '📋 复制代码';
+      btn.classList.remove('copied');
+    }, 2000);
+  }).catch(function(err) {
+    btn.textContent = '❌ 复制失败';
+    setTimeout(function() {
+      btn.textContent = '📋 复制代码';
+    }, 2000);
+  });
+}
+</script>
+</body>
+</html>

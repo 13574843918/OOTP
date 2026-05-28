@@ -1,0 +1,1 @@
+知识点一：HashMap 基础。HashMap 基于哈希表实现，以键值对形式存储数据。它的特点是键唯一，重复 put 会覆盖旧值。允许 null 值，元素无序。看这段代码，声明一个学号到学生的映射表，用 put 添加键值对，用 containsKey 判断键是否存在，用 get 获取值，用 remove 删除。特别要注意的是，get 方法可能返回 null，调用前必须用 containsKey 检查，或者使用 getOrDefault 方法。学号天然唯一，最适合做 Map 的键。

@@ -1,0 +1,9 @@
+编码步骤一，创建项目与类设计。
+首先在IDEA中新建项目，创建包com点cinema。
+整个项目的目录结构是，src下面有com点cinema包，里面放Cinema点Java。
+TestSystem点Java放在默认包下，还有一个运行效果点txt文件。
+类设计方面，两个核心类各司其职。
+Cinema作为业务层，持有二维数组处理所有座位操作。
+TestSystem作为表现层，处理菜单循环和安全的用户输入。
+注意Cinema放在com点cinema包内，TestSystem放在默认包下，不需要package声明。
+Cinema只关心数据和业务，TestSystem只关心交互和输入，各司其职。

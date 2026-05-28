@@ -1,0 +1,13 @@
+{"type": "SentenceBoundary", "offset": 1000000, "duration": 27750000, "text": "\u4e0b\u9762\u6765\u770b\u9879\u76ee\u7684\u80cc\u666f\u6545\u4e8b\u3002"}
+{"type": "SentenceBoundary", "offset": 28250000, "duration": 57375000, "text": "2026\u5e743\u6708\uff0c\u957f\u6c99\u4e00\u5bb6\u91d1\u878d\u79d1\u6280\u516c\u53f8\u53d1\u751f\u4e86\u4e25\u91cd\u4e8b\u6545\u3002"}
+{"type": "SentenceBoundary", "offset": 85625000, "duration": 57375000, "text": "\u4e00\u7b14\u4e00\u4e07\u4e24\u5343\u516b\u767e\u5143\u7684\u8f6c\u8d26\uff0c\u56e0\u4e3a\u7f51\u7edc\u6296\u52a8\u89e6\u53d1\u4e86\u91cd\u8bd5\u673a\u5236\u3002"}
+{"type": "SentenceBoundary", "offset": 143000000, "duration": 56250000, "text": "\u8d26\u52a1\u6a21\u5757\u6ca1\u6709\u505a\u5e42\u7b49\u6027\u6821\u9a8c\uff0c\u540c\u4e00\u7b14\u4ea4\u6613\u88ab\u6267\u884c\u4e86\u4e09\u6b21\u3002"}
+{"type": "SentenceBoundary", "offset": 199250000, "duration": 52750000, "text": "\u7528\u6237\u8d26\u6237\u88ab\u91cd\u590d\u6263\u6b3e\uff0c\u5408\u8ba1\u591a\u6263\u4e86\u4e09\u4e07\u516b\u5343\u56db\u767e\u5143\u3002"}
+{"type": "SentenceBoundary", "offset": 252000000, "duration": 53750000, "text": "\u8fd9\u6b21\u4e8b\u6545\u5f71\u54cd\u8303\u56f4\u5f88\u5927\uff0c\u76f4\u63a5\u7ecf\u6d4e\u635f\u5931\u8d85\u8fc7\u4e94\u5341\u4e07\u5143\u3002"}
+{"type": "SentenceBoundary", "offset": 305750000, "duration": 35625000, "text": "\u5ba2\u670d\u90e8\u95e8\u6536\u5230\u4e86\u4e00\u5343\u4e8c\u767e\u591a\u6295\u8bc9\u5de5\u5355\u3002"}
+{"type": "SentenceBoundary", "offset": 341375000, "duration": 31750000, "text": "\u6280\u672f\u590d\u76d8\u53d1\u73b0\u4e86\u4e94\u4e2a\u4e25\u91cd\u95ee\u9898\u3002"}
+{"type": "SentenceBoundary", "offset": 373125000, "duration": 45750000, "text": "\u6838\u5fc3\u7c7b\u6ca1\u6709try-catch\u4ee3\u7801\uff0c\u975e\u6cd5\u53c2\u6570\u6ca1\u6709\u6821\u9a8c\u3002"}
+{"type": "SentenceBoundary", "offset": 418875000, "duration": 50250000, "text": "\u53d7\u68c0\u5f02\u5e38\u5728\u63a7\u5236\u5c42\u88ab\u541e\u6389\uff0c\u65e5\u5fd7\u8bb0\u5f55\u5b8c\u5168\u7f3a\u5931\u3002"}
+{"type": "SentenceBoundary", "offset": 469125000, "duration": 29500000, "text": "\u4f60\u7684\u4efb\u52a1\u5c31\u662f\u89e3\u51b3\u8fd9\u4e9b\u95ee\u9898\u3002"}
+{"type": "SentenceBoundary", "offset": 498625000, "duration": 72500000, "text": "\u5728180\u5206\u949f\u5185\uff0c\u4ee5BankAccount\u7c7b\u4e3a\u6838\u5fc3\uff0c\u5b8c\u6210\u5f02\u5e38\u5904\u7406\u7f16\u7801\u548c\u65e5\u5fd7\u96c6\u6210\u3002"}
+{"type": "SentenceBoundary", "offset": 571125000, "duration": 59750000, "text": "\u6700\u7ec8\u4ea7\u51fa\u81ea\u5b9a\u4e49\u5f02\u5e38\u4f53\u7cfb\u3001\u65e5\u5fd7\u96c6\u6210\u548c\u5168\u90e8\u6d4b\u8bd5\u7eff\u8272\u901a\u8fc7\u3002"}

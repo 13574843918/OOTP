@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><title>JS Test</title></head>
+<body>
+<div id="out">waiting...</div>
+<script>
+try {
+  // Test 1: simple array
+  var T = [{id:1, name:'test', items:[{a:1}]}];
+  document.getElementById('out').textContent = 'PASS: T[0].id=' + T[0].id;
+} catch(e) {
+  document.getElementById('out').textContent = 'FAIL: ' + e.message;
+}
+</script>
+</body>
+</html>

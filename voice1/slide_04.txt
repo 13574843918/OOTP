@@ -1,0 +1,1 @@
+来看技术栈。类与对象是基础，用Book类封装书名、作者和状态。封装用private加getter和setter。构造方法用来初始化对象。对象数组用来管理馆藏。Scanner负责读取用户输入。while加switch做流程控制。最后用try-catch处理异常。注意，禁止使用ArrayList，必须用对象数组，这是核心考核点。

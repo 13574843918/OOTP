@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><title>Debug 实训7 JS</title></head><body>
+<h2>调试：实训7_课堂演示.js</h2>
+<div id="output"></div>
+<script>
+var out = document.getElementById('output');
+function log(msg) { out.innerHTML += '<div>' + msg + '</div>'; }
+
+// 尝试 1: XMLHttpRequest 获取文件内容并 eval
+log('方法1: 通过 XHR 加载并 eval...');
+
+// 方法2：直接 script 加载
+var s = document.createElement('script');
+s.charset = 'UTF-8';
+s.onload = function() {
+  log('✅ 脚本 onload 触发');
+  if (typeof window._slidesReady !== 'undefined') {
+    log('✅ _slidesReady = ' + window._slidesReady);
+    log('✅ slides.length = ' + window.slides.length);
+  }
+};
+s.onerror = function(e) {
+  log('❌ script onerror 触发');
+};
+// 关键：捕获 script 加载错误
+window.addEventListener('error', function(e) {
+  if (e.target && e.target.tagName === 'SCRIPT') {
+    log('❌ Error event from script: ' + e.message);
+    log('   filename: ' + e.filename);
+    log('   lineno: ' + e.lineno);
+    log('   colno: ' + e.colno);
+  }
+}, true);
+
+// 设置超时
+setTimeout(function() {
+  if (typeof window._slidesReady === 'undefined') {
+    log('❌❌❌ 超时：_slidesReady 未定义');
+    // 尝试读取文件内容
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', '实训7_课堂演示.js', true);
+    xhr.overrideMimeType('text/plain; charset=utf-8');
+    xhr.onload = function() {
+      var text = xhr.responseText;
+      log('文件大小: ' + text.length + ' 字节');
+      log('前200字符: ' + text.substring(0, 200));
+      log('最后200字符: ' + text.substring(text.length - 200));
+      // 尝试 eval
+      try {
+        eval(text);
+        log('✅ eval 成功');
+      } catch (e) {
+        log('❌ eval 错误: ' + e.message);
+        log('   line: ' + e.lineNumber);
+        log('   column: ' + e.columnNumber);
+      }
+    };
+    xhr.onerror = function() { log('❌ XHR 加载失败'); };
+    xhr.send();
+  }
+}, 2000);
+</script>
+<script src="实训7_课堂演示.js" charset="UTF-8"></script>
+</body></html>

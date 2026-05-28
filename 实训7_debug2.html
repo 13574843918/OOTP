@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><title>JS 错误捕获</title>
+<style>body{font-family:monospace;background:#1a1a2e;color:#e0e0ff;padding:20px}#out{background:#16213e;padding:15px;border-radius:8px;white-space:pre-wrap;word-break:break-all}.err{color:#ff6b6b}.ok{color:#51cf66}</style>
+</head><body>
+<h2>调试：捕获 JS 语法错误</h2>
+<div id="out">等待脚本加载...</div>
+<script>
+var out=document.getElementById('out');
+function log(t,c){out.innerHTML+='<div class="'+(c||'')+'">'+t.replace(/</g,'&lt;')+'</div>'}
+log('监听 window error...');
+
+// 因为 onerror 可能不捕获 script 语法错误，
+// 我们用 script 标签的 onerror/onload + window.error + 超时组合
+var scriptLoadFailed=false;
+
+window.addEventListener('error',function(e){
+  if(e.target&&e.target.tagName==='SCRIPT'){
+    log('❌ window.error: target=SCRIPT','err');
+    log('   message: '+(e.message||'N/A'),'err');
+    log('   filename: '+(e.filename||'N/A'),'err');
+    log('   lineno: '+(e.lineno||'N/A'),'err');
+    log('   colno: '+(e.colno||'N/A'),'err');
+    log('   error: '+(e.error||'N/A'),'err');
+    scriptLoadFailed=true;
+  }
+},true);
+
+// 添加动态 script 标签
+var s=document.createElement('script');
+s.onload=function(){log('✅ script.onload fired','ok')};
+s.onerror=function(evt,src,line,col,err){
+  log('❌ script.onerror fired','err');
+  log('   evt: '+(evt||'N/A'),'err');
+  log('   src: '+(src||'N/A'),'err');
+  log('   line: '+(line||'N/A'),'err');
+  log('   col: '+(col||'N/A'),'err');
+  log('   err: '+(err||'N/A'),'err');
+  scriptLoadFailed=true;
+};
+s.src='实训7_课堂演示.js';
+s.charset='UTF-8';
+document.body.appendChild(s);
+
+setTimeout(function(){
+  if(typeof window._slidesReady!=='undefined'){
+    log('✅ _slidesReady='+window._slidesReady+' slides.length='+window.slides.length,'ok');
+  }else if(!scriptLoadFailed){
+    log('❌ 超时：script 既没有 onload 也没有 onerror','err');
+    log('   可能：浏览器在 file:// 协议下静默解析失败','err');
+    log('   请按 F12 → 控制台(Console) 查看原始错误信息','err');
+  }
+  log('--- 完成 ---');
+},3000);
+
+log('已发起 script 加载，等待3秒...');
+</script>
+</body></html>

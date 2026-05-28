@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>测试</title>
+</head>
+<body>
+<div class="slides" id="slides"></div>
+<script>
+const slides = [
+  { title: '🎬 测试', type: 'cover', badge: '测试', subtitle: '测试', meta: '测试', tagline: '测试' }
+];
+function escapeHtml(t) { if (!t) return ''; return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+const container = document.getElementById('slides');
+let current = 0;
+function renderSlide(idx) {
+  const s = slides[idx];
+  let body = '<div class="cover-badge">' + escapeHtml(s.badge) + '</div>'
+    + '<div class="slide-title">' + escapeHtml(s.title) + '</div>'
+    + '<div class="slide-sub">' + escapeHtml(s.subtitle) + '</div>'
+    + '<div class="slide-meta">' + escapeHtml(s.meta) + '</div>'
+    + '<div class="slide-tagline">' + escapeHtml(s.tagline) + '</div>';
+  let slideHtml = '<div class="slide slide-cover active" id="slide-0">'
+    + '<div class="slide-body">' + body + '</div></div>';
+  container.innerHTML = slideHtml;
+}
+renderSlide(0);
+console.log('Test OK');
+</script>
+</body>
+</html>

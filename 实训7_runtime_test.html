@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>实训7 运行时错误捕获</title></head>
+<body>
+<div class="slides" id="slides"></div>
+<div class="subtitle-container" id="subtitle-container"><div class="subtitle-text" id="subtitle-text"></div></div>
+<div class="voice-controls">
+  <button class="audio-btn" id="global-audio-btn">▶ 讲解</button>
+  <div class="speed-group" id="global-speed-group">
+    <button class="speed-btn" data-speed="0.5">0.5×</button>
+    <button class="speed-btn" data-speed="0.75">0.75×</button>
+    <button class="speed-btn active" data-speed="1.0">1×</button>
+    <button class="speed-btn" data-speed="1.25">1.25×</button>
+    <button class="speed-btn" data-speed="1.5">1.5×</button>
+    <button class="speed-btn" data-speed="2.0">2×</button>
+  </div>
+</div>
+
+<div id="error-info" style="color:#ff0;background:#333;padding:10px;font-family:monospace;white-space:pre-wrap"></div>
+<script>
+var errDiv = document.getElementById('error-info');
+errDiv.textContent = '等待脚本加载...\n';
+
+// 替换原有的 window.onerror
+window.onerror = function(msg, url, line, col, err) {
+  errDiv.textContent += 'ERROR: ' + msg + ' @ ' + line + ':' + col + '\n';
+  if (err && err.stack) errDiv.textContent += 'Stack: ' + err.stack + '\n';
+  return true;
+};
+window.addEventListener('error', function(e) {
+  errDiv.textContent += 'EVENT: ' + e.message + ' @ ' + e.filename + ':' + e.lineno + '\n';
+  e.preventDefault();
+}, true);
+
+errDiv.textContent += '加载脚本...\n';
+</script>
+<script src="实训7_课堂演示.js?ts=20260527_0750"></script>
+<script>
+errDiv.textContent += '脚本执行完毕，_slidesReady = ' + window._slidesReady + '\n';
+if (window._slidesReady) {
+  errDiv.textContent += '✅ 成功！\n';
+} else {
+  errDiv.textContent += '❌ _slidesReady 未设置为 true\n';
+}
+</script>
+</body></html>

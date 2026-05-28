@@ -1,0 +1,1 @@
+继续看类职责表。Student 在数据层，封装单个学生的学号和姓名，就像学生的身份证。GradeManager 在业务层，是管理学生和成绩的核心逻辑，持有 studentMap 和 scoreMap，就像班主任既管人又管分。TestSystem 在表现层，是程序入口和菜单交互，就像教务前台，负责接待用户输入并展示结果。GradeManager 持有两个 Map 容器，这是整个系统的数据核心。

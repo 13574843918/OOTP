@@ -1,0 +1,469 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>知识点速查 · OOP 实训帮助文档</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0b0719;--card:rgba(28,18,60,0.5);--border:rgba(139,92,246,0.1);--purple:#a855f7;--blue:#3b82f6;--blue-l:#60a5fa;--cyan:#06b6d4;--text:#f1f0ff;--dim:#b0b3d1;--muted:#595e7a;--radius:10px;--font:'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;--mono:'Cascadia Code','Fira Code','Consolas',monospace}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:1.7;display:flex;flex-direction:column;min-height:100vh}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 60% 40% at 20% 20%,rgba(124,58,237,0.06) 0%,transparent 70%),radial-gradient(ellipse 40% 30% at 80% 80%,rgba(59,130,246,0.04) 0%,transparent 60%);pointer-events:none;z-index:0}
+.header{position:fixed;top:0;left:0;right:0;z-index:200;background:rgba(11,7,25,0.88);backdrop-filter:blur(16px);border-bottom:1px solid rgba(139,92,246,0.06)}
+.navbar{max-width:1400px;margin:0 auto;padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:54px}
+.logo-link{display:flex;align-items:center;gap:.5rem;text-decoration:none;color:var(--text)}
+.logo-icon{font-family:var(--mono);font-size:.9rem;font-weight:800;background:linear-gradient(135deg,var(--purple),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.logo-text{font-size:.85rem;font-weight:600;letter-spacing:1px}
+.nav-menu{display:flex;gap:2rem;list-style:none}
+.nav-link{text-decoration:none;color:var(--dim);font-size:.82rem;transition:color .2s}
+.nav-link:hover,.nav-link.active{color:var(--purple)}
+/* ===== 主体 ===== */
+.page-wrap{display:flex;max-width:1400px;margin:0 auto;padding-top:54px;flex:1;width:100%;position:relative;z-index:1}
+/* ===== 左侧导航 ===== */
+.sidebar{width:270px;min-width:270px;height:calc(100vh - 54px);position:sticky;top:54px;overflow-y:auto;padding:1.5rem 0 2rem 1rem;border-right:1px solid rgba(139,92,246,0.04)}
+.sidebar::-webkit-scrollbar{width:3px}
+.sidebar::-webkit-scrollbar-thumb{background:rgba(139,92,246,0.12);border-radius:3px}
+.side-title{font-size:.68rem;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:1rem;padding-left:.3rem}
+.side-cat{display:flex;align-items:center;gap:.4rem;padding:.4rem .5rem;border-radius:5px;cursor:pointer;font-size:.78rem;color:var(--dim);transition:all .15s;user-select:none}
+.side-cat:hover{background:rgba(139,92,246,0.04);color:var(--text)}
+.side-cat.active{background:rgba(139,92,246,0.07);color:var(--purple)}
+.side-cat-arr{font-size:.45rem;transition:transform .2s;color:var(--muted)}
+.side-cat.open .side-cat-arr{transform:rotate(90deg)}
+.side-cat-ic{font-size:.85rem}
+.side-sub{list-style:none;max-height:0;overflow:hidden;transition:max-height .25s}
+.side-sub.open{max-height:600px}
+.side-sub li{padding:.22rem .5rem .22rem 1.9rem;font-size:.73rem;color:var(--muted);cursor:pointer;border-radius:3px;transition:all .12s}
+.side-sub li:hover{color:var(--dim);background:rgba(139,92,246,0.03)}
+.side-sub li.active{color:var(--cyan)}
+.side-tag{font-size:.56rem;color:var(--muted);margin-left:auto;font-family:var(--mono)}
+/* ===== 内容区 ===== */
+.content{flex:1;padding:2rem 2.2rem 3rem;min-width:0}
+.page-banner{margin-bottom:1.5rem}
+.page-badge{display:inline-flex;align-items:center;gap:.35rem;padding:.2rem .9rem;border:1px solid rgba(139,92,246,.1);border-radius:100px;background:rgba(139,92,246,.03);font-size:.65rem;color:var(--blue-l);font-family:var(--mono)}
+.badge-dot{width:5px;height:5px;border-radius:50%;background:var(--cyan);box-shadow:0 0 6px rgba(6,182,212,.5)}
+.page-title{font-size:1.7rem;font-weight:800;background:linear-gradient(135deg,#c084fc,#60a5fa 50%,#22d3ee 90%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin:.3rem 0 .2rem}
+.page-desc{font-size:.8rem;color:var(--dim)}
+/* ===== 模块内容 ===== */
+.mc{display:none}
+.mc.active{display:block}
+.mch{border-bottom:1px solid rgba(139,92,246,.06);padding-bottom:.5rem;margin-bottom:1rem}
+.mch-r{display:flex;align-items:center;gap:.6rem}
+.mch-i{font-size:1.3rem}
+.mch-t{font-size:1.15rem;font-weight:700;background:linear-gradient(135deg,var(--purple),var(--blue-l));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.mch-s{font-size:.7rem;color:var(--muted);font-family:var(--mono)}
+.mch-intro{font-size:.8rem;color:var(--dim);margin-top:.25rem}
+.kg{display:block}
+.kc{background:var(--card);backdrop-filter:blur(8px);border:1px solid var(--border);border-radius:var(--radius);padding:1.3rem 1.5rem;margin-bottom:1rem;transition:all .25s}
+.kc:hover{border-color:rgba(139,92,246,.2);background:rgba(28,18,60,0.65);box-shadow:0 0 18px rgba(139,92,246,.05)}
+.kc-cat{font-size:.56rem;color:var(--purple);border:1px solid rgba(139,92,246,.07);background:rgba(139,92,246,.03);padding:1px 7px;border-radius:7px;margin-bottom:.4rem;display:inline-block;font-family:var(--mono)}
+.kc-n{font-size:1.05rem;font-weight:700;margin-bottom:.2rem;color:var(--text)}
+.kc-s{font-size:.75rem;color:var(--cyan);background:rgba(6,182,212,.03);padding:.12rem .55rem;border-radius:4px;display:inline-block;margin-bottom:.5rem;border:1px solid rgba(6,182,212,.04)}
+.kc-b{font-size:.76rem;color:var(--dim);line-height:1.7}
+.kc-b ul{list-style:none;margin:.15rem 0}
+.kc-b li{padding-left:.8rem;margin-bottom:1px}
+.kc-b li::before{content:'\25b8';position:absolute;margin-left:-.8rem;color:var(--purple);font-size:.7rem}
+.kc-b strong{color:var(--text)}
+.kc-detail{font-size:.78rem;color:var(--dim);line-height:1.75;margin:.6rem 0 .3rem;padding:.7rem .8rem;background:rgba(139,92,246,.03);border-left:2px solid var(--purple);border-radius:0 6px 6px 0}
+.kc-links{margin:.5rem 0 0;padding-top:.4rem;border-top:1px solid var(--border)}
+.kc-links a{display:inline-block;font-size:.7rem;color:var(--cyan);background:rgba(6,182,212,.04);text-decoration:none;padding:1px 10px;border-radius:5px;margin:2px 4px 2px 0;border:1px solid rgba(6,182,212,.06);transition:all .2s}
+.kc-links a:hover{background:rgba(6,182,212,.1);color:#67e8f9}
+.kc-tg{display:inline-block;cursor:pointer;font-size:.65rem;color:var(--purple);background:rgba(139,92,246,.04);padding:2px 12px;border-radius:5px;margin-top:.3rem;border:1px solid rgba(139,92,246,.07);transition:all .2s;user-select:none}
+.kc-tg:hover{background:rgba(139,92,246,.1)}
+.kc-tg-o{display:none}
+.kc-b code{font-family:var(--mono);font-size:.7rem;color:var(--cyan);background:rgba(6,182,212,.03);padding:0 3px;border-radius:3px}
+.kc-cd{font-family:var(--mono);font-size:.7rem;line-height:1.55;background:rgba(10,6,25,.6);border-radius:6px;padding:.5rem .7rem;margin:.4rem 0;overflow-x:auto;color:#e2e8f0;border:1px solid rgba(139,92,246,.04)}
+.kc-cd .kw{color:#c792ea}.kc-cd .typ{color:#ffcb8b}.kc-cd .cls{color:#82aaff}.kc-cd .fn{color:#82aaff}.kc-cd .var{color:#eeffff}.kc-cd .str{color:#c3e88d}.kc-cd .cm{color:#546e7a;font-style:italic}.kc-cd .num{color:#f78c6c}.kc-cd .ann{color:#f07178}
+.kc-lk{font-size:.68rem;color:var(--blue-l);text-decoration:none;margin-top:.3rem;display:inline-flex;align-items:center;gap:.3rem;transition:color .2s}
+.kc-lk:hover{color:var(--cyan)}
+table.kc-t{width:100%;border-collapse:collapse;font-size:.73rem;margin:.3rem 0}
+table.kc-t th{text-align:left;padding:.25rem .45rem;border-bottom:1px solid rgba(139,92,246,.1);color:var(--purple);font-weight:700;font-size:.65rem}
+table.kc-t td{padding:.2rem .45rem;border-bottom:1px solid rgba(139,92,246,.03);color:var(--dim)}
+table.kc-t tr:last-child td{border-bottom:none}
+table.kc-t tr:hover td{background:rgba(139,92,246,.02)}
+/* ===== 页脚 ===== */
+.footer{border-top:1px solid rgba(139,92,246,.04);padding:1.3rem 2.2rem;margin-left:270px}
+.ft-in{max-width:1100px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.8rem}
+.ft-t{color:var(--muted);font-size:.75rem}
+@media(max-width:960px){.sidebar{width:200px;min-width:200px;padding-left:.5rem}.content{padding:1.2rem}.kg{grid-template-columns:1fr}.page-title{font-size:1.3rem}.footer{margin-left:0;padding:1rem}}
+@media(max-width:700px){.sidebar{display:none}.page-wrap{display:block}.content{padding:.8rem}.nav-menu{display:none}.page-title{font-size:1.1rem}}
+</style>
+</head>
+<body>
+<header class="header">
+  <nav class="navbar">
+    <a href="index.html" class="logo-link">
+      <span class="logo-icon">&lt;OOP/&gt;</span>
+      <span class="logo-text">实训平台</span>
+    </a>
+    <ul class="nav-menu">
+      <li><a href="index.html" class="nav-link">首页</a></li>
+      <li><a href="index.html#courses" class="nav-link">实训课程</a></li>
+      <li><a href="help.html" class="nav-link active">知识点速查</a></li>
+    </ul>
+  </nav>
+</header>
+
+<div class="page-wrap">
+  <aside class="sidebar" id="sidenav">
+    <div class="side-title">▎知识体系</div>
+  </aside>
+  <main class="content" id="mainContent">
+    <div class="page-banner">
+      <div class="page-badge"><span class="badge-dot"></span> 帮助文档 · 点击左侧知识点定位</div>
+      <h1 class="page-title">Java OOP 知识体系</h1>
+      <p class="page-desc" id="modDesc">12 个实训 · 70+ 知识点 · 语法速查 + 代码示例 + 外链</p>
+    </div>
+    <div id="modContainer"></div>
+  </main>
+</div>
+
+<footer class="footer">
+  <div class="ft-in">
+    <p class="ft-t">&copy; 2026 面向对象编程实训平台 · 知识点速查</p>
+    <div>
+      <a href="index.html" class="nav-link">首页</a>
+      <a href="help.html" class="nav-link" style="margin-left:1.2rem">知识点速查</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ====== 知识点数据 ======
+var D = [
+{id:1,ic:'📦',ti:'封装与类基础',su:'实训1·实训3',
+ in:'类(class)和对象(object)是Java的基石。封装通过private隐藏细节，通过public getter/setter暴露接口。',
+ nav:['类与对象','封装与访问控制','构造方法','this关键字','static关键字','final关键字','方法重载','包与import'],
+ kp:[
+{ct:'⭐ 最核心',nm:'类与对象',sy:'class / new / 成员变量',bd:'<b>类</b>是对象的蓝图，定义了属性(变量)和行为(方法)。<b>对象</b>通过<code>new</code>创建，是类的具体实例。一个类可创建多个对象，各自独立。',
+ detail:'类是Java中最基本的组织单元。一个类包含<b>成员变量</b>（描述状态）和<b>成员方法</b>（描述行为）。<code>new</code>关键字在堆内存中分配空间，返回对象的引用。<br><br>Java内存分栈(stack)和堆(heap)。<b>栈</b>存局部变量和方法调用帧，<b>堆</b>存所有new出来的对象。GC自动回收不再引用的对象。内部类(inner class)是定义在类内部的类。',
+  links:[{t:'菜鸟教程·类和对象',u:'https://www.runoob.com/java/java-object-classes.html'},{t:'菜鸟教程·Java对象和类',u:'https://www.runoob.com/java/java-object-classes.html'},{t:'廖雪峰·面向对象基础',u:'https://www.liaoxuefeng.com/wiki/1252599548343744/1260451488854880'}]},
+{ct:'核心概念',nm:'封装与访问控制',sy:'private / default / protected / public',bd:'<b>封装</b>隐藏内部状态，保护数据完整性。Java四类访问控制：',tb:['修饰符','同类','同包','子类','任意','private','✓','','','','default','✓','✓','','','protected','✓','✓','✓','','public','✓','✓','✓','✓'],
+ detail:'封装是OOP四大特性之首。核心思想：<b>将数据和对数据的操作绑定在一起</b>，对外只暴露必要的接口，隐藏内部实现细节。开发实践：<b>所有成员变量private</b>，通过public的getter/setter访问。遵循<b>最小权限原则</b>。',
+  links:[{t:'菜鸟教程·控制访问',u:'https://www.runoob.com/java/java-modifier-types.html'},{t:'Java封装最佳实践',u:'https://www.runoob.com/java/java-encapsulation.html'}]},
+{ct:'语法',nm:'构造方法',sy:'Constructor / 重载',bd:'构造方法在<code>new</code>时自动调用。方法名=类名，<b>无返回类型</b>。不写构造时编译器自动生成无参构造；写了有参构造则不生成。',
+ detail:'构造方法是创建对象的必经之路。<b>没有返回值</b>（也不能写void）。用<code>this(...)</code>第一行调用本类其他构造，避免代码重复。如果父类无无参构造，子类必须显式<code>super(...)</code>调父类有参构造。',
+  links:[{t:'菜鸟教程·构造方法',u:'https://www.runoob.com/java/java-constructors.html'}]},
+{ct:'语法',nm:'this 关键字',sy:'this / this() 链',bd:'<code>this</code>指当前对象引用。三用法：①区分变量名<code>this.name=name</code> ②<code>this()</code>调本类其他构造 ③<code>return this</code>链式调用。',
+ detail:'this编译时自动传入——每个非静态方法都有隐式this参数。<b>静态方法中不能使用this</b>。链式调用是Builder模式的基石。内部类中访问外部类this用<code>OuterClass.this</code>。',
+  links:[{t:'菜鸟教程·this关键字',u:'https://www.runoob.com/java/java-this-keyword.html'}]},
+{ct:'进阶',nm:'static 关键字',sy:'静态变量/方法/代码块',bd:'<code>static</code>属于<b>类级别</b>，所有对象共享。静态方法只能直接访问静态成员，不能使用<code>this</code>。',
+ detail:'static三用途：①<b>静态变量</b>所有实例共享，常与final合用定义常量如<code>public static final double PI=3.14</code>。②<b>静态方法</b>工具类常用，不能重写但可隐藏。③<b>静态代码块</b>类加载时执行一次。<b>执行顺序</b>：静态块→构造块→构造方法。',
+  links:[{t:'菜鸟教程·理解类成员',u:'https://www.runoob.com/java/java-static.html'}]},
+{ct:'进阶',nm:'final 关键字',sy:'常量/不可继承/不可重写',bd:'修饰<b>变量</b>→常量(只赋值一次)；修饰<b>方法</b>→子类不能重写；修饰<b>类</b>→不能被继承(如String)。',
+ detail:'final体现<b>不可变性</b>。final变量必须初始化且只能赋值一次；final引用变量引用不可变但对象内容可变；final方法子类不能覆盖；final类如String、Integer等线程安全。方法参数加final：参数值不可修改，属防御性编程。',
+  links:[{t:'菜鸟教程·final关键字',u:'https://www.runoob.com/java/java-final-keyword.html'}]},
+{ct:'语法',nm:'方法重载',sy:'Overload / 同名不同参',bd:'同一类中方法名相同但参数列表不同(个数/类型/顺序)。<b>与返回类型无关</b>。典型：<code>println()</code>几十个版本。',
+ detail:'重载是<b>编译时多态</b>。规则：方法名相同、参数列表不同（类型/个数/顺序之一）、与返回类型无关。常见场景：构造方法重载、<code>Math.max()</code>。可变参数<code>void foo(int... args)</code>本质也是数组参数。',
+  links:[{t:'菜鸟教程·方法重载',u:'https://www.runoob.com/java/java-methods.html'}]},
+{ct:'基础',nm:'包与 import',sy:'package / import',bd:'<b>包</b>组织类，域名倒写如<code>com.company.project</code>。<code>import</code>引入其他包类。<code>java.lang</code>自动导入。',
+ detail:'包(Package)是Java的<b>命名空间</b>机制，解决类名冲突。命名规范：<b>域名倒写</b>。import：单类导入<code>import java.util.List;</code>，通配导入<code>import java.util.*;</code>（不递归子包）。静态导入<code>import static java.lang.Math.*;</code>可直接使用静态方法。',
+  links:[{t:'菜鸟教程·创建和管理包',u:'https://www.runoob.com/java/java-package.html'}]}
+]},
+{id:2,ic:'🧬',ti:'继承与多态',su:'实训2·实训3·实训4',
+ in:'继承是OOP三大特性之一，子类extends父类。多态让同一方法在不同对象上行为不同。',
+ nav:['继承 extends','super关键字','重写 @Override','抽象类','接口 interface','接口vs抽象类','多态','instanceof','Object类'],
+ kp:[
+{ct:'⭐ 最核心',nm:'继承 extends',sy:'extends / 父类子类',bd:'子类<b>自动拥有</b>父类所有非private成员。Java<b>单继承</b>。顶层父类<code>Object</code>是所有类的祖先。',
+ detail:'继承是"is-a"关系。子类自动获得父类非private成员；可添加新成员；可重写(override)父类方法；构造方法不能继承，通过<code>super()</code>调用。继承层级不宜过深，优先使用<b>组合</b>（has-a）而非继承。',
+  links:[{t:'菜鸟教程·继承教程',u:'https://www.runoob.com/java/java-inheritance.html'},{t:'菜鸟教程·Java继承',u:'https://www.runoob.com/java/java-inheritance.html'}]},
+{ct:'语法',nm:'super 关键字',sy:'super / 调用父类',bd:'指代父类引用。①<code>super(x,y)</code>调父类构造第一行 ②<code>super.method()</code>调重写方法 ③<code>super.field</code>访问父类变量。',
+ detail:'super()在子类构造<b>第一行</b>——父类先初始化。父类无无参构造时子类必须显式<code>super(参数)</code>。不写super()也会自动插入<code>super()</code>调父类无参构造。多层继承时super逐级向上直到Object。',
+  links:[{t:'菜鸟教程·super关键字',u:'https://www.runoob.com/java/java-super-keyword.html'}]},
+{ct:'核心',nm:'方法重写 @Override',sy:'Override / 覆盖',bd:'子类重新定义父类方法，签名必须完全相同。推荐加<code>@Override</code>让编译器检查。static/private/final方法不能重写。',
+ detail:'重写(Override) vs 重载(Overload)：重写是运行时多态的基础，方法签名相同；重载是编译时多态，参数不同。规则：签名必需相同、返回类型可为子类(协变返回)、访问权限不能更严格。始终使用<code>@Override</code>注解。',
+  links:[{t:'菜鸟教程·方法重写',u:'https://www.runoob.com/java/java-override.html'},{t:'Override注解说明',u:'https://www.runoob.com/java/java-override.html'}]},
+{ct:'核心',nm:'抽象类',sy:'abstract class',bd:'用<code>abstract</code>修饰，<b>不能new</b>。抽象方法只有声明无方法体，子类必须重写。可以有构造、成员变量、普通方法。',
+ detail:'抽象类定义规范强制子类实现某些方法。可同时含抽象方法和具体方法（与接口不同）。可以有构造方法。适用场景：多个类有共同的状态和行为，部分行为需子类各自实现。如Shape类有color属性和area()抽象方法。',
+  links:[{t:'菜鸟教程·抽象类',u:'https://www.runoob.com/java/java-abstract-class.html'},{t:'抽象类vs接口',u:'https://www.runoob.com/java/java-abstract-class.html'}]},
+{ct:'核心',nm:'接口 interface',sy:'interface / implements',bd:'接口是<b>完全抽象</b>的类。<code>interface</code>定义，<code>implements</code>实现。Java 8+支持default和static方法。类可实现多个接口。',
+ detail:'接口定义行为规范(契约)。解决了Java单继承的局限。<code>@FunctionalInterface</code>函数式接口——只有一个抽象方法的接口，可用Lambda。Java 8的default方法提供默认实现，static方法通过接口名调用。',
+  links:[{t:'菜鸟教程·接口教程',u:'https://www.runoob.com/java/java-interface.html'},{t:'Java 8接口default方法',u:'https://www.runoob.com/java/java-interface.html'}]},
+{ct:'进阶',nm:'接口 vs 抽象类',sy:'对比',bd:'抽象类：<b>is-a</b>关系，可有成员变量和构造。接口：<b>can-do</b>能力，多实现。',tb:['','抽象类','接口','实例化','不能','不能','构造方法','可以','不能','成员变量','任意','public static final','方法','抽象+具体','抽象+default+static','继承','单继承','多实现'],
+ detail:'抽象类描述"是什么"(is-a)，接口描述"能做什么"(can-do)。Java单继承多实现。抽象类适合继承体系中共性提取，接口适合跨体系的能力定义。接口可解耦调用者和实现者。优先使用接口而非抽象类。',
+  links:[{t:'抽象类vs接口详解',u:'https://www.runoob.com/java/java-abstract-class.html'}]},
+{ct:'⭐ 最核心',nm:'多态 Polymorphism',sy:'向上转型 / 动态绑定',bd:'父类引用指向子类对象。调用重写方法时执行子类版本（<b>运行时确定</b>——动态绑定）。',
+ detail:'多态三条件：①继承 ②重写 ③父类引用指向子类对象。编译时看左边声明类型（能调哪些方法），运行时看右边实际类型（版本确定）——<b>动态绑定</b>。多态提高可扩展性，向下转型需instanceof判断。',
+  links:[{t:'菜鸟教程·多态',u:'https://www.runoob.com/java/java-polymorphism.html'}]},
+{ct:'语法',nm:'instanceof',sy:'类型判断',bd:'判断对象是否为指定类型。<code>obj instanceof Type</code>。向下转型前必须用instanceof验证。Java 16+支持Pattern Matching。',
+ detail:'返回boolean。若obj为null则false。Java 16+ Pattern Matching: <code>if(obj instanceof String s){ ... s.length() ... }</code>可直接使用转型后的变量。数组可用instanceof判断，如<code>obj instanceof int[]</code>。',
+  links:[{t:'菜鸟教程·instanceof指南',u:'https://www.runoob.com/java/java-instanceof.html'}]},
+{ct:'基础',nm:'Object 类',sy:'toString / equals / hashCode',bd:'所有类的根父类。常用方法：<code>toString()</code>、<code>equals()</code>、<code>hashCode()</code>、<code>getClass()</code>。',
+ detail:'Object位于<code>java.lang</code>包。equals()默认比较引用地址，通常重写为比较内容。hashCode()返回哈希码，与equals一致性：equals相等则hashCode相等。toString()默认返回"类名@哈希码"。重写equals必须同时重写hashCode。',
+  links:[{t:'菜鸟教程·Object类',u:'https://www.runoob.com/java/java-object-classes.html'},{t:'菜鸟教程·equals和hashCode',u:'https://www.runoob.com/java/java-equals-hashcode.html'}]}
+]},
+{id:3,ic:'📋',ti:'集合框架',su:'实训3',
+ in:'集合框架(Collection Framework)提供存储和操作对象组的标准API。掌握List、Set、Map及其实现类。',
+ nav:['Collection 体系','List','Set','Map','Collections 工具类','Comparable / Comparator'],
+ kp:[
+{ct:'⭐ 最核心',nm:'Collection 体系',sy:'接口层次',bd:'<b>Collection</b>根接口。子接口：<b>List</b>有序可重复、<b>Set</b>无序不可重复、<b>Queue</b>队列。<b>Map</b>键值对独立体系。Iterator遍历。',
+ detail:'Iterable→Collection→List/Set/Queue。Map独立。Iterator用于遍历，所有集合类均可通过iterator()获取遍历器。增强for-each本质使用Iterator。<br><br>所有集合支持泛型。Collections和Arrays提供工具方法。',
+  links:[{t:'菜鸟教程·集合教程',u:'https://www.runoob.com/java/java-collections.html'},{t:'Java集合框架详解',u:'https://www.runoob.com/java/java-collections.html'}]},
+{ct:'常用',nm:'List',sy:'ArrayList / LinkedList',bd:'有序可重复。ArrayList基于数组，查询快O(1)增删慢O(n)。LinkedList双向链表，增删快查询慢。都允许null。',
+ detail:'ArrayList默认容量10，扩容1.5倍。适合频繁随机访问场景。LinkedList实现Deque接口，可用作栈或队列。遍历方式：fori、for-each、Iterator。循环中删除用Iterator.remove()避免ConcurrentModificationException。',
+  links:[{t:'ArrayList vs LinkedList',u:'https://www.runoob.com/java/java-arraylist.html'}]},
+{ct:'常用',nm:'Set',sy:'HashSet / TreeSet / LinkedHashSet',bd:'无序不可重复(去重)。HashSet哈希表O(1)，TreeSet红黑树排序O(log n)，LinkedHashSet保插入序。',
+ detail:'HashSet基于HashMap实现，元素须正确重写equals和hashCode。TreeSet基于TreeMap，元素须实现Comparable或传Comparator。去重首选HashSet，排序用TreeSet，保留顺序用LinkedHashSet。',
+  links:[{t:'Java Set指南',u:'https://www.runoob.com/java/java-hashset.html'}]},
+{ct:'⭐ 最核心',nm:'Map',sy:'HashMap / TreeMap / LinkedHashMap',bd:'键值对存储，键唯一。HashMap最常用，哈希表O(1)。TreeMap排序，LinkedHashMap保插入序。',
+ detail:'HashMap基于数组+链表/红黑树(>=8链表转树)。初始容量16加载因子0.75。允许最多一条null键多条null值。遍历：keySet()、values()、entrySet()。HashMap非线程安全，并发用ConcurrentHashMap。',
+  links:[{t:'菜鸟教程·Map教程',u:'https://www.runoob.com/java/java-hashmap.html'},{t:'HashMap工作原理',u:'https://www.runoob.com/java/java-hashmap.html'}]},
+{ct:'工具',nm:'Collections 工具类',sy:'sort / binarySearch / unmodifiable',bd:'操作Collection的静态方法：<code>sort()</code>排序、<code>binarySearch()</code>二分查找、<code>unmodifiableXxx()</code>不可变视图。',
+ detail:'常用方法：sort()排序、reverse()反转、shuffle()打乱、unmodifiableList()只读视图。unmodifiable返回的视图修改会抛UnsupportedOperationException。线程安全包装：synchronizedList()，并发场景建议用java.util.concurrent包。',
+  links:[{t:'Collections工具类',u:'https://www.runoob.com/java/java-collections.html-nullsafe'}]},
+{ct:'核心',nm:'Comparable / Comparator',sy:'compareTo / compare',bd:'<b>Comparable</b>内比较定义自然顺序。<b>Comparator</b>外比较定义自定义顺序。Lambda: <code>list.sort((a,b)->a.age-b.age)</code>。',
+ detail:'Comparable在类内实现（一个类只能有一种自然顺序），如Integer、String均已实现。Comparator可定义多种排序策略。链式方法：<code>Comparator.comparing(Person::getName).thenComparingInt(Person::getAge)</code>。',
+  links:[{t:'Comparable vs Comparator',u:'https://www.runoob.com/java/java-comparable.html'}]}
+]},
+{id:4,ic:'🔮',ti:'泛型与枚举',su:'实训4',
+ in:'泛型实现类型参数化，提高代码复用和类型安全。枚举(enum)是一组命名常量的类型安全集合。',
+ nav:['泛型基础','类型擦除','泛型通配符','上下界限','枚举 enum'],
+ kp:[
+{ct:'⭐ 最核心',nm:'泛型基础',sy:'<T> / 类型参数',bd:'在类/接口/方法上声明类型参数<code>&lt;T&gt;</code>，使用时指定具体类型。<b>编译时类型检查</b>，消除强制转型。',
+ detail:'泛型让类型成为参数。语法：<code>class Box&lt;T&gt;{T val;}</code>。使用时<code>Box&lt;String&gt; b=new Box&lt;&gt;();</code>。好处：编译时类型安全、消除强制类型转换、代码复用。<br><br>泛型只作用于编译阶段，运行时泛型信息被擦除。泛型不能用于基本类型（需使用包装类）。泛型方法可定义在普通类中。',
+  links:[{t:'菜鸟教程·泛型教程',u:'https://www.runoob.com/java/java-generics.html'},{t:'Java泛型详解',u:'https://www.runoob.com/java/java-generics.html'}]},
+{ct:'进阶',nm:'类型擦除',sy:'Erasure',bd:'泛型信息仅在<b>编译期</b>存在，编译后转为普通类+强制转换。运行时无法获取具体泛型类型。',
+ detail:'Java泛型通过类型擦除向后兼容。编译后<code>List&lt;String&gt;</code>变为<code>List</code>(raw type)。所有类型参数被替换为上界或Object。类型擦除导致不能<code>new T()</code>、不能<code>instanceof T</code>、不能创建泛型数组。',
+  links:[{t:'类型擦除说明',u:'https://www.runoob.com/java/java-generics.html'}]},
+{ct:'语法',nm:'泛型通配符',sy:'? / 无界通配符',bd:'<code>?</code>表示未知类型。读数据用<code>? extends T</code>(生产者)，写数据用<code>? super T</code>(消费者)——PECS原则。',
+ detail:'<b>PECS</b>：Producer-Extends, Consumer-Super。<? extends T>可读（保证至少T类型），不能写。<? super T>可写（保证最多T类型），只能读成Object。<br><br>无界通配符<?>表示任意类型。通配符与泛型方法的选择：参数间有关联时用泛型方法，无关联时用通配符更简洁。',
+  links:[{t:'PECS原则详解',u:'https://www.runoob.com/java/java-generics.html-pecs'}]},
+{ct:'语法',nm:'上下界限',sy:'extends / super',bd:'上界<code>&lt;T extends 类/接口&gt;</code>限定类型上限。下界<code>&lt;T super 类&gt;</code>限定类型下限。',
+ detail:'<code>&lt;T extends Number&gt;</code>限制T必须是Number或其子类。可指定多个上界：<code>&lt;T extends A & B & C&gt;</code>（第一个可以是类，其余必须是接口）。<code>&lt;? super Integer&gt;</code>表示Integer或Integer的父类。',
+  links:[{t:'泛型上下界',u:'https://www.runoob.com/java/java-generics.html'}]},
+{ct:'基础',nm:'枚举 enum',sy:'enum / 常量',bd:'<code>enum</code>定义一组<b>类型安全</b>的常量。枚举是特殊的类，可含变量、方法。常量列在最前面。',
+ detail:'枚举本质是类，继承<code>java.lang.Enum</code>。每个枚举常量是该类的public static final实例。常用方法：<code>values()</code>返回所有枚举值数组、<code>valueOf()</code>字符串转枚举。枚举常用于switch-case和单例模式。',
+  links:[{t:'菜鸟教程·枚举类型',u:'https://www.runoob.com/java/java-enum.html'},{t:'Java枚举指南',u:'https://www.runoob.com/java/java-enum.html'}]}
+]},
+{id:5,ic:'📁',ti:'文件 IO',su:'实训5',
+ in:'Java IO通过流(Stream)读写数据。字节流处理二进制，字符流处理文本。NIO提供更高效的通道+缓冲区模型。',
+ nav:['IO流体系','字节流','字符流','缓冲流','转换流','对象序列化','NIO'],
+ kp:[
+{ct:'⭐ 最核心',nm:'IO流体系',sy:'InputStream / OutputStream / Reader / Writer',bd:'四抽象基类：<b>InputStream/OutputStream</b>字节流、<b>Reader/Writer</b>字符流。<b>装饰器模式</b>层层包装增强功能。',
+ detail:'IO流按方向分：输入流(读数据)和输出流(写数据)。按处理单位分：字节流(处理二进制)和字符流(处理文本，自动字符编码转换)。<br><br>装饰器模式：<code>new BufferedReader(new FileReader(path))</code>。每次操作后须close释放资源——<b>try-with-resources</b>自动关闭。',
+  links:[{t:'菜鸟教程·IO流教程',u:'https://www.runoob.com/java/java-io-streams.html'}]},
+{ct:'常用',nm:'字节流',sy:'FileInputStream / FileOutputStream',bd:'处理二进制文件（图片、音频等）。<code>read()</code>返回int(0~255)，读到末尾返回-1。',
+ detail:'推荐使用缓冲区数组：<code>byte[] buf=new byte[1024]; int len; while((len=fis.read(buf))!=-1){fos.write(buf,0,len);}</code>。Java 9+的<code>transferTo()</code>可一次性转移数据。',
+  links:[{t:'菜鸟教程·Java IO指南',u:'https://www.runoob.com/java/java-io-streams.html'}]},
+{ct:'常用',nm:'字符流',sy:'FileReader / FileWriter',bd:'处理文本文件。默认使用系统编码，可指定<code>new InputStreamReader(fis,\"UTF-8\")</code>。',
+ detail:'字符流自动处理编码。FileReader以系统默认编码读取。读取整行用BufferedReader的<code>readLine()</code>。Java 7+的<code>Files.readAllLines()</code>和<code>Files.write()</code>提供简便API。',
+  links:[{t:'菜鸟教程·字符流',u:'https://www.runoob.com/java/java-io-streams.html'}]},
+{ct:'进阶',nm:'缓冲流',sy:'BufferedInputStream / BufferedReader',bd:'包装在其他流上，提供缓冲区减少IO次数。BufferedReader的<code>readLine()</code>可读整行。',
+ detail:'缓冲流是装饰器模式的典型应用。默认缓冲区8192字节。<code>BufferedReader br=new BufferedReader(new FileReader(path))</code>后可用<code>br.readLine()</code>。关闭最外层流会自动调用内层close。',
+  links:[{t:'Java缓冲流',u:'https://www.runoob.com/java/java-io-streams.html'}]},
+{ct:'进阶',nm:'转换流',sy:'InputStreamReader / OutputStreamWriter',bd:'字节流<->字符流的桥梁。指定编码从字节流中读取字符，或写字符到字节流。',
+ detail:'InputStreamReader将字节输入流按指定编码转换为字符输入流。OutputStreamWriter将字符输出流转为字节输出流。处理不同编码文件时必须使用转换流：<code>new InputStreamReader(new FileInputStream(f),\"UTF-8\")</code>。',
+  links:[{t:'菜鸟教程·转换流',u:'https://www.runoob.com/java/java-io-streams.html'}]},
+{ct:'进阶',nm:'对象序列化',sy:'ObjectOutputStream / Serializable',bd:'将Java对象转为字节序列（序列化），可保存到文件或网络传输。类须实现<code>Serializable</code>接口。',
+ detail:'<code>ObjectOutputStream</code>写对象、<code>ObjectInputStream</code>读对象。static和transient修饰的变量不参与序列化。serialVersionUID用于版本控制——不显式声明则JVM自动生成（类改动后值改变会导致InvalidClassException）。',
+  links:[{t:'Java序列化指南',u:'https://www.runoob.com/java/java-serialization.html'}]},
+{ct:'进阶',nm:'NIO',sy:'Path / Files / Channels / Buffers',bd:'Java 7 NIO.2提供<code>Path</code>和<code>Files</code>类。<code>Files.readAllLines()</code>、<code>lines()</code>流式读、<code>walk()</code>遍历目录。',
+ detail:'NIO核心：Channel(通道)+Buffer(缓冲区)+Selector(选择器)。<code>Files</code>类有大量便捷方法：<code>Files.exists()</code>、<code>Files.copy()</code>、<code>Files.move()</code>、<code>Files.delete()</code>。<code>Files.walk()</code>递归遍历目录返回Stream。',
+  links:[{t:'菜鸟教程·NIO教程',u:'https://www.runoob.com/java/java-file-io.html'},{t:'Java NIO.2详解',u:'https://www.runoob.com/java/java-file-io.html'}]}
+]},
+{id:6,ic:'⚠️',ti:'银行账户系统异常处理实践',su:'实训6',
+ in:'异常处理保证程序健壮性。JUnit是Java主流的单元测试框架，用于验证代码正确性。',
+ nav:['异常体系','try-catch-finally','throws / throw','自定义异常','JUnit基础','常用断言','参数化测试','测试生命周期'],
+ kp:[
+{ct:'⭐ 最核心',nm:'异常体系',sy:'Throwable / Error / Exception',bd:'<b>Throwable</b>根类。分为<b>Error</b>(JVM致命错误)和<b>Exception</b>(可处理)。Exception分Checked(必须处理)和Runtime(可选)。',
+ detail:'Error：JVM系统错误如OutOfMemoryError、StackOverflowError等。Exception：程序可处理的异常。Checked Exception编译时检查，必须try-catch或throws。RuntimeException可选处理（NullPointerException等）。<br><br>异常处理的目的：将异常与正常业务逻辑分离。',
+  links:[{t:'菜鸟教程·异常教程',u:'https://www.runoob.com/java/java-exceptions.html'},{t:'Java异常处理最佳实践',u:'https://www.runoob.com/java/java-exceptions.html'}]},
+{ct:'语法',nm:'try-catch-finally',sy:'异常捕获',bd:'<code>try</code>中放可能抛异常的代码。多个catch(子类前父类后)。<b>finally</b>一定执行(释放资源)。Java 7+ try-with-resources自动关闭。',
+ detail:'try-with-resources语法：<code>try(FileInputStream fis=new FileInputStream(path)){...}</code>，括号中放实现了AutoCloseable的资源。多个资源用分号隔开。finally在return之后、方法返回前执行。唯一不执行finally的是System.exit()。',
+  links:[{t:'菜鸟教程·try-with-resources',u:'https://www.runoob.com/java/java-exceptions.html'}]},
+{ct:'语法',nm:'throws / throw',sy:'声明与抛出',bd:'<b>throw</b>手动抛异常。<b>throws</b>在方法签名声明可能抛出的异常。Checked异常要么try-catch要么throws。',
+ detail:'throw用于方法内抛异常：<code>throw new IllegalArgumentException("参数错误");</code>。throws在方法签名上声明：<code>public void readFile() throws IOException</code>。重写时子类throws不能比父类宽。',
+  links:[{t:'菜鸟教程·抛出异常',u:'https://www.runoob.com/java/java-exceptions.html'}]},
+{ct:'语法',nm:'自定义异常',sy:'extends Exception / RuntimeException',bd:'继承<code>Exception</code>→Checked异常；继承<code>RuntimeException</code>→运行时异常。通常提供无参和有参构造。',
+ detail:'自定义异常建议：①命名以Exception结尾 ②提供无参构造+message构造+cause构造 ③区分业务异常(Checked)和编程异常(Runtime)。示例：<code>class InsufficientBalanceException extends RuntimeException{...}</code>。',
+  links:[{t:'Java自定义异常',u:'https://www.runoob.com/java/java-exceptions.html'}]},
+{ct:'⭐ 最核心',nm:'JUnit基础',sy:'@Test / @BeforeEach / @AfterEach',bd:'常用注解：<code>@Test</code>标志测试方法、<code>@BeforeEach</code>每个测试前执行、<code>@AfterEach</code>每个测试后执行。',
+ detail:'JUnit = JUnit Platform + JUnit Jupiter + JUnit Vintage。<code>@Test</code>方法须public void无参。使用<code>Assertions.assertXxx()</code>静态断言。生命周期顺序：@BeforeAll→(@BeforeEach→@Test→@AfterEach)×N→@AfterAll。',
+  links:[{t:'JUnit官方文档',u:'https://www.runoob.com/junit/junit-tutorial.html'},{t:'菜鸟教程·JUnit指南',u:'https://www.runoob.com/junit/junit-tutorial.html'}]},
+{ct:'常用',nm:'常用断言',sy:'assertEquals / assertThrows',bd:'<b>assertEquals</b>期望 vs 实际。<b>assertTrue/assertFalse</b>条件判断。<b>assertThrows</b>验证异常。<b>assertNull/assertNotNull</b>判空。',
+ detail:'assertEquals对基本类型用==，对对象用equals()。浮点数比较可传delta：<code>assertEquals(3.14, result, 0.001)</code>。assertThrows：<code>assertThrows(IllegalArgumentException.class, ()->obj.method())</code>。<b>assertAll</b>分组断言全部执行后报告所有失败。',
+  links:[{t:'JUnit断言API',u:'https://www.runoob.com/junit/junit-annotations.html'}]},
+{ct:'进阶',nm:'参数化测试',sy:'@ParameterizedTest / @CsvSource',bd:'<code>@ParameterizedTest</code>替代@Test。<code>@ValueSource</code>提供简单参数。<code>@CsvSource</code>提供多参数行。',
+ detail:'参数化测试让一个测试方法运行多组数据。@ValueSource支持int/String/Class数组。@CsvSource每行为一组参数。@MethodSource引用静态工厂方法返回Stream。@CsvFileSource从CSV文件读取。配合@NullSource/@EmptySource测试边界。',
+  links:[{t:'JUnit参数化测试',u:'https://www.runoob.com/junit/junit-parameterized-test.html'}]},
+{ct:'进阶',nm:'测试生命周期',sy:'@BeforeAll / @AfterAll / 嵌套测试',bd:'<b>@BeforeAll/@AfterAll</b>所有测试前后执行一次（方法须static）。<b>@Nested</b>内部类组织测试层次。',
+ detail:'@BeforeAll/@AfterAll每个类只执行一次。方法必须static（除非@TestInstance(Lifecycle.PER_CLASS)）。@Nested用于逻辑分组。测试方法执行顺序一般不依赖，如需指定用@TestMethodOrder。',
+  links:[{t:'JUnit生命周期',u:'https://www.runoob.com/junit/junit-lifecycle.html'}]}
+]},
+{id:7,ic:'🗃️',ti:'JDBC 数据库编程',su:'实训7',
+ in:'JDBC(Java Database Connectivity)是Java访问关系型数据库的标准API。核心：建立连接、执行SQL、处理结果。',
+ nav:['JDBC 连接','Statement vs PreparedStatement','SQL 注入防范','事务管理','DAO 模式','连接池'],
+ kp:[
+{ct:'⭐ 最核心',nm:'JDBC 连接',sy:'DriverManager / Connection',bd:'加载驱动→获取连接→创建语句→执行SQL→处理结果→关闭资源。6步流程是JDBC编程标准步骤。',
+ detail:'6步：①加载驱动(<code>Class.forName("com.mysql.cj.jdbc.Driver")</code>) ②<code>DriverManager.getConnection(url,user,pass)</code> ③<code>conn.createStatement()</code> ④<code>stmt.executeQuery(sql)</code> ⑤处理ResultSet ⑥close。URL格式：<code>jdbc:mysql://localhost:3306/db?useSSL=false</code>。finally中关闭资源或用try-with-resources。',
+  links:[{t:'菜鸟教程·JDBC教程',u:'https://www.runoob.com/java/java-jdbc.html'},{t:'菜鸟教程·JDBC指南',u:'https://www.runoob.com/java/java-jdbc.html'}]},
+{ct:'⭐ 最核心',nm:'Statement vs PreparedStatement',sy:'SQL执行',bd:'<b>Statement</b>直接拼接SQL。<b>PreparedStatement</b>预编译+参数占位符<code>?</code>，预防SQL注入，效率更高。',
+ detail:'PreparedStatement优势：①<b>防SQL注入</b>：参数值被转义不参与SQL编译 ②<b>预编译</b>：相同SQL多次执行效率高 ③<b>可读性好</b>。用法：<code>PreparedStatement ps=conn.prepareStatement("SELECT * FROM user WHERE id=?"); ps.setInt(1, id);</code>。',
+  links:[{t:'PreparedStatement详解',u:'https://www.runoob.com/java/java-jdbc.html'}]},
+{ct:'安全',nm:'SQL 注入防范',sy:'PreparedStatement / 参数化查询',bd:'永远<b>不要拼接</b>SQL字符串！使用参数化查询或ORM框架(MyBatis/JPA)。',
+ detail:'SQL注入原理：拼接字符串SQL时可被恶意利用获取全部数据。PreparedStatement的setXxx方法自动转义参数，使用ORM时用<code>#{}</code>而非<code>${}</code>传参。',
+  links:[{t:'菜鸟教程·SQL注入防范',u:'https://www.runoob.com/java/java-jdbc.html'}]},
+{ct:'进阶',nm:'事务管理',sy:'setAutoCommit / commit / rollback',bd:'<code>conn.setAutoCommit(false)</code>手动管理事务。成功后<code>commit()</code>，失败后<code>rollback()</code>。保证ACID。',
+ detail:'ACID：原子性、一致性、隔离性、持久性。步骤：setAutoCommit(false)→执行业务SQL→成功commit/失败rollback→finally恢复setAutoCommit(true)。隔离级别：READ_UNCOMMITTED、READ_COMMITTED(默认)、REPEATABLE_READ、SERIALIZABLE。',
+  links:[{t:'菜鸟教程·事务',u:'https://www.runoob.com/java/java-jdbc.html'}]},
+{ct:'架构',nm:'DAO 模式',sy:'Data Access Object',bd:'将数据库操作封装在DAO层，业务层调用DAO接口而非直接操作JDBC。顺应<b>单一职责</b>。',
+ detail:'DAO模式分层：①Entity实体类 ②DAO接口 ③DAO实现类(JDBC操作) ④DAOFactory工厂。优点：业务层脱离JDBC依赖、事务在Service层控制、便于Mock单元测试、切换数据库仅需更换实现类。',
+  links:[{t:'菜鸟教程·DAO模式',u:'https://www.runoob.com/java/java-jdbc.html'}]},
+{ct:'进阶',nm:'连接池',sy:'HikariCP / Druid',bd:'使用连接池<b>复用</b>数据库连接，避免频繁创建/关闭。HikariCP性能极佳，Spring Boot默认。',
+ detail:'连接池工作原理：创建一批连接放在池中，需要时从池中取，用完归还。配置参数：maxPoolSize最大连接数、connectionTimeout等待超时。使用连接池后close()不是物理关闭而是归还池中。<br><br>常用：HikariCP(最推荐)、Druid(阿里监控强)、C3P0(较老)。',
+  links:[{t:'菜鸟教程·JDBC连接池',u:'https://www.runoob.com/java/java-jdbc.html'},{t:'菜鸟教程·Druid连接池',u:'https://www.runoob.com/java/java-jdbc.html'}]}
+]},
+{id:8,ic:'🧵',ti:'多线程',su:'实训8',
+ in:'多线程让程序同时执行多个任务。Java通过Thread类和Runnable接口实现多线程。',
+ nav:['线程创建','线程生命周期','同步与锁','synchronized','volatile','线程间通信','线程池','Callable / Future'],
+ kp:[
+{ct:'⭐ 最核心',nm:'线程创建',sy:'Thread / Runnable / Callable',bd:'三种方式：①继承Thread重写run ②实现Runnable ③实现Callable(有返回值)。Runnable最优(避免单继承限制)。',
+ detail:'启动线程调用<code>start()</code>而非run()。Lambda简化：<code>new Thread(()->{...}).start()</code>。Callable+FutureTask可获得线程执行结果。设置线程名和守护线程：<code>setName()</code>、<code>setDaemon(true)</code>(JVM退出时自动终止)。',
+  links:[{t:'菜鸟教程·线程定义',u:'https://www.runoob.com/java/java-thread.html'},{t:'菜鸟教程·多线程指南',u:'https://www.runoob.com/java/java-thread.html'}]},
+{ct:'基础',nm:'线程生命周期',sy:'NEW / RUNNABLE / BLOCKED / WAITING / TERMINATED',bd:'6种状态：NEW→RUNNABLE→BLOCKED/WAITING/TIMED_WAITING→TERMINATED。',
+ detail:'NEW：刚new未start。RUNNABLE：就绪+运行中。BLOCKED：等待锁。WAITING：join()/wait()/park()。TIMED_WAITING：sleep(ms)/wait(timeout)。TERMINATED：run()执行完毕。状态转换图是面试高频考点。',
+  links:[{t:'Java线程状态详解',u:'https://www.runoob.com/java/java-thread.html'}]},
+{ct:'核心',nm:'同步与锁',sy:'synchronized / Lock',bd:'多线程访问共享数据需同步。<b>synchronized</b>内置锁(隐式)，<b>Lock</b>显式锁(更灵活如tryLock可中断)。',
+ detail:'synchronized可修饰方法(锁当前实例)或代码块(锁指定对象)。ReentrantLock可重入锁。Lock支持tryLock(非阻塞)、lockInterruptibly(可中断)。显式锁在finally释放：<code>lock.lock(); try{...}finally{lock.unlock();}</code>。ReadWriteLock读写分离提升并发读性能。',
+  links:[{t:'菜鸟教程·同步',u:'https://www.runoob.com/java/java-synchronization.html'},{t:'Java Lock指南',u:'https://www.runoob.com/java/java-synchronization.html'}]},
+{ct:'语法',nm:'synchronized',sy:'内置锁 / 监视器锁',bd:'每个对象关联一个<b>监视器(Monitor)</b>锁。同步方法加在方法上；同步块可指定锁对象。',
+ detail:'synchronized通过monitorenter/monitorexit指令实现。修饰实例方法锁this，修饰静态方法锁类对象Class。同步块可指定任意对象为锁。锁重入：同一线程可多次获取同一把锁。避免死锁。死锁4条件：互斥、占有等待、不可剥夺、循环等待。',
+  links:[{t:'菜鸟教程·synchronized',u:'https://www.runoob.com/java/java-synchronization.html'}]},
+{ct:'进阶',nm:'volatile',sy:'可见性 / 禁止重排序',bd:'保证变量<b>可见性</b>：修改立即被其他线程看到。<b>禁止指令重排序</b>。但不保证原子性。',
+ detail:'volatile读写直接操作主存，跳过工作内存缓存。写volatile将前面所有写操作冲刷到主存(Happens-Before关系)。典型应用：状态标志<code>boolean running</code>保证可见性，DCL单例中instance声明为volatile防止对象未完全初始化被其他线程看到。',
+  links:[{t:'菜鸟教程·volatile指南',u:'https://www.runoob.com/java/java-thread.html'}]},
+{ct:'进阶',nm:'线程间通信',sy:'wait / notify / notifyAll',bd:'<code>Object.wait()</code>释放锁并等待。<code>notify()</code>随机唤醒一个等待线程。<code>notifyAll()</code>唤醒全部。须在synchronized块内使用。',
+ detail:'线程等待和通知机制。wait释放锁后进入WAITING状态。使用while循环而非if判断条件(防虚假唤醒)。Condition接口(配合Lock)提供await/signal/signalAll，功能更强大(可多条件等待)。',
+  links:[{t:'菜鸟教程·等待通知',u:'https://www.runoob.com/java/java-thread.html'}]},
+{ct:'⭐ 最核心',nm:'线程池',sy:'ThreadPoolExecutor / Executors',bd:'复用线程避免频繁创建销毁。核心参数：corePoolSize、maximumPoolSize、workQueue、keepAliveTime、handler(拒绝策略)。',
+ detail:'工作流程：核心池满→入队列→队列满→创建临时线程(至max)→仍满→执行拒绝策略。四种拒绝策略：AbortPolicy(抛异常)、CallerRunsPolicy(调用者执行)、DiscardPolicy(静默丢弃)、DiscardOldestPolicy(丢弃最旧)。<br><br>阿里规约禁止Executors，建议直接new ThreadPoolExecutor。',
+  links:[{t:'菜鸟教程·线程池',u:'https://www.runoob.com/java/java-thread-pool.html'},{t:'Java线程池详解',u:'https://www.runoob.com/java/java-thread-pool.html'}]},
+{ct:'进阶',nm:'Callable / Future',sy:'有返回值 / 异步结果',bd:'<b>Callable</b>替代Runnable，call()有返回值且可抛异常。<b>Future</b>异步获取结果。<b>CompletableFuture</b>更强大。',
+ detail:'Callable的call()返回泛型结果。Future的get()阻塞直到获取结果，可设超时。cancel()尝试取消。submit(Callable)返回Future。CompletableFuture(Java 8+)支持链式调用：thenApply、thenAccept、thenCompose和组合：allOf、anyOf。',
+  links:[{t:'Callable和Future指南',u:'https://www.runoob.com/java/java-thread.html'},{t:'CompletableFuture详解',u:'https://www.runoob.com/java/java-thread.html'}]}
+]},
+{id:9,ic:'🌐',ti:'网络编程',su:'实训9',
+ in:'Java通过Socket编程实现网络通信。核心是Socket和ServerSocket，支持TCP和UDP协议。',
+ nav:['IP与端口','TCP Socket','UDP Datagram','URL / URLConnection','HTTP编程','InetAddress'],
+ kp:[
+{ct:'⭐ 最核心',nm:'TCP Socket',sy:'Socket / ServerSocket',bd:'客户端<code>new Socket(host,port)</code>。服务端<code>new ServerSocket(port).accept()</code>阻塞等待连接。通过getIOstream通信。',
+ detail:'TCP面向连接、可靠、有序。三步握手建连，四步挥手断连。服务端：创建ServerSocket→accept等待→获取IO流→通信→关闭。客户端：创建Socket→获取IO流→通信→关闭。<br><br>多客户端需为每个连接启动新线程。BIO一连接一线程，NIO(Selector)一线程多连接。',
+  links:[{t:'菜鸟教程·Socket教程',u:'https://www.runoob.com/java/java-networking.html'},{t:'菜鸟教程·Java Socket编程',u:'https://www.runoob.com/java/java-networking.html'}]},
+{ct:'基础',nm:'IP与端口',sy:'InetAddress / Port',bd:'<b>InetAddress</b>表示IP地址。<code>getByName()</code>获取地址。<b>端口</b>0~65535，0~1023为知名端口(HTTP 80、HTTPS 443)。',
+ detail:'InetAddress.getLocalHost()获取本机地址。InetAddress.getByName("baidu.com")获取百度IP。端口范围0~65535：系统端口(0-1023)、注册端口(1024-49151)、动态端口(49152-65535)。知名端口需管理员权限。',
+  links:[{t:'菜鸟教程·InetAddress',u:'https://www.runoob.com/java/java-networking.html'}]},
+{ct:'常用',nm:'UDP Datagram',sy:'DatagramSocket / DatagramPacket',bd:'UDP<b>无连接</b>、不可靠但高效。适合实时通信(游戏、音视频)。',
+ detail:'发送方：创建DatagramSocket→构造DatagramPacket(数据+地址+端口)→send()。接收方：创建DatagramSocket→创建空DatagramPacket→receive()阻塞→处理数据。UDP不保证到达、不保证顺序、无拥塞控制。',
+  links:[{t:'菜鸟教程·UDP教程',u:'https://www.runoob.com/java/java-networking.html'}]},
+{ct:'常用',nm:'URL / URLConnection',sy:'统一资源定位',bd:'<code>URL(String spec)</code>解析URL。<code>openConnection()</code>返回URLConnection。<code>openStream()</code>直接获取输入流。',
+ detail:'URL类解析URL各部分(协议、主机、端口、路径、查询参数)。URLConnection可设置请求头和超时。HttpURLConnection是HTTP子类支持GET/POST。推荐用更高层的HttpClient(Java 11+)。',
+  links:[{t:'菜鸟教程·URL教程',u:'https://www.runoob.com/java/java-networking.html'}]},
+{ct:'进阶',nm:'HTTP编程',sy:'HttpURLConnection / HttpClient',bd:'<b>HttpURLConnection</b>原生HTTP API。<b>HttpClient</b>(Java 11+)支持HTTP/2、异步、WebSocket。',
+ detail:'HttpURLConnection步骤：URL→openConnection→setRequestMethod→getResponseCode→getInputStream→disconnect。Java 11 HttpClient支持同步/异步、HTTP/2、WebSocket。实际开发推荐OkHttp(便捷高效)或Spring的RestTemplate/WebClient。',
+  links:[{t:'菜鸟教程·Java HTTP指南',u:'https://www.runoob.com/java/java-networking.html'},{t:'OkHttp文档',u:'https://www.runoob.com/java/java-networking.html'}]},
+{ct:'基础',nm:'InetAddress',sy:'getLocalHost / getByName',bd:'表示IP地址的类。<code>InetAddress.getLocalHost()</code>本机地址。<code>getByName(host)</code>域名解析。',
+ detail:'InetAddress.getByName("www.baidu.com")可获取百度服务器IP。getAllByName返回多个IP地址。isReachable(timeout)测试可达性(类似ping)。不支持IPv6的系统可用相关子类Inet6Address。',
+  links:[{t:'菜鸟教程·InetAddress',u:'https://www.runoob.com/java/java-networking.html'}]}
+]},
+{id:10,ic:'⚡',ti:'高级特性',su:'实训10·实训11·实训12',
+ in:'Java 8+引入Lambda、Stream API、Optional和模块化等高级特性，大幅提升表达力和代码质量。',
+ nav:['Lambda表达式','函数式接口','方法引用','Stream API','Optional','Java模块化'],
+ kp:[
+{ct:'⭐ 最核心',nm:'Lambda表达式',sy:'(参数) -> 表达式',bd:'函数式编程的核心语法。<code>(参数)->{方法体}</code>。简化匿名内部类，编译器推断参数类型。',
+ detail:'Lambda只能用于<b>函数式接口</b>(@FunctionalInterface只有一个抽象方法)。基本形式：<code>(x,y)->x+y</code>。单参数可省括号：<code>x->x*x</code>。多行用花括号+return：<code>(x,y)->{int s=x+y; return s;}</code>。<br><br>Lambda可以捕获外部的<b>有效final</b>变量。变量在lambda中实际上是被编译为方法的参数传入(变量捕获)。',
+  links:[{t:'菜鸟教程·Lambda教程',u:'https://www.runoob.com/java/java-lambda-expressions.html'},{t:'菜鸟教程·Lambda指南',u:'https://www.runoob.com/java/java-lambda-expressions.html'}]},
+{ct:'语法',nm:'函数式接口',sy:'@FunctionalInterface',bd:'只有一个抽象方法的接口。可用Lambda实例化。常见：<b>Consumer</b>&lt;T&gt;消费、<b>Supplier</b>&lt;T&gt;供给、<b>Function</b>&lt;T,R&gt;转换、<b>Predicate</b>&lt;T&gt;判断。',
+ detail:'四大核心函数式接口：①<code>Consumer&lt;T&gt;</code>(void accept(T))：接收参数无返回 ②<code>Supplier&lt;T&gt;</code>(T get())：提供值 ③<code>Function&lt;T,R&gt;</code>(R apply(T))：输入T输出R ④<code>Predicate&lt;T&gt;</code>(boolean test(T))：判断真伪。<br><br>加@FunctionalInterface注解让编译器检查是否真的只有一个抽象方法(default方法不影响)。',
+  links:[{t:'Java 8函数式接口',u:'https://www.runoob.com/java/java-functional-interface.html'}]},
+{ct:'语法',nm:'方法引用',sy:'类::方法名',bd:'Lambda更简洁的写法。四形式：<b>静态方法</b><code>类::staticMethod</code>、<b>实例方法</b><code>对象::method</code>、<b>类任意实例方法</b><code>类::method</code>、<b>构造引用</b><code>类::new</code>。',
+ detail:'方法引用本质是语法糖——编译器按参数匹配展开：①<code>ClassName::staticMethod</code>等价<code>(args)->ClassName.staticMethod(args)</code> ②<code>object::method</code>等价<code>(args)->object.method(args)</code> ③<code>ClassName::instanceMethod</code>等价<code>(obj,args)->obj.instanceMethod(args)</code> ④<code>ClassName::new</code>等价<code>(args)->new ClassName(args)</code>。',
+  links:[{t:'菜鸟教程·方法引用',u:'https://www.runoob.com/java/java-method-references.html'}]},
+{ct:'⭐ 最核心',nm:'Stream API',sy:'stream() / map / filter / collect',bd:'对集合进行<b>函数式风格</b>操作：<code>stream()</code>创建→中间操作(map/filter/sorted)→终端操作(collect/forEach/count)。不修改源数据。',
+ detail:'Stream三步骤：①创建(collection.stream()/Stream.of()/Arrays.stream()) ②中间操作(map映射、filter过滤、sorted排序、distinct去重、limit截取) ③终端操作(collect收集、forEach遍历、count计数、reduce归约)。<br><br>Stream<b>惰性求值</b>：中间操作不立即执行，终端操作才触发计算。parallelStream()并行流利用ForkJoinPool自动并行处理。',
+  links:[{t:'菜鸟教程·Stream教程',u:'https://www.runoob.com/java/java-stream.html'},{t:'菜鸟教程·Java Stream API',u:'https://www.runoob.com/java/java-stream.html'}]},
+{ct:'进阶',nm:'Optional',sy:'of / ofNullable / orElse / orElseGet',bd:'容器类避免<b>NullPointerException</b>。<code>Optional.of(value)</code>非空、<code>Optional.ofNullable(value)</code>可为空。',
+ detail:'核心用法：①创建：<code>Optional.of(value)</code>(value为null抛NPE)／<code>Optional.ofNullable(value)</code>(允许null)／<code>Optional.empty()</code> ②消费：<code>ifPresent(System.out::println)</code>值存在时执行 ③取值：<code>orElse(default)</code>有值返回值无值返回默认／<code>orElseGet(()->calc())</code>惰性求值／<code>orElseThrow(()->new Exception())</code>无值抛异常。<br><br>不要将Optional用作方法参数或成员变量类型——仅作为<b>返回类型</b>表示"可能存在值"。',
+  links:[{t:'菜鸟教程·Optional',u:'https://www.runoob.com/java/java-optional.html'},{t:'菜鸟教程·Optional指南',u:'https://www.runoob.com/java/java-optional.html'}]},
+{ct:'进阶',nm:'Java模块化',sy:'module-info.java',bd:'Java 9+模块化(JPMS)对项目依赖进行显示声明。<code>module-info.java</code>中声明<code>exports</code>和<code>requires</code>。',
+ detail:'模块化的目的：解决Jar地狱和强封装。语法：<code>module com.example { requires java.sql; exports com.example.api; }</code>。exports暴露给其他模块，requires声明依赖。未exports的包对外完全隐藏。<br><br>模块化在大型项目中体现价值。Java 9之前所有public类都可见；模块化后只有exports的包可见，符合<b>最小暴露原则</b>。',
+  links:[{t:'菜鸟教程·模块化教程',u:'https://www.runoob.com/java/java-module-system.html'}]}
+]}
+];
+(function(){
+const nav=document.getElementById('sidenav');
+const ct=document.getElementById('modContainer');
+const desc=document.getElementById('modDesc');
+// 构建左侧导航
+D.forEach((m,idx)=>{
+const cat=document.createElement('div');
+cat.className='side-cat'+(idx===0?' active open':'');
+cat.dataset.idx=idx;
+cat.innerHTML='<span class="side-cat-arr">▶</span><span class="side-cat-ic">'+m.ic+'</span><span>'+m.ti+'</span><span class="side-tag">'+m.nav.length+'项</span>';
+const sub=document.createElement('ul');
+sub.className='side-sub'+(idx===0?' open':'');
+m.nav.forEach((n,i)=>{
+const li=document.createElement('li');
+li.textContent=n;
+li.dataset.target='kp-'+m.id+'-'+(i+1);
+if(idx===0&&i===0)li.className='active';
+sub.appendChild(li);
+});
+cat.addEventListener('click',function(e){
+const open=this.classList.toggle('open');
+sub.classList.toggle('open');
+if(open){
+document.querySelectorAll('.side-cat').forEach(c=>c!==this&&c.classList.remove('open'));
+document.querySelectorAll('.side-sub').forEach(s=>s!==sub&&s.classList.remove('open'));
+}
+renderModule(idx);
+});
+sub.addEventListener('click',function(e){
+if(e.target.tagName==='LI'){
+document.querySelectorAll('.side-sub li').forEach(l=>l.classList.remove('active'));
+e.target.classList.add('active');
+const kp=document.getElementById(e.target.dataset.target);
+if(kp){
+kp.scrollIntoView({behavior:'smooth',block:'start'});
+kp.style.boxShadow='0 0 0 2px rgba(6,182,212,0.3)';
+setTimeout(()=>kp.style.boxShadow='',1200);
+}
+}
+});
+nav.appendChild(cat);
+nav.appendChild(sub);
+});
+
+// 渲染模块
+function renderModule(idx){
+const m=D[idx];
+desc.textContent=m.ti+'\u00a0\u00b7\u00a0'+m.su+'\u00a0\u00b7\u00a0'+m.nav.length+'个知识点';
+let html='<div class="mc active"><div class="mch"><div class="mch-r"><span class="mch-i">'+m.ic+'</span><span class="mch-t">'+m.ti+'</span><span class="mch-s">'+m.su+'</span></div><div class="mch-intro">'+m.in+'</div></div><div class="kg">';
+ m.kp.forEach((k,i)=>{
+ const tb=k.tb?makeTable(k.tb):'';
+ const cd=k.cd?'<div class="kc-cd">'+k.cd+'</div>':'';
+ const dt=k.detail?'<div class="kc-detail" id="det-'+m.id+'-'+(i+1)+'">'+k.detail+'<div class="kc-links">'+(k.links?k.links.map(l=>'<a href="'+l.u+'" target="_blank" rel="noopener">'+l.t+'</a>').join(''):'')+'</div></div>':'';
+ const tg=k.detail?'<span class="kc-tg" onclick="var d=document.getElementById(\'det-'+m.id+'-'+(i+1)+'\');var t=this;d.classList.toggle(\'kc-tg-o\');t.textContent=d.classList.contains(\'kc-tg-o\')?\'▸ 展开详解\':\'▾ 收起详解\';void(0)">▾ 收起详解</span>':'';
+ html+='<div class="kc" id="kp-'+m.id+'-'+(i+1)+'"><span class="kc-cat">'+k.ct+'</span><div class="kc-n">'+k.nm+'</div><div class="kc-s">'+k.sy+'</div><div class="kc-b">'+k.bd+'</div>'+tb+cd+tg+dt+'</div>';
+});
+html+='</div></div>';
+ct.innerHTML=html;
+}
+
+function makeTable(arr){
+let h='<table class="kc-t"><tr>';
+for(let i=0;i<4;i++)h+='<th>'+arr[i]+'</th>';
+h+='</tr>';
+for(let i=4;i<arr.length;i+=4){
+h+='<tr>';
+for(let j=0;j<4;j++)h+='<td>'+(arr[i+j]||'')+'</td>';
+h+='</tr>';
+}
+return h+'</table>';
+}
+
+// 默认显示模块1
+renderModule(0);
+})();
+</script>
+</body>
+</html>

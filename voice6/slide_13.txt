@@ -1,0 +1,9 @@
+进入编码步骤，第一步实现异常类。
+先看包结构，所有异常类放在com.bank.exception包下。
+InsufficientBalanceException继承Exception，是受检异常。
+它有三个字段，构造方法中调用super传递格式化后的消息。
+还有getter方法供外部获取业务上下文。
+InvalidAccountException继承RuntimeException，是运行时异常。
+采用双构造器，一个只接受消息，一个接受消息和异常原因。
+两个异常类的设计都很简洁，只携带数据不做业务逻辑。
+这符合单一职责原则。

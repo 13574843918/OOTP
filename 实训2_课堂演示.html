@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>实训2：员工薪资计算器 —— 课堂讲解PPT</title>
+<script src="voice2/slide_subtitles.js"></script>
+<style>
+/* ===== 全局重置 ===== */
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100vh;overflow:hidden;background:#000}
+body{font-family:'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif;display:flex;flex-direction:column;align-items:center;background:#000}
+
+/* ===== 幻灯片（固定上部区域） ===== */
+.slides{width:100%;flex:1;display:flex;align-items:center;justify-content:center;position:relative;min-height:0}
+.slide{position:absolute;width:100%;height:100%;display:none;padding:18px 44px 20px;background:linear-gradient(160deg,#14142a 0%,#0a0a1e 50%,#0f0a22 100%);color:#e0e0ee;overflow:hidden}
+.slide.active{display:flex;flex-direction:column;z-index:5}
+
+/* ===== 光晕 ===== */
+.slide::before{content:'';position:absolute;width:500px;height:500px;background:radial-gradient(circle,rgba(124,58,237,.07) 0%,transparent 60%);top:-20%;right:-10%;pointer-events:none;animation:g1 12s ease-in-out infinite alternate}
+.slide::after{content:'';position:absolute;width:400px;height:400px;background:radial-gradient(circle,rgba(59,130,246,.05) 0%,transparent 60%);bottom:-25%;left:-8%;pointer-events:none;animation:g2 15s ease-in-out infinite alternate}
+@keyframes g1{0%{transform:translate(0,0)scale(1);opacity:.6}50%{transform:translate(-30px,20px)scale(1.1);opacity:.8}100%{transform:translate(20px,-20px)scale(.95);opacity:.5}}
+@keyframes g2{0%{transform:translate(0,0)scale(1);opacity:.5}50%{transform:translate(25px,-15px)scale(1.15);opacity:.7}100%{transform:translate(-20px,10px)scale(.9);opacity:.4}}
+
+/* ===== 粒子 ===== */
+.particles{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.p{position:absolute;border-radius:50%;background:rgba(124,58,237,.1);animation:fp linear infinite}
+.p:nth-child(1){width:4px;height:4px;left:10%;top:20%;animation-duration:18s}
+.p:nth-child(2){width:6px;height:6px;left:30%;top:60%;animation-duration:22s;animation-delay:2s;background:rgba(59,130,246,.08)}
+.p:nth-child(3){width:3px;height:3px;left:55%;top:30%;animation-duration:16s;animation-delay:4s}
+.p:nth-child(4){width:5px;height:5px;left:75%;top:70%;animation-duration:20s;animation-delay:1s;background:rgba(167,139,250,.07)}
+.p:nth-child(5){width:4px;height:4px;left:85%;top:15%;animation-duration:24s;animation-delay:3s}
+.p:nth-child(6){width:7px;height:7px;left:20%;top:85%;animation-duration:19s;animation-delay:5s;background:rgba(59,130,246,.06)}
+.p:nth-child(7){width:3px;height:3px;left:65%;top:10%;animation-duration:21s;animation-delay:6s}
+.p:nth-child(8){width:5px;height:5px;left:45%;top:45%;animation-duration:17s;animation-delay:2.5s;background:rgba(167,139,250,.07)}
+@keyframes fp{0%{transform:translateY(0)translateX(0);opacity:.3}25%{transform:translateY(-30px)translateX(15px);opacity:.6}50%{transform:translateY(-15px)translateX(-8px);opacity:.4}75%{transform:translateY(-40px)translateX(12px);opacity:.7}100%{transform:translateY(0)translateX(0);opacity:.3}}
+
+/* ===== 标题栏 ===== */
+.slide-header{display:flex;align-items:center;gap:10px;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid rgba(124,58,237,.18);flex-shrink:0;position:relative;z-index:1}
+.slide-num{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;background:linear-gradient(135deg,#7c3aed,#a78bfa);color:#fff;border-radius:50%;font-size:20px;font-weight:700;box-shadow:0 0 8px rgba(124,58,237,.25)}
+.slide-title{font-size:20px;font-weight:700;color:#eeeef8;letter-spacing:.3px}
+.slide-subtitle{font-size:20px;color:rgba(255,255,255,.25);margin-left:auto}
+
+/* ===== 主体 ===== */
+.slide-body{flex:1;font-size:20px;line-height:1.55;color:#c8c8dc;position:relative;z-index:1;display:flex;flex-direction:column;justify-content:center;overflow-y:auto}
+.slide-body h3{font-size:22px;color:#ddddf8;margin:4px 0 5px;border-left:3px solid #7c3aed;padding-left:12px}
+.slide-body h4{font-size:20px;color:#c8c8ee;margin:5px 0 4px}
+.slide-body p{margin:3px 0}
+.slide-body ul{padding-left:24px;margin:3px 0}
+.slide-body li{margin:2px 0;line-height:1.55}
+.slide-body li::marker{color:#a78bfa}
+.slide-body code{background:rgba(124,58,237,.1);padding:2px 6px;border-radius:3px;font-size:20px;color:#c8b8ff;font-family:'Cascadia Code','Consolas',monospace}
+
+/* ===== 表格 ===== */
+.slide-body table{width:100%;border-collapse:separate;border-spacing:0;margin:4px 0;font-size:20px;border-radius:6px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.slide-body th,.slide-body td{border:1px solid rgba(255,255,255,.05);padding:4px 8px;text-align:left}
+.slide-body th{background:linear-gradient(135deg,rgba(124,58,237,.22),rgba(99,102,241,.12));font-weight:600;color:#d8d8f0;font-size:20px}
+.slide-body td{background:rgba(255,255,255,.02);color:#c8c8dc}
+.slide-body tr:nth-child(even) td{background:rgba(255,255,255,.01)}
+
+/* ===== 代码块 ===== */
+[data-hl="code-block"]{background:#08081a;color:#e2e8f0;padding:6px 12px;border-radius:7px;font-size:20px;line-height:1.5;font-family:'Cascadia Code','Fira Code','Consolas',monospace;overflow-x:auto;margin:3px 0;border:1px solid rgba(124,58,237,.1);box-shadow:inset 0 0 12px rgba(0,0,0,.25)}
+[data-hl="code-block"].c{font-size:20px;line-height:1.45;padding:5px 10px}
+
+/* ===== 底部 ===== */
+.slide-footer{height:40px;display:flex;align-items:center;justify-content:space-between;margin-top:6px;padding-top:5px;border-top:1px solid rgba(255,255,255,.03);flex-shrink:0;z-index:2;position:relative}
+.page-indicator{font-size:20px;color:rgba(255,255,255,.18);font-family:'Cascadia Code',monospace}
+.footer-nav{display:flex;gap:8px}
+.footer-nav button{padding:4px 16px;border:1px solid rgba(124,58,237,.2);background:rgba(124,58,237,.06);border-radius:4px;cursor:pointer;font-size:20px;color:#c0c0e0;transition:all .15s}
+.footer-nav button:hover{background:rgba(124,58,237,.2);border-color:#7c3aed;color:#fff;box-shadow:0 0 10px rgba(124,58,237,.15)}
+.footer-nav button:disabled{opacity:.2;cursor:not-allowed}
+.footer-nav button:disabled:hover{background:rgba(124,58,237,.06);color:#c0c0e0;border-color:rgba(124,58,237,.2);box-shadow:none}
+
+/* ===== 封面 ===== */
+.slide-cover{justify-content:center;align-items:center;text-align:center;background:linear-gradient(135deg,#0d0d30 0%,#1a1045 40%,#0a0a20 100%)}
+.slide-cover::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 20% 50%,rgba(124,58,237,.1) 0%,transparent 50%),radial-gradient(ellipse at 80% 50%,rgba(59,130,246,.06) 0%,transparent 50%);animation:cb 8s ease-in-out infinite alternate}
+@keyframes cb{0%{opacity:.6;transform:scale(1)}100%{opacity:1;transform:scale(1.02)}}
+.slide-cover .slide-title{font-size:34px;color:#fff;margin-bottom:6px;position:relative;z-index:1;text-shadow:0 0 30px rgba(124,58,237,.2);animation:ft 6s ease-in-out infinite}
+@keyframes ft{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.slide-cover .slide-sub{font-size:22px;color:rgba(255,255,255,.5);position:relative;z-index:1;margin-bottom:14px}
+.slide-cover .slide-meta{font-size:20px;color:rgba(255,255,255,.28);position:relative;z-index:1}
+.slide-cover .slide-meta span{margin:0 8px}
+.slide-cover .cover-badge{display:inline-block;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);padding:5px 16px;border-radius:14px;font-size:20px;color:rgba(255,255,255,.3);margin-bottom:14px;position:relative;z-index:1}
+.slide-cover .slide-tagline{margin-top:16px;font-size:20px;color:rgba(255,255,255,.35);position:relative;z-index:1;font-style:italic}
+.slide-cover .slide-tagline::before{content:'" ';color:rgba(124,58,237,.4)}
+.slide-cover .slide-tagline::after{content:' "';color:rgba(124,58,237,.4)}
+
+/* ===== 图解说明文字 ===== */
+.desc-box{background:rgba(255,255,255,.015);border:1px solid rgba(255,255,255,.04);border-radius:6px;padding:6px 12px;margin:3px 0;font-size:20px;line-height:1.5;color:rgba(255,255,255,.5)}
+.desc-box strong{color:rgba(255,255,255,.7)}
+
+/* ===== 高亮框 ===== */
+.highlight-box{background:linear-gradient(135deg,rgba(22,163,74,.06),rgba(22,163,74,.01));border-left:3px solid #22c55e;padding:6px 12px;border-radius:0 5px 5px 0;margin:3px 0;font-size:20px;color:#a8d8b8}
+.warn-box{background:linear-gradient(135deg,rgba(202,138,4,.06),rgba(202,138,4,.01));border-left:3px solid #eab308;padding:6px 12px;border-radius:0 5px 5px 0;margin:3px 0;font-size:20px;color:#d8c890}
+.tip-box{background:linear-gradient(135deg,rgba(59,130,246,.06),rgba(59,130,246,.01));border-left:3px solid #3b82f6;padding:6px 12px;border-radius:0 5px 5px 0;margin:3px 0;font-size:20px;color:#90b8d8}
+
+/* ===== 两栏 ===== */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:3px 0}
+.two-col .col{background:rgba(255,255,255,.015);border:1px solid rgba(255,255,255,.04);border-radius:7px;padding:10px;transition:border-color .3s,transform .3s}
+.two-col .col:hover{border-color:rgba(124,58,237,.18);transform:translateY(-1px)}
+.two-col .col h4{margin:0 0 4px;font-size:20px;color:#d8d8f0;display:flex;align-items:center;gap:5px}
+.two-col .col ul{font-size:20px;padding-left:20px;margin:0}
+.two-col .col li{margin:2px 0}
+
+/* ===== 分步 ===== */
+.steps{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:3px 0}
+.steps li{counter-increment:step;padding:6px 10px 6px 36px;position:relative;background:rgba(255,255,255,.01);border:1px solid rgba(255,255,255,.03);border-radius:4px;margin:0;font-size:20px;line-height:1.4}
+.steps li::before{content:counter(step);position:absolute;left:-4px;top:50%;transform:translateY(-50%);width:28px;height:28px;background:linear-gradient(135deg,#7c3aed,#a78bfa);color:#fff;border-radius:50%;font-size:16px;text-align:center;line-height:28px;font-weight:700;box-shadow:0 0 5px rgba(124,58,237,.18)}
+.steps li strong{color:#d8d8f0;font-size:20px}
+
+/* ===== 功能列表（树下方） ===== */
+.features{display:flex;flex-direction:column;gap:4px;margin-top:8px}
+.features .f-item{display:flex;align-items:baseline;gap:8px;padding:5px 10px;background:rgba(255,255,255,.02);border-radius:4px;border:1px solid rgba(255,255,255,.04);font-size:20px;line-height:1.4}
+.features .f-name{font-weight:700;white-space:nowrap;color:#d8d8f0;min-width:auto}
+.features .f-desc{color:rgba(255,255,255,.55)}
+
+/* ===== 标签 ===== */
+.tag{display:inline-block;padding:2px 8px;border-radius:7px;font-size:16px;font-weight:600}
+.tag-red{background:rgba(239,68,68,.16);color:#fca5a5}
+.tag-yellow{background:rgba(234,179,8,.13);color:#fde68a}
+.tag-green{background:rgba(34,197,94,.13);color:#86efac}
+.tag-blue{background:rgba(59,130,246,.13);color:#93c5fd}
+
+/* ===== UML 类图 ===== */
+.d-uml{display:flex;align-items:center;justify-content:center;gap:8px;padding:4px 0;flex:1}
+.d-uml .u-box{width:280px;border-radius:8px;overflow:hidden;border:2px solid rgba(255,255,255,.12);background:rgba(10,10,30,.6);flex-shrink:0}
+.d-uml .u-box .u-name{padding:6px 10px;font-size:20px;font-weight:700;text-align:center;border-bottom:2px solid rgba(255,255,255,.12);background:rgba(124,58,237,.12);color:#e0d0ff}
+.d-uml .u-box .u-sec{padding:5px 10px;font-size:20px;font-family:'Cascadia Code','Consolas',monospace;line-height:1.5;border-bottom:1px solid rgba(255,255,255,.06);color:rgba(255,255,255,.55)}
+.d-uml .u-box .u-sec:last-child{border-bottom:none}
+.d-uml .u-box .u-sec.u-fields{color:#fca5a5}
+.d-uml .u-box .u-sec.u-methods{color:#93c5fd}
+.d-uml .u-box.u-k{border-color:rgba(239,68,68,.25)}
+.d-uml .u-box.u-k .u-name{background:rgba(239,68,68,.12);color:#fca5a5}
+.d-uml .u-box.u-l{border-color:rgba(59,130,246,.25)}
+.d-uml .u-box.u-l .u-name{background:rgba(59,130,246,.12);color:#93c5fd}
+.d-uml .u-box.u-t{border-color:rgba(34,197,94,.25)}
+.d-uml .u-box.u-t .u-name{background:rgba(34,197,94,.12);color:#86efac}
+.d-uml .u-arrow{display:flex;flex-direction:column;align-items:center;color:rgba(255,255,255,.35);font-size:22px;line-height:1}
+.d-uml .u-arrow .u-label{font-size:16px;color:rgba(255,255,255,.25)}
+.d-uml .u-arrow .u-rel{font-size:16px;color:rgba(255,255,255,.2)}
+
+/* ===== 功能树 ===== */
+.d-tree{display:flex;flex-direction:column;align-items:center;gap:12px;padding:10px 0}
+.d-tree .root{padding:12px 40px;background:linear-gradient(135deg,#7c3aed,#a78bfa);border-radius:10px;color:#fff;font-size:24px;font-weight:700;box-shadow:0 0 24px rgba(124,58,237,.35);letter-spacing:1px;position:relative}
+.d-tree .root::after{content:'▼';position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);color:rgba(124,58,237,.3);font-size:20px}
+.d-tree .branches{display:flex;gap:12px;position:relative;padding-top:20px;width:100%}
+.d-tree .branches::before{content:'';position:absolute;top:0;left:4%;right:4%;height:3px;background:linear-gradient(90deg,transparent,rgba(124,58,237,.3),transparent);border-radius:2px}
+.d-tree .branch{display:flex;flex-direction:column;align-items:center;gap:6px;position:relative;flex:1}
+.d-tree .branch::before{content:'';position:absolute;top:-20px;width:2px;height:20px;background:rgba(124,58,237,.2)}
+.d-tree .node{padding:10px 12px;border-radius:8px;font-size:20px;text-align:center;line-height:1.5;width:100%;border:2px solid rgba(255,255,255,.06);background:rgba(255,255,255,.02);transition:all .2s;cursor:default}
+.d-tree .node:hover{transform:translateY(-2px) scale(1.04);box-shadow:0 4px 16px rgba(0,0,0,.15)}
+.d-tree .node .fn{font-weight:700;display:block;font-size:20px}
+.d-tree .node .fp{font-size:20px;color:rgba(255,255,255,.45);margin-top:3px}
+.d-tree .node.rd{border-color:rgba(239,68,68,.3);background:rgba(239,68,68,.05)}
+.d-tree .node.rd .fc{color:#fca5a5}
+.d-tree .node.yw{border-color:rgba(234,179,8,.25);background:rgba(234,179,8,.04)}
+.d-tree .node.yw .fc{color:#fde68a}
+.d-tree .node.gr{border-color:rgba(34,197,94,.22);background:rgba(34,197,94,.04)}
+.d-tree .node.gr .fc{color:#86efac}
+
+/* ===== 入场动画 ===== */
+@keyframes fu{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.slide.active .slide-body>*{animation:fu .25s ease-out forwards;opacity:0}
+.slide.active .slide-body>:nth-child(1){animation-delay:.02s}
+.slide.active .slide-body>:nth-child(2){animation-delay:.04s}
+.slide.active .slide-body>:nth-child(3){animation-delay:.06s}
+.slide.active .slide-body>:nth-child(4){animation-delay:.08s}
+.slide.active .slide-body>:nth-child(5){animation-delay:.10s}
+
+/* ===== 进度条 ===== */
+.progress-bar{position:absolute;top:0;left:0;height:2px;background:linear-gradient(90deg,#667eea,#764ba2,#a78bfa);transition:width .25s ease;z-index:10}
+
+/* ===== 代码行容器 ===== */
+[data-hl="cl"]{display:flex;white-space:pre}[data-hl="cl"] [data-hl="ln"]{display:inline-block;width:36px;flex-shrink:0;color:#546e7a;text-align:right;padding-right:14px;user-select:none;font-size:18px}[data-hl="cl"] [data-hl="lc"]{flex:1;white-space:pre}
+[data-hl="code-block"] [data-hl="kw"]{color:#c792ea;font-weight:600}[data-hl="code-block"] [data-hl="tp"]{color:#ffcb8b}[data-hl="code-block"] [data-hl="str"]{color:#c3e88d}[data-hl="code-block"] [data-hl="cm"]{color:#546e7a;font-style:italic}[data-hl="code-block"] [data-hl="fn"]{color:#82aaff}[data-hl="code-block"] [data-hl="op"]{color:#89ddff}[data-hl="code-block"] [data-hl="num"]{color:#f78c6c}
+
+/* ===== 字幕叠加层（浮在幻灯片底部，不影响内容布局） ===== */
+.subtitle-overlay{position:absolute;bottom:44px;left:0;right:0;padding:60px 40px 0;background:linear-gradient(transparent,rgba(0,0,0,.8) 35%);text-align:center;pointer-events:none;z-index:20;opacity:0;transition:opacity .3s}
+.subtitle-overlay.active{opacity:1}
+.subtitle-overlay .sub-line{display:block;font-size:22px;font-weight:500;line-height:1.5;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.95),0 0 4px rgba(0,0,0,.8);font-family:'Microsoft YaHei','PingFang SC',sans-serif;opacity:0;transform:translateY(6px);animation:subFadeIn .2s ease forwards}
+.subtitle-overlay .sub-line+.sub-line{margin-top:2px}
+@keyframes subFadeIn{to{opacity:1;transform:translateY(0)}}
+
+/* ===== 语音控制栏（固定底部） ===== */
+.voice-bar{position:fixed;bottom:0;left:0;right:0;height:40px;background:rgba(10,10,30,.92);backdrop-filter:blur(8px);border-top:1px solid rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;gap:12px;z-index:999;font-size:18px;color:rgba(255,255,255,.45)}
+.voice-bar button{background:rgba(124,58,237,.15);border:1px solid rgba(124,58,237,.2);color:#a78bfa;border-radius:6px;padding:2px 14px;cursor:pointer;font-size:16px;transition:all .15s}
+.voice-bar button:hover{background:rgba(124,58,237,.3);color:#c8b8ff}
+.voice-bar .speed-lbl{font-size:16px;color:rgba(255,255,255,.3);min-width:30px;text-align:center}
+.voice-bar input[type=range]{width:60px;height:4px;accent-color:#7c3aed;cursor:pointer;background:rgba(255,255,255,.08);border-radius:2px}
+.voice-bar .page-label{color:rgba(255,255,255,.2);font-size:15px;margin-left:8px}
+
+@media(max-width:900px){
+  .slide{padding:12px 16px 16px}
+  .slide-cover .slide-title{font-size:24px}
+  .slide-cover .slide-sub{font-size:20px}
+  .two-col{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr}
+  .d-uml{flex-direction:column}
+}
+</style>
+</head>
+<body>
+<div class="slides" id="slides"></div>
+
+<!-- 语音控制栏 -->
+<div class="voice-bar">
+  <button id="voicePlayBtn" onclick="toggleVoicePlay()">▶ 播放</button>
+  <span class="speed-lbl" style="color:rgba(255,255,255,.3)">语速</span>
+  <input type="range" id="rateSlider" min="0.5" max="2.0" step="0.1" value="1.0" oninput="updateVoiceSpeed(this.value)">
+  <span class="speed-lbl" id="speedLabel">1.0x</span>
+  <span class="page-label" id="voicePageLabel">第 1 / 19 页</span>
+</div>
+
+<script>
+// ============================================================
+//  幻灯片数据（共19页）— 实训2：员工薪资计算器
+// ============================================================
+const slides = [
+  // ---- 第1页：封面 ----
+  {
+    title: '实训2：员工薪资计算器',
+    subtitle: '基于 Java 面向对象的薪资管理系统',
+    meta: '⏱ 180分钟 | 🎓 Java面向对象编程实训',
+    tagline: '"从手动算薪到自动化，就差一个类"',
+    badge: '📦 实训项目二',
+    type: 'cover'
+  },
+  // ---- 第2页：课程目标 ----
+  {
+    title: '🎯 本次课，你将学会',
+    items: [
+      '✅ 用类与对象设计 Employee 实体类',
+      '✅ 用封装思想保护员工数据安全',
+      '✅ 掌握构造方法重载与 this 关键字',
+      '✅ 用 ArrayList 管理员工集合',
+      '✅ 用 for-each 遍历集合，用 try-catch 处理异常',
+      '✅ 理解三层职责分离的工程实践'
+    ]
+  },
+  // ---- 第3页：项目背景 ----
+  {
+    title: '📖 项目背景',
+    text: '🏢 公司现状：长沙高新区某中型科技公司，员工 300+ 人，涵盖研发、测试、运维、行政、销售 5 大部门，薪资结构包含基本工资、绩效奖金、餐补、交通补贴、加班费、社保扣款、个税等 10+ 项。',
+    text2: '📉 痛点一：Excel 手动算薪。每月底 HR 要从考勤系统导出数据，再一个个复制到 Excel 表格里写公式。300 多人的薪资表有上千条公式，经常出现公式拖拽错位、漏算某部门、加班费计错比例等问题。平均每月 3-5 起薪资投诉，HR 要花 2-3 天挨个核对。',
+    text3: '💥 痛点二：历史事故。2026 年 12 月，一名实习生把「应发工资」和「实发工资」两列搞反，结果全公司按应发金额（含社保个税，未扣款）发薪，导致公司多发了约 12 万元！追回过程耗时 2 周，员工满意度大降。此事件后，公司高层痛下决心：必须用程序代替手工计算。',
+    text4: '🎯 项目目标：用 Java SE 17 开发一个控制台版的「员工薪资计算器」，实现员工信息录入、薪资自动计算、全员列表查询等核心功能。系统要支持 try-catch 异常处理（防输错崩溃），最终替代 Excel 手工台账。',
+    highlight: '你被分到研发攻坚组，需要在 180 分钟内完成从编码、测试到交付的全流程！'
+  },
+  // ---- 第4页：技术栈总览 ----
+  {
+    title: '🛠 技术栈一览',
+    table: {
+      headers: ['技术', '用途', '本实训怎么用'],
+      rows: [
+        ['类与对象', '定义实体', 'Employee 类封装员工信息'],
+        ['封装 (private)', '数据保护', '字段私有，通过 getter/setter 访问'],
+        ['构造方法重载', '灵活初始化', '无参 / 全参两种构造'],
+        ['ArrayList', '集合管理', '存储多名员工，自动扩容'],
+        ['for-each 循环', '遍历集合', '遍历员工列表 / 计算薪资'],
+        ['try-catch', '异常处理', '处理非法输入，保证程序健壮']
+      ]
+    },
+    warn: '⚠️ 本实训禁止使用数组，必须用 ArrayList（这是核心考核点）'
+  },
+  // ---- 第5页：知识点① 类与对象 ----
+  {
+    title: '📖 知识点①：类与对象',
+    h3: '类是蓝图，对象是实例',
+    text: '类（class）是创建对象的模板，定义了对象有哪些属性和行为。\n对象（object）是类的具体实例，在内存中真实存在。\n\n💡 类 = 建筑设计图，对象 = 按图纸盖好的房子\n一张图纸可以盖无数栋房子（一个类可以创建无数个对象）',
+    code: '// 定义类\npublic class Employee {\n    private int id;\n    private String name;\n\n    public String getName() {\n        return name;\n    }\n}\n\n// 创建对象\nEmployee emp = new Employee();  // new = 在堆内存中创建',
+    desc: '记住：new 是创建对象的关键字！忘记 new = NullPointerException ⚡'
+  },
+  // ---- 第6页：知识点② 封装 ----
+  {
+    title: '📖 知识点②：封装（Encapsulation）',
+    h3: '私有数据，公有方法',
+    text: '封装的核心：字段用 private 修饰，外部不能直接修改。\n通过 public 的 getter/setter 受控访问。\n\n💡 就像银行的 ATM——你只能通过屏幕操作，不能直接碰保险柜',
+    code: 'public class Employee {\n    private double baseSalary;  // 私有，外部不可见\n\n    // 公共 setter —— 受控写入，可加校验\n    public void setBaseSalary(double salary) {\n        if (salary > 0) {              // 只允许合法值\n            this.baseSalary = salary;\n        }\n    }\n\n    // 公共 getter —— 受控读取\n    public double getBaseSalary() {\n        return baseSalary;\n    }\n}',
+    warn: '⚠️ setter 里必须写 this.baseSalary = salary（this 不能省！）',
+    desc: '封装三大好处：① 保护数据 ② setter 可加校验 ③ 内部变化不影响外部'
+  },
+  // ---- 第7页：知识点③ 构造方法重载 ----
+  {
+    title: '📖 知识点③：构造方法重载',
+    h3: '同名不同参，new 时自动调用',
+    text: '构造方法在 new 时自动执行，负责初始化对象。\n方法名 = 类名，没有返回值。\n\n重载：同名方法，参数不同 → Java 自动匹配版本',
+    code: 'public class Employee {\n    private int id;\n    private String name;\n\n    // 无参——字段保留默认值\n    public Employee() {}\n\n    // 全参——一次性赋值\n    public Employee(int id, String name) {\n        this.id = id;\n        this.name = name;\n    }\n}\n\n// 调用\nEmployee e1 = new Employee();              // 匹配无参\nEmployee e2 = new Employee(1, "张三");     // 匹配全参',
+    warn: '⚠️ 写了有参构造后，默认无参构造自动消失！两个版本都要显式写出',
+    desc: 'this 区分成员变量和参数变量：this.id = id（左边是成员，右边是参数）'
+  },
+  // ---- 第8页：知识点④ ArrayList ----
+  {
+    title: '📖 知识点④：ArrayList',
+    h3: '动态数组，自动扩容',
+    text: 'ArrayList 是 Java 最常用的集合类，比普通数组更灵活：\n✅ 自动扩容（不用操心数组长度）\n✅ 提供 add / get / size / remove 等方法\n✅ 泛型 <Employee> 限定只能存 Employee 类型',
+    code: 'import java.util.ArrayList;\n\nArrayList<Employee> list = new ArrayList<>();\n\nlist.add(emp);                  // 添加\nEmployee e = list.get(0);       // 按索引获取\nint n = list.size();            // 获取元素个数',
+    warn: '⚠️ 本实训禁止使用数组，必须用 ArrayList！这是核心考核点',
+    desc: 'ArrayList 底层也是数组，自动扩容（10 → 15 → 22…），开发效率远高于手写数组'
+  },
+  // ---- 第9页：知识点⑤ for-each ----
+  {
+    title: '📖 知识点⑤：for-each 循环',
+    h3: '遍历集合，无需索引',
+    text: '增强 for 循环，专门遍历数组和集合。\n语法：for (元素类型 变量名 : 集合) { 循环体 }',
+    code: '// 遍历输出所有员工姓名\nfor (Employee emp : empList) {\n    System.out.println(emp.getName());\n}\n\n// 遍历计算总薪资\nfor (Employee emp : empList) {\n    total += emp.calculateSalary();\n}',
+    warn: '⚠️ for-each 中不能增删集合元素（会抛异常）！需要增删用传统 for',
+    desc: 'for-each 优点：无需索引、不会越界、代码更简洁。适合只读遍历'
+  },
+  // ---- 第10页：知识点⑥ try-catch ----
+  {
+    title: '📖 知识点⑥：try-catch 异常处理',
+    h3: '保护程序不崩溃',
+    text: '程序运行时可能遇到意外（用户输入 abc 而非数字）。\ntry-catch 的作用：出错后程序继续运行，而不是崩溃退出。',
+    code: 'try {\n    System.out.print("请输入编号：");\n    int id = sc.nextInt();  // 用户输入 abc → 抛异常\n    System.out.println("编号：" + id);\n} catch (InputMismatchException e) {\n    System.out.println("❌ 请输入数字！");\n    sc.nextLine();  // 清除错误输入\n}',
+    desc: '💡 本实训每个用户输入点都要用 try-catch 保护！忘了写 → 程序随时可能崩溃'
+  },
+  // ---- 第11页：功能结构 ----
+  {
+    title: '📋 系统功能结构',
+    text: '整个程序围绕 6 个核心功能展开，按三层架构（实体→业务→表现）分层实现。高优先级（红色）3 个功能必须完成，中优先级（灰色）2 个功能视时间选做。',
+    diagram: 'tree',
+    treeData: {
+      name: '员工薪资计算器',
+      children: [
+        { name: '添加员工', desc: '录入姓名/岗位/基本工资', priority: 'high' },
+        { name: '显示所有员工', desc: '遍历列表输出详细信息', priority: 'high' },
+        { name: '计算月薪', desc: '基本工资 + 绩效 - 扣款', priority: 'high' },
+        { name: '查找员工', desc: '按姓名模糊匹配', priority: 'mid' },
+        { name: '统计信息', desc: '人数/平均工资/最高/最低', priority: 'mid' },
+        { name: '退出系统', desc: '安全结束程序', priority: 'high' }
+      ]
+    },
+    features: [
+      { name: '① 添加员工', desc: '控制台录入员工信息（编号、姓名、岗位、基本工资、绩效、扣款），用 Scanner 读取用户输入，创建 Employee 对象并存入 ArrayList，同时做 try-catch 防输入异常', priority: 'high' },
+      { name: '② 显示所有员工', desc: '遍历 ArrayList 中的所有 Employee 对象，调用每个对象的 toString() 方法格式化输出，要求表格对齐清晰，是验证数据是否存对的关键窗口', priority: 'high' },
+      { name: '③ 计算月薪', desc: '按员工编号查询该员工的薪资明细：实发 = 基本工资 + 绩效奖金 - 扣款项，通过 Employee 的 calculateSalary() 方法自动计算，支持负数输入模拟扣款场景', priority: 'high' },
+      { name: '④ 查找员工', desc: '按姓名关键词模糊搜索（用 contains() 方法），遍历列表找出所有匹配的员工并展示详细信息，支持部分匹配（如输入"张"能查到"张三"和"张伟"）', priority: 'mid' },
+      { name: '⑤ 统计信息', desc: '对全员数据进行汇总统计：员工总人数（List.size()）、最高薪资（max）、最低薪资（min）、平均薪资（sum/count），展示在控制台供管理决策参考', priority: 'mid' },
+      { name: '⑥ 退出系统', desc: '显示退出提示后调用 System.exit(0) 结束程序，退出前不做数据持久化（本实训未涉及文件 IO），确保不会因残留循环阻塞进程', priority: 'high' }
+    ],
+    highlight: '6 个核心功能，红色为高优先级必须完成'
+  },
+  // ---- 第12页：类设计（上）— UML类图 ----
+  {
+    title: '📐 类设计（上）— UML 类图',
+    diagram: 'uml',
+    umlData: {
+      classes: [
+        { name: 'Employee', type: 'entity',
+          fields: ['-int id','-String name','-String position','-double baseSalary','-double bonus','-double deduction'],
+          methods: ['+Employee()','+Employee(id,name,pos,salary)','+get/set 方法','+calculateSalary()','+toString()'] },
+        { name: 'SalaryCalculator', type: 'business',
+          fields: ['-ArrayList<Employee> empList'],
+          methods: ['+addEmployee(Employee)','+listAll()','+calculate(id)','+search(String)','+getStats()'] },
+        { name: 'Main', type: 'client',
+          fields: ['-Scanner scanner','-SalaryCalculator calculator'],
+          methods: ['+main(String[])','+showMenu()','+handleChoice(int)'] }
+      ]
+    },
+    desc: 'Employee 实体类 → SalaryCalculator 业务类 → Main 表现类，上层调用下层，下层不依赖上层。'
+  },
+  // ---- 第13页：类设计（下）— 类职责说明 ----
+  {
+    title: '📐 类设计（下）— 职责说明',
+    table: {
+      headers: ['类名', '层次', '职责', '关键成员'],
+      rows: [
+        ['Employee', '数据层', '封装员工全部信息', '6 个私有字段 + getter/setter + 构造方法'],
+        ['SalaryCalculator', '业务层', '薪资计算核心逻辑', 'ArrayList 管理 + 增删查改 + 统计'],
+        ['Main', '表现层', '控制台菜单交互', 'Scanner 输入 + switch 分发 + try-catch']
+      ]
+    },
+    highlight: '💡 SalaryCalculator 持有 ArrayList<Employee>，这是核心数据容器'
+  },
+  // ---- 第14页：实验步骤总览 ----
+  {
+    title: '🗺 编码实验步骤（共 5 步）',
+    steps: [
+      { title: '创建项目与包', desc: '新建项目，创建 entity / business / client 三个包' },
+      { title: '编写实体类', desc: '定义 Employee 类，6 个私有字段 + 构造方法 + getter/setter + calculateSalary()' },
+      { title: '实现业务逻辑', desc: '编写 SalaryCalculator，用 ArrayList 管理员工，实现全部 6 个功能方法' },
+      { title: '编写测试类', desc: '创建 Main 类，while + switch 菜单循环，所有输入用 try-catch 保护' },
+      { title: '运行与测试', desc: '编译运行，按测试用例逐个验证功能正确性' }
+    ],
+    highlight: '💡 编码阶段 100 分钟，按顺序一步步来，不要跳步'
+  },
+  // ---- 第15页：步骤详解 — Employee.java ----
+  {
+    title: '🔧 步骤详解 ①：实体类 Employee.java',
+    h3: 'Employee — 数据层，封装员工全部信息',
+    code: '// entity/Employee.java\npackage entity;\n\npublic class Employee {\n    // ========== 私有字段 ==========\n    private int id;              // 员工编号\n    private String name;          // 姓名\n    private String position;      // 岗位\n    private double baseSalary;    // 基本工资\n    private double bonus;         // 绩效奖金\n    private double deduction;     // 扣款（请假/迟到等）\n\n    // ========== 构造方法（重载） ==========\n    public Employee() {}\n\n    public Employee(int id, String name, String position, double baseSalary) {\n        this.id = id;\n        this.name = name;\n        this.position = position;\n        this.baseSalary = baseSalary;\n    }\n\n    // ========== 业务方法 ==========\n    public double calculateSalary() {\n        return baseSalary + bonus - deduction;\n    }\n\n    // ========== getter/setter ==========\n    public int getId() { return id; }\n    public String getName() { return name; }\n    // ... 其余 getter/setter 略\n\n    @Override\n    public String toString() {\n        return String.format("【%d】%s | %s | 应发: %.2f",\n            id, name, position, calculateSalary());\n    }\n}',
+    desc: '💡 calculateSalary() 是业务方法，体现了「对象自己算自己的账」的面向对象思想'
+  },
+  // ---- 第16页：步骤详解 — SalaryCalculator.java ----
+  {
+    title: '🔧 步骤详解 ②：业务层 SalaryCalculator.java',
+    h3: '业务逻辑层 — 管理所有员工数据',
+    text: 'SalaryCalculator 是整个程序的大脑，负责所有数据管理操作。核心思路是用 ArrayList 存储多个 Employee 对象，然后提供增删改查方法供 Main 调用。',
+    text2: '三个核心方法：',
+    code: '// business/SalaryCalculator.java — 核心逻辑\npublic class SalaryCalculator {\n    // 用 ArrayList 存所有员工\n    private ArrayList<Employee> empList = new ArrayList<>();\n\n    // ① 添加员工（增）\n    public void addEmployee(Employee emp) {\n        empList.add(emp);\n    }\n\n    // ② 显示所有员工（查）\n    public void listAll() {\n        for (Employee emp : empList) {\n            System.out.println(emp);\n        }\n    }\n\n    // ③ 按编号计算某员工薪资\n    public double calculateSalary(int id) {\n        for (Employee emp : empList) {\n            if (emp.getId() == id) {\n                return emp.calculateSalary();\n            }\n        }\n        return -1;  // 没找到返回 -1\n    }\n}',
+    desc: '💡 面向对象核心：业务逻辑封装在 SalaryCalculator 中，Main 只管调用，不管实现细节！'
+  },
+  // ---- 第17页：步骤详解 — Main.java ----
+  {
+    title: '🔧 步骤详解 ③：表现层 Main.java',
+    h3: '控制台交互层 — 菜单驱动 + 异常保护',
+    text: 'Main.java 是程序的入口，职责只有两个：① 展示菜单接受用户选择；② 调用 SalaryCalculator 的方法执行操作。不写任何业务逻辑！',
+    text2: '关键设计：while 死循环 + switch 分支 + try-catch 异常保护，三段式结构保证程序稳定运行。',
+    code: '// client/Main.java — 只做界面交互\npublic class Main {\n    public static void main(String[] args) {\n        SalaryCalculator calc = new SalaryCalculator();\n        Scanner sc = new Scanner(System.in);\n\n        while (true) {\n            printMenu();\n            try {\n                int choice = sc.nextInt();\n                switch (choice) {\n                    case 1: calc.addEmployee(inputEmp(sc)); break;\n                    case 2: calc.listAll();              break;\n                    case 6: System.out.println("👋 再见！"); return;\n                    default: System.out.println("❌ 无效选项");\n                }\n            } catch (Exception e) {\n                System.out.println("❌ 输入错误，请重试");\n                sc.nextLine();  // 清除错误缓冲区\n            }\n        }\n    }\n}',
+    desc: '💡 try-catch 保护每个输入点！用户输入 abc 程序不崩溃，这是加分关键。'
+  },
+  // ---- 第18页：测试要求 ----
+  {
+    title: '🧪 测试要求与用例（共 7 个）',
+    table: {
+      headers: ['用例', '类型', '操作', '预期结果'],
+      rows: [
+        ['TC-01', '正常', '启动程序，查看菜单', '6 个菜单项显示完整'],
+        ['TC-02', '正常', '添加员工：编号1 张三 开发 8000', '✅ 添加成功'],
+        ['TC-03', '正常', '添加员工：编号2 李四 测试 7000', '✅ 添加成功'],
+        ['TC-04', '正常', '选择显示所有员工', '两条记录信息完整'],
+        ['TC-05', '正常', '计算员工 1 的薪资', '显示应发金额 ≥ 基本工资'],
+        ['TC-06', '正常', '统计信息', '显示总人数 / 平均工资 / 最高 / 最低'],
+        ['TC-07', '异常', '输入 abc（非法数据）', '不崩溃，提示输入错误']
+      ]
+    },
+    warn: '⚠️ TC-07 最关键！忘记 try-catch 是扣分重灾区，务必检查每个输入点'
+  },
+  // ---- 第19页：提交要求 ----
+  {
+    title: '📝 提交要求 + 进阶挑战',
+    items: [
+      '📁 源码文件：Employee.java / SalaryCalculator.java / Main.java',
+      '📸 运行截图：显示所有员工 + 计算薪资 + 统计信息 + 异常输入 四张截图',
+      '📄 实验报告：项目概述 → UML 类图 → 核心代码 → 测试截图 → 总结',
+      '🏆 进阶挑战①：实现按岗位筛选员工（传入门岗返回该岗位员工列表）',
+      '🏆 进阶挑战②：实现工资排序（从高到低）',
+      '🏆 进阶挑战③：用 HashMap 替换 ArrayList（编号作 key，员工对象作 value）',
+      '📅 截止时间：当天 23:59，通过职教云平台提交'
+    ],
+    highlight: '💡 进阶挑战选做，每完成一个加 5 分，总分不超过 100'
+  }
+];
+
+// ============================================================
+//  代码高亮引擎
+// ============================================================
+function escapeHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function highlightCode(code) {
+  const lines = code.split('\n');
+  const htmlLines = lines.map((line) => {
+    // 第一步：转义 HTML 特殊字符
+    const safe = line.replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    const n = safe.length;
+    
+    // 为每个字符标注类型：null=纯文本, 'cm'=注释, 'str'=字符串, 'tp'=类型, 'kw'=关键词, 'num'=数字, 'fn'=函数, 'op'=运算符
+    const types = new Array(n).fill(null);
+    
+    // ----------------------------------------------------------
+    // 第1遍：识别注释 //...（最高优先级，到行尾）
+    // ----------------------------------------------------------
+    for (let i = 0; i < n - 1; i++) {
+      if (safe[i] === '/' && safe[i + 1] === '/') {
+        for (let j = i; j < n; j++) types[j] = 'cm';
+        break;
+      }
+    }
+    
+    // HTML 注释 <!-- ... -->（跳过空行）
+    for (let i = 0; i < n - 3; i++) {
+      const sub = safe.substring(i, i + 4);
+      if (sub === '&lt;!' && safe.substring(i + 4).startsWith('--')) {
+        const end = safe.indexOf('--&gt;', i + 6);
+        if (end !== -1) {
+          for (let j = i; j < end + 6; j++) types[j] = 'cm';
+          i = end + 5;
+        }
+        break;
+      }
+    }
+    // 简化版：直接匹配 &lt;!-- ... --&gt;
+    const htmlCommentMatch = safe.match(/&lt;!--[\s\S]*?--&gt;/);
+    if (htmlCommentMatch) {
+      const st = htmlCommentMatch.index;
+      const en = st + htmlCommentMatch[0].length;
+      for (let j = st; j < en && j < n; j++) types[j] = 'cm';
+    }
+    
+    // ----------------------------------------------------------
+    // 第2遍：识别字符串 "..." 和 '...'（仅在非注释区域）
+    // ----------------------------------------------------------
+    const markStr = function(delim) {
+      let i = 0;
+      while (i < n) {
+        if (types[i] !== null) { i++; continue; }
+        if (safe[i] === delim) {
+          let j = i + 1;
+          types[i] = 'str'; // will be set properly below
+          let ok = false;
+          while (j < n && types[j] === null) {
+            if (safe[j] === '\\') { j += 2; continue; }
+            if (safe[j] === delim) { ok = true; break; }
+            j++;
+          }
+          if (ok && j < n) {
+            for (let k = i; k <= j; k++) types[k] = 'str';
+            i = j + 1;
+            continue;
+          }
+        }
+        i++;
+      }
+    };
+    markStr('"');
+    markStr("'");
+    
+    // ----------------------------------------------------------
+    // 第3遍：识别单词（关键词、类型、函数、数字）
+    // ----------------------------------------------------------
+    const isWordChar = (c) => /[a-zA-Z0-9_]/.test(c);
+    
+    const typeSet = new Set(['int','double','boolean','String','void','char','long','float','short']);
+    const keywordSet = new Set([
+      'public','private','protected','static','void','class','new','return',
+      'if','else','for','while','do','switch','case','break',
+      'int','double','boolean','String','this','null','true','false',
+      'throws','try','catch','package','import','extends','implements','Override'
+    ]);
+    
+    let i = 0;
+    while (i < n) {
+      if (types[i] !== null) { i++; continue; }
+      
+      if (isWordChar(safe[i])) {
+        let j = i;
+        while (j < n && isWordChar(safe[j]) && types[j] === null) j++;
+        const word = safe.substring(i, j);
+        
+        // 函数调用：大写开头单词后跟 ( 或 （
+        if (j < n && safe[j] === '(' && /^[A-Z]/.test(word)) {
+          // 检查前面没有被标注
+          let allNull = true;
+          for (let k = i; k < j; k++) { if (types[k] !== null) { allNull = false; break; } }
+          if (allNull) {
+            for (let k = i; k < j; k++) types[k] = 'fn';
+            i = j;
+            continue;
+          }
+        }
+        
+        // 类型关键字
+        if (typeSet.has(word)) {
+          let allNull = true;
+          for (let k = i; k < j; k++) { if (types[k] !== null) { allNull = false; break; } }
+          if (allNull) {
+            for (let k = i; k < j; k++) types[k] = 'tp';
+            i = j;
+            continue;
+          }
+        }
+        
+        // 普通关键词
+        if (keywordSet.has(word)) {
+          let allNull = true;
+          for (let k = i; k < j; k++) { if (types[k] !== null) { allNull = false; break; } }
+          if (allNull) {
+            for (let k = i; k < j; k++) types[k] = 'kw';
+            i = j;
+            continue;
+          }
+        }
+        
+        // 数字
+        if (/^\d+\.?\d*$/.test(word)) {
+          let allNull = true;
+          for (let k = i; k < j; k++) { if (types[k] !== null) { allNull = false; break; } }
+          if (allNull) {
+            for (let k = i; k < j; k++) types[k] = 'num';
+            i = j;
+            continue;
+          }
+        }
+        
+        i = j;
+        continue;
+      }
+      
+      i++;
+    }
+    
+    // ----------------------------------------------------------
+    // 第4遍：运算符
+    // ----------------------------------------------------------
+    for (let p = 0; p < n; p++) {
+      if (types[p] !== null) continue;
+      const c = safe[p];
+      if (/[{}()\[\];,.=+\-*\/!|]/.test(c)) {
+        types[p] = 'op';
+      }
+    }
+    
+    // ----------------------------------------------------------
+    // 构建 HTML：合并相邻同类型字符
+    // ----------------------------------------------------------
+    let result = '';
+    let curType = null;
+    let curStart = 0;
+    
+    for (let p = 0; p <= n; p++) {
+      const t = (p < n) ? types[p] : null;
+      if (t !== curType) {
+        if (curType !== null) {
+          result += '<span data-hl="' + curType + '">' + safe.substring(curStart, p) + '</span>';
+        } else if (curStart < p) {
+          result += safe.substring(curStart, p);
+        }
+        curType = t;
+        curStart = p;
+      }
+    }
+    
+    return '<span data-hl="lc">' + result + '</span>';
+  });
+  
+  return '<div data-hl="code-block">' + htmlLines.map((hl, i) =>
+    '<div data-hl="cl"><span data-hl="ln">' + String(i + 1).padStart(2, '0') + '</span>' + hl + '</div>'
+  ).join('') + '</div>';
+}
+
+// ============================================================
+//  图表渲染函数
+// ============================================================
+function buildTree(data) {
+  let html = '<div class="d-tree">';
+  html += `<div class="root">${escapeHtml(data.name)}</div>`;
+  html += '<div class="branches">';
+  for (const child of data.children) {
+    const cls = child.priority === 'high' ? 'node rd' : child.priority === 'mid' ? 'node yw' : 'node gr';
+    const icon = child.priority === 'high' ? '🔴' : child.priority === 'mid' ? '🟡' : '🟢';
+    html += `<div class="branch"><div class="${cls}"><span class="fn">${icon} ${escapeHtml(child.name)}</span><span class="fp">${escapeHtml(child.desc || '')}</span></div></div>`;
+  }
+  html += '</div></div>';
+  return html;
+}
+
+function buildLayers(layers) { return ''; }
+
+function buildUML(data) {
+  let html = '<div class="d-uml">';
+  for (let i = 0; i < data.classes.length; i++) {
+    const cls = data.classes[i];
+    const t = cls.type || 'entity';
+    const clsName = t === 'entity' ? 'u-box u-k' : t === 'business' ? 'u-box u-l' : 'u-box u-t';
+    html += `<div class="${clsName}"><div class="u-name">${escapeHtml(cls.name)}</div>`;
+    html += '<div class="u-sec u-fields">';
+    for (const f of cls.fields) html += escapeHtml(f) + '<br>';
+    html += '</div><div class="u-sec u-methods">';
+    for (const m of cls.methods) html += escapeHtml(m) + '<br>';
+    html += '</div></div>';
+    if (i < data.classes.length - 1) {
+      const label = i === 0 ? '使用 →' : '依赖 →';
+      html += `<div class="u-arrow"><span class="u-rel">◆</span><span class="u-label">${label}</span></div>`;
+    }
+  }
+  html += '</div>';
+  return html;
+}
+
+// ============================================================
+//  渲染引擎
+// ============================================================
+let current = 0;
+const container = document.getElementById('slides');
+
+function renderSlide(idx) {
+  const s = slides[idx];
+  if (!s) return;
+
+  let slideHtml = '';
+  const particles = '<div class="particles">' +
+    '<div class="p"></div><div class="p"></div><div class="p"></div><div class="p"></div>' +
+    '<div class="p"></div><div class="p"></div><div class="p"></div><div class="p"></div></div>';
+
+  if (s.type === 'cover') {
+    const pagination = `<div class="slide-footer" style="position:relative;border-top-color:rgba(255,255,255,.06);background:transparent">
+      <span class="page-indicator" style="color:rgba(255,255,255,.2)">${idx + 1} / ${slides.length}</span>
+      <div class="footer-nav">
+        <button id="prevBtn" ${idx === 0 ? 'disabled' : ''}>◀ 上一页</button>
+        <button id="nextBtn" ${idx === slides.length - 1 ? 'disabled' : ''}>下一页 ▶</button>
+      </div>
+    </div>`;
+    slideHtml = `<div class="slide slide-cover active" id="slide-${idx}">
+      ${particles}
+      <div class="progress-bar" style="width:${((idx + 1) / slides.length * 100).toFixed(1)}%"></div>
+      <div class="cover-badge">${escapeHtml(s.badge || '')}</div>
+      <div class="slide-title">${escapeHtml(s.title)}</div>
+      <div class="slide-sub">${escapeHtml(s.subtitle)}</div>
+      <div class="slide-meta">${escapeHtml(s.meta || '')}</div>
+      ${s.tagline ? `<div class="slide-tagline">${escapeHtml(s.tagline)}</div>` : ''}
+      <div class="subtitle-overlay" id="subtitleOverlay"><span class="sub-line"></span><span class="sub-line"></span></div>
+      ${pagination}
+    </div>`;
+  } else {
+    let body = '';
+
+    // h3
+    if (s.h3) body += `<h3>${escapeHtml(s.h3)}</h3>`;
+    // text
+    if (s.text) body += s.text.split('\\n').map(t => `<p>${escapeHtml(t)}</p>`).join('');
+    // items
+    if (s.items) body += '<ul>' + s.items.map(i => `<li>${escapeHtml(i)}</li>`).join('') + '</ul>';
+
+    // code blocks（h4 放在 code 和 code2 之间，作为方式二的标题）
+    if (s.code) body += highlightCode(s.code);
+    if (s.h4) body += `<h4>${escapeHtml(s.h4)}</h4>`;
+    // text2：第二个概念的解释（放在 code2 前面）
+    if (s.text2) body += s.text2.split('\\n').map(t => `<p>${escapeHtml(t)}</p>`).join('');
+    if (s.code2) body += highlightCode(s.code2);
+    // text3 / text4：项目背景等附加段落
+    if (s.text3) body += s.text3.split('\\n').map(t => `<p>${escapeHtml(t)}</p>`).join('');
+    if (s.text4) body += s.text4.split('\\n').map(t => `<p>${escapeHtml(t)}</p>`).join('');
+
+    // table
+    if (s.table) {
+      let tbl = '<table><tr>' + s.table.headers.map(h => `<th>${escapeHtml(h)}</th>`).join('') + '</tr>';
+      s.table.rows.forEach(r => { tbl += '<tr>' + r.map(c => `<td>${escapeHtml(c)}</td>`).join('') + '</tr>'; });
+      tbl += '</table>';
+      body += tbl;
+    }
+
+    // boxes (highlight/warn/tip/desc)
+    if (s.highlight) body += `<div class="highlight-box">${escapeHtml(s.highlight)}</div>`;
+    if (s.warn) body += `<div class="warn-box">${escapeHtml(s.warn)}</div>`;
+    if (s.tip) body += `<div class="tip-box">${escapeHtml(s.tip)}</div>`;
+    if (s.desc) body += `<div class="desc-box">${escapeHtml(s.desc)}</div>`;
+
+    // twoCol
+    if (s.twoCol) {
+      body += '<div class="two-col">';
+      s.twoCol.forEach(col => { body += `<div class="col"><h4>${escapeHtml(col.title)}</h4>${escapeHtml(col.content)}</div>`; });
+      body += '</div>';
+    }
+
+    // steps
+    if (s.steps) {
+      body += '<ol class="steps">';
+      s.steps.forEach(st => { body += `<li><strong>${escapeHtml(st.title)}</strong>：${escapeHtml(st.desc)}</li>`; });
+      body += '</ol>';
+    }
+
+    // features（树形图下方的详细功能列表）
+    if (s.features) {
+      body += '<div class="features">';
+      s.features.forEach(f => {
+        const icon = f.priority === 'high' ? '🔴' : '🟡';
+        body += `<div class="f-item"><span class="f-name">${icon} ${escapeHtml(f.name)}</span><span class="f-desc">${escapeHtml(f.desc)}</span></div>`;
+      });
+      body += '</div>';
+    }
+
+    if (s.diagram === 'tree' && s.treeData) body = buildTree(s.treeData) + body;
+    if (s.diagram === 'layers' && s.layers) body = buildLayers(s.layers) + body;
+    if (s.diagram === 'uml' && s.umlData) body = buildUML(s.umlData) + body;
+
+    slideHtml = `<div class="slide active" id="slide-${idx}">
+      ${particles}
+      <div class="progress-bar" style="width:${((idx + 1) / slides.length * 100).toFixed(1)}%"></div>
+      <div class="slide-header">
+        <span class="slide-num">${idx + 1}</span>
+        <span class="slide-title">${escapeHtml(s.title)}</span>
+        <span class="slide-subtitle">${escapeHtml(s.subtitle || '')}</span>
+      </div>
+      <div class="slide-body">${body}</div>
+      <div class="subtitle-overlay" id="subtitleOverlay"><span class="sub-line"></span><span class="sub-line"></span></div>
+      <div class="slide-footer">
+        <span class="page-indicator">${idx + 1} / ${slides.length}</span>
+        <div class="footer-nav">
+          <button id="prevBtn" ${idx === 0 ? 'disabled' : ''}>◀ 上一页</button>
+          <button id="nextBtn" ${idx === slides.length - 1 ? 'disabled' : ''}>下一页 ▶</button>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  container.innerHTML = slideHtml;
+
+  // Bind nav buttons
+  document.getElementById('prevBtn')?.addEventListener('click', () => goTo(current - 1));
+  document.getElementById('nextBtn')?.addEventListener('click', () => goTo(current + 1));
+}
+
+function goTo(idx) {
+  if (idx < 0 || idx >= slides.length) return;
+  current = idx;
+  renderSlide(current);
+}
+
+// Keyboard navigation
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'ArrowDown') {
+    e.preventDefault();
+    goTo(current + 1);
+  } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    goTo(current - 1);
+  } else if (e.key === 'Home') {
+    e.preventDefault();
+    goTo(0);
+  } else if (e.key === 'End') {
+    e.preventDefault();
+    goTo(slides.length - 1);
+  }
+});
+
+// ============================================================
+//  音频 & 字幕引擎
+// ============================================================
+let audioEl = null;
+let audioSubtitles = [];
+let rafSubIdx = 0;
+let subPlaying = false;
+let subSpeed = 1.0;
+
+function getSubtitleOverlay() {
+  const activeSlide = document.querySelector('.slide.active');
+  return activeSlide ? activeSlide.querySelector('.subtitle-overlay') : null;
+}
+
+function loadAudio(pageNum) {
+  // 停止旧音频
+  if (audioEl) {
+    audioEl.pause();
+    audioEl = null;
+  }
+  // 隐藏字幕
+  const ov = getSubtitleOverlay();
+  if (ov) {
+    ov.classList.remove('active');
+    const lines = ov.querySelectorAll('.sub-line');
+    lines.forEach(el => el.textContent = '');
+  }
+  rafSubIdx = 0;
+
+  // 创建新 audio
+  audioEl = new Audio('voice2/slide_' + String(pageNum).padStart(2, '0') + '.mp3');
+  audioEl.preload = 'metadata';
+  audioEl.playbackRate = subSpeed;
+
+  // 加载该页字幕
+  audioSubtitles = (typeof slideSubtitles !== 'undefined' && slideSubtitles[pageNum - 1]) || [];
+  rafSubIdx = 0;
+
+  // 更新页面标签
+  document.getElementById('voicePageLabel').textContent = '第 ' + (pageNum) + ' / ' + slides.length + ' 页';
+}
+
+function updateSubtitlesRAF() {
+  if (!audioEl || audioEl.paused) { subPlaying = false; return; }
+  subPlaying = true;
+
+  const ct = audioEl.currentTime;
+  const subs = audioSubtitles;
+  let idx = -1;
+
+  // 从后往前找当前时间对应的字幕段
+  for (let i = subs.length - 1; i >= 0; i--) {
+    if (ct >= subs[i].start && ct < subs[i].end) { idx = i; break; }
+  }
+
+  if (idx !== rafSubIdx) {
+    rafSubIdx = idx;
+    const ov = getSubtitleOverlay();
+    if (!ov) { requestAnimationFrame(updateSubtitlesRAF); return; }
+    const lines = ov.querySelectorAll('.sub-line');
+    if (idx >= 0 && subs[idx]) {
+      const s = subs[idx];
+      lines[0].textContent = s.lines[0] || '';
+      lines[1].textContent = s.lines.length > 1 ? s.lines[1] : '';
+      ov.classList.add('active');
+    } else {
+      lines.forEach(el => el.textContent = '');
+      ov.classList.remove('active');
+    }
+  }
+
+  requestAnimationFrame(updateSubtitlesRAF);
+}
+
+function toggleVoicePlay() {
+  const btn = document.getElementById('voicePlayBtn');
+  if (!audioEl) { loadAudio(current + 1); }
+
+  if (audioEl.paused) {
+    audioEl.play().then(() => {
+      btn.textContent = '⏸ 暂停';
+      requestAnimationFrame(updateSubtitlesRAF);
+    }).catch(e => { console.warn('播放失败:', e); btn.textContent = '▶ 播放'; });
+  } else {
+    audioEl.pause();
+    btn.textContent = '▶ 播放';
+  }
+}
+
+function updateVoiceSpeed(val) {
+  subSpeed = parseFloat(val);
+  document.getElementById('speedLabel').textContent = subSpeed.toFixed(1) + 'x';
+  if (audioEl) audioEl.playbackRate = subSpeed;
+}
+
+// 翻页时自动加载音频
+const origGoTo = goTo;
+goTo = function(idx) {
+  if (idx === current) return;
+  origGoTo(idx);
+  loadAudio(current + 1);
+  // 更新播放按钮状态
+  document.getElementById('voicePlayBtn').textContent = '▶ 播放';
+};
+
+// Init
+renderSlide(0);
+loadAudio(1);
+</script>
+</body>
+</html>

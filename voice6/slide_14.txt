@@ -1,0 +1,12 @@
+第二步，实现核心类BankAccount。
+看完整代码，这是今天最重要的部分。
+类的顶部声明了Logger，用SLF4J的LoggerFactory获取。
+构造方法中校验accountId不能为空，initialBalance不能为负。
+校验不通过直接抛出IllegalArgumentException。
+deposit方法先校验金额，无效则log.warn并抛异常。
+校验通过后增加余额，用log.info记录存款明细。
+withdraw方法先校验取款金额，余额不足时log.error并抛受检异常。
+transfer方法先校验目标账户，为空则抛InvalidAccountException。
+然后依次调用withdraw和deposit，每一步都记录日志。
+特别注意，withdraw和transfer方法签名必须有throws声明。
+因为InsufficientBalanceException是受检异常，编译器强制要求。

@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>实训 11：JDBC数据库编程——图书管理系统 —— 完整指导手册</title>
+<!-- ===== Mermaid ===== -->
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/svg-pan-zoom@3.6.1/dist/svg-pan-zoom.min.js"></script>
+<!-- ===== highlight.js ===== -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<style>
+  :root {
+    --primary: #6366f1; --primary-dark: #4338ca; --primary-light: #a5b4fc;
+    --bg: #ffffff; --card: #ffffff; --text: #0f172a; --text-muted: #334155;
+    --border: #cbd5e1; --accent-green: #16a34a; --accent-yellow: #ca8a04;
+    --accent-red: #dc2626; --code-bg: #0f172a;
+    --shadow-sm: 0 1px 4px rgba(0,0,0,.08); --shadow-md: 0 4px 16px rgba(0,0,0,.10);
+    --radius: 10px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--text); line-height: 1.8; font-size: 15px; }
+  .top-nav { position: sticky; top: 0; z-index: 100; background: linear-gradient(135deg, #4338ca, #6366f1); color: #fff; padding: 12px 24px; display: flex; align-items: center; gap: 16px; box-shadow: 0 2px 12px rgba(99,102,241,.35); }
+  .top-nav h1 { font-size: 18px; font-weight: 600; flex: 1; }
+  .top-nav .badge { background: rgba(255,255,255,.2); padding: 4px 12px; border-radius: 20px; font-size: 13px; }
+  .toc-toggle { background: rgba(255,255,255,.15); border: none; color: #fff; padding: 6px 14px; border-radius: 6px; cursor: pointer; font-size: 14px; }
+  .toc-toggle:hover { background: rgba(255,255,255,.25); }
+  .sidebar { position: fixed; left: -320px; top: 56px; bottom: 0; width: 300px; background: var(--card); border-right: 1px solid var(--border); overflow-y: auto; transition: left .3s; z-index: 90; padding: 16px 0; }
+  .sidebar.open { left: 0; }
+  .sidebar .toc-title { font-size: 13px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; padding: 8px 20px; }
+  .sidebar a { display: block; padding: 6px 20px; color: var(--text); text-decoration: none; font-size: 14px; border-left: 3px solid transparent; transition: all .15s; }
+  .sidebar a:hover { background: #f1f5f9; color: var(--primary); }
+  .sidebar a.l2 { padding-left: 36px; font-size: 13px; }
+  .sidebar a.active { color: var(--primary); border-left-color: var(--primary); background: #f0fdfa; font-weight: 500; }
+  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.3); z-index: 89; display: none; }
+  .overlay.show { display: block; }
+  .container { max-width: 900px; margin: 0 auto; padding: 24px 20px 60px; }
+  .cover { text-align: center; padding: 40px 20px; background: linear-gradient(135deg, #4338ca, #6366f1); color: #fff; border-radius: 16px; margin-bottom: 32px; box-shadow: 0 8px 30px rgba(99,102,241,.25); }
+  .cover h2 { font-size: 28px; margin-bottom: 8px; }
+  .cover .subtitle { font-size: 16px; opacity: .85; margin-bottom: 20px; }
+  .cover .info-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .cover .info-item { background: rgba(255,255,255,.12); padding: 6px 16px; border-radius: 20px; font-size: 13px; }
+  .chapter { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow-sm); padding: 28px 32px; margin-bottom: 24px; }
+  .chapter h2 { font-size: 22px; color: var(--primary-dark); margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid var(--primary-light); }
+  .chapter h3 { font-size: 18px; color: var(--text); margin: 20px 0 12px; }
+  .chapter h4 { font-size: 16px; color: var(--text); margin: 16px 0 8px; }
+  .chapter p { margin: 8px 0; }
+  .chapter ul, .chapter ol { margin: 8px 0 8px 24px; }
+  .chapter li { margin: 4px 0; }
+  .chapter table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; }
+  .chapter th, .chapter td { border: 1px solid var(--border); padding: 8px 12px; text-align: left; }
+  .chapter th { background: #f1f5f9; font-weight: 600; }
+  .chapter td:first-child, .chapter th:first-child { white-space: nowrap; min-width: 70px; }
+  .chapter code { background: #f1f5f9; padding: 2px 6px; border-radius: 4px; font-size: 13px; font-family: "Fira Code", "JetBrains Mono", Consolas, monospace; }
+  .chapter pre code { padding: 0; border-radius: 0; background: transparent; }
+  .idea-tips { background: #f0fdf4; border-left: 4px solid var(--accent-green); padding: 12px 16px; margin: 12px 0; border-radius: 0 6px 6px 0; font-size: 14px; }
+  pre.terminal { background: #0d1117 !important; border: 1px solid #30363d; border-radius: 8px; padding: 14px 18px; margin: 12px 0; }
+  pre.terminal code { background: transparent !important; padding: 0 !important; color: #7ee787 !important; font-size: 14px; line-height: 1.7; }
+  .t-prompt { color: #58a6ff; user-select: none; }
+  .warning-box { background: #fefce8; border-left: 4px solid var(--accent-yellow); padding: 12px 16px; margin: 12px 0; border-radius: 0 6px 6px 0; font-size: 14px; }
+  .error-box { background: #fef2f2; border-left: 4px solid var(--accent-red); padding: 12px 16px; margin: 12px 0; border-radius: 0 6px 6px 0; font-size: 14px; }
+  .step-card { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 16px 20px; margin: 12px 0; }
+  .step-card h4 { margin-top: 0; }
+  kbd { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 4px; padding: 2px 6px; font-size: 12px; font-family: inherit; }
+  .diagram-canvas { border: 1px solid var(--border); border-radius: 8px; background: #ffffff; margin: 16px 0; padding: 12px; cursor: pointer; position: relative; transition: box-shadow .2s; }
+  .diagram-canvas:hover { box-shadow: 0 2px 16px rgba(0,0,0,.12); }
+  .diagram-canvas svg { display: block; margin: 0 auto; max-width: 100%; pointer-events: none; }
+  .diagram-canvas-hint { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.35); color: #fff; font-size: 16px; font-weight: 500; opacity: 0; transition: opacity .25s; pointer-events: none; border-radius: 7px; }
+  .diagram-canvas:hover .diagram-canvas-hint { opacity: 1; }
+  .dgm-overlay { display: none; position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,.55); backdrop-filter: blur(4px); }
+  .dgm-overlay.open { display: flex; align-items: center; justify-content: center; }
+  .dgm-modal { position: relative; background: #fff; border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,.35); width: 92vw; height: 88vh; display: flex; flex-direction: column; overflow: hidden; z-index: 1; }
+  .dgm-modal-header { display: flex; align-items: center; justify-content: space-between; padding: 10px 20px; border-bottom: 1px solid #e2e8f0; background: #f8fafc; user-select: none; flex-shrink: 0; }
+  .dgm-modal-header .dgm-title { font-weight: 600; font-size: 15px; color: var(--text); }
+  .dgm-modal-header .dgm-toolbar { display: flex; align-items: center; gap: 6px; }
+  .dgm-modal-header .dgm-toolbar button { background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 6px; padding: 4px 12px; cursor: pointer; font-size: 14px; line-height: 1.6; transition: background .15s; }
+  .dgm-modal-header .dgm-toolbar button:hover { background: #e2e8f0; }
+  .dgm-modal-header .dgm-toolbar .dgm-zoom-info { font-size: 13px; color: var(--text-muted); min-width: 48px; text-align: center; }
+  .dgm-modal-header .dgm-close-btn { background: none; border: none; font-size: 22px; cursor: pointer; color: #64748b; padding: 0 4px; line-height: 1; }
+  .dgm-modal-header .dgm-close-btn:hover { color: #1e293b; }
+  .dgm-modal-body { flex: 1; overflow: hidden; position: relative; cursor: grab; background: #fafbfc; background-image: radial-gradient(circle, #d4d4d4 1px, transparent 1px); background-size: 20px 20px; }
+  .dgm-modal-body:active { cursor: grabbing; }
+  .dgm-modal-body svg { display: block; width: 100%; height: 100%; transform-origin: 0 0; }
+  .code-block-wrapper { position: relative; margin: 18px 0; border-radius: 10px; box-shadow: 0 4px 20px rgba(0,0,0,.15); transition: box-shadow .25s; }
+  .code-block-wrapper:hover { box-shadow: 0 6px 28px rgba(0,0,0,.22); }
+  .code-block-wrapper::before { content: "Java"; display: block; background: linear-gradient(90deg, #1e293b, #334155); color: #94a3b8; font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; padding: 6px 16px; border-bottom: 1px solid rgba(255,255,255,.06); user-select: none; border-radius: 10px 10px 0 0; }
+  .code-block-wrapper pre { background: linear-gradient(180deg, #0f172a, #1e293b); color: #e2e8f0; padding: 18px 20px; overflow-x: auto; font-size: 13.5px; line-height: 1.75; margin: 0; border-radius: 0 0 10px 10px; font-family: "Fira Code", "JetBrains Mono", Consolas, "Noto Sans Mono CJK SC", monospace; tab-size: 4; }
+  .code-block-wrapper pre code.hljs { background: transparent !important; padding: 0 !important; }
+  .code-block-wrapper .copy-btn { position: absolute; top: 4px; right: 8px; background: rgba(255,255,255,.08); backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,.10); color: #cbd5e1; padding: 3px 10px; border-radius: 5px; font-size: 11px; cursor: pointer; z-index: 5; transition: all .2s; font-family: inherit; line-height: 1.6; }
+  .code-block-wrapper .copy-btn:hover { background: rgba(255,255,255,.18); color: #fff; border-color: rgba(255,255,255,.25); }
+  .code-block-wrapper .copy-btn.copied { background: var(--accent-green); border-color: var(--accent-green); color: #fff; }
+  /* ===== 行级悬停解析弹窗 ===== */
+  .annotation-tooltip { position: fixed; background: #1e293b; color: #e2e8f0; padding: 8px 12px; border-radius: 6px; font-size: 13px; line-height: 1.5; max-width: 440px; box-shadow: 0 8px 30px rgba(0,0,0,.45); border: 1px solid #334155; z-index: 999; pointer-events: none; opacity: 0; transition: opacity .15s; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", sans-serif; }
+  .annotation-tooltip.show { opacity: 1; }
+  .annotation-tooltip::after { content: ""; position: absolute; top: 100%; left: 24px; border: 6px solid transparent; border-top-color: #1e293b; }
+  .hinted-line { text-decoration: underline; text-decoration-color: #a78bfa; text-decoration-style: dashed; text-underline-offset: 2px; }
+  /* ===== 深度解析卡片 ===== */
+  .deep-analysis { margin: 18px 0; padding: 16px 20px; border-radius: 10px; background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 100%); border-left: 4px solid var(--primary); box-shadow: var(--shadow-sm); }
+  .deep-analysis h4 { margin: 0 0 10px 0; font-size: 15px; color: var(--primary-dark); }
+  .deep-analysis h4::before { content: "🔍 "; }
+  .deep-analysis ul { margin: 6px 0; padding-left: 20px; }
+  .deep-analysis li { margin: 4px 0; font-size: 14px; line-height: 1.65; color: var(--text); }
+  .deep-analysis .tag { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 4px; margin-right: 4px; font-family: "Fira Code", Consolas, monospace; letter-spacing: .3px; }
+  .tag-pattern { background: #dbeafe; color: #1d4ed8; }
+  .tag-jdbc { background: #fce7f3; color: #be185d; }
+  .tag-oop { background: #d1fae5; color: #047857; }
+  .tag-sql { background: #fef3c7; color: #b45309; }
+  .tag-exception { background: #ffe4e6; color: #be123c; }
+  .step-detail { margin: 4px 0 4px 20px; color: var(--text-muted); font-size: 14px; }
+  .step-detail code { font-size: 12px; }
+  .step-detail strong { color: var(--text); }
+  .sql-wrapper::before { content: "SQL"; }
+  .terminal-wrapper::before { content: "Terminal"; background: linear-gradient(90deg, #0d1117, #161b22); color: #58a6ff; }
+  @media (max-width: 768px) { .container { padding: 12px; } .chapter { padding: 16px; } .cover h2 { font-size: 22px; } .sidebar { width: 260px; left: -280px; } .dgm-modal { width: 100vw; height: 100vh; border-radius: 0; } }
+</style>
+</head>
+<body>
+
+<nav class="top-nav">
+<button class="toc-toggle" onclick="toggleToc()">📖 目录</button>
+<h1>🗄️ 实训 11：JDBC数据库编程——图书管理系统</h1>
+<span class="badge">完整指导手册</span>
+</nav>
+
+<div class="overlay" id="overlay" onclick="toggleToc()"></div>
+
+<aside class="sidebar" id="sidebar">
+<div class="toc-title">📑 章节目录</div>
+<a href="#ch0" class="l1">0. 💡 JDBC开发技巧</a>
+<a href="#ch1" class="l1">1. 📝 项目描述</a>
+<a href="#ch2" class="l1">2. 🧩 功能结构图</a>
+<a href="#ch3" class="l1">3. 🏛 类设计与UML图</a>
+<a href="#ch3-1" class="l2">3.1 UML类图</a>
+<a href="#ch3-2" class="l2">3.2 类职责说明</a>
+<a href="#ch3-3" class="l2">3.3 分层架构</a>
+<a href="#ch4" class="l1">4. 📖 核心知识点详解</a>
+<a href="#ch4-1" class="l2">4.1 JDBC概述与6步流程</a>
+<a href="#ch4-2" class="l2">4.2 PreparedStatement</a>
+<a href="#ch4-3" class="l2">4.3 ResultSet遍历</a>
+<a href="#ch4-4" class="l2">4.4 SQL注入与防御</a>
+<a href="#ch4-5" class="l2">4.5 资源关闭</a>
+<a href="#ch5" class="l1">5. 🌳 实训流程设计</a>
+<a href="#ch6" class="l1">6. 💻 编码实训流程</a>
+<a href="#ch6-1" class="l2">步骤1：环境准备</a>
+<a href="#ch6-2" class="l2">步骤2：Book实体类</a>
+<a href="#ch6-3" class="l2">步骤3：DBUtils工具类</a>
+<a href="#ch6-4" class="l2">步骤4：BookManager F01~F03</a>
+<a href="#ch6-5" class="l2">步骤5：BookManager F04~F06</a>
+<a href="#ch6-6" class="l2">步骤6：TestSystem菜单</a>
+<a href="#ch7" class="l1">7. 🧪 系统测试步骤</a>
+<a href="#ch8" class="l1">8. 🚀 进阶实训挑战</a>
+<a href="#ch9" class="l1">9. 📝 提交要求</a>
+</aside>
+
+<div class="container">
+
+<div class="cover">
+<h2>🗄️ 实训 11：JDBC数据库编程——图书管理系统</h2>
+<div class="subtitle">基于Java JDBC + MySQL 的控制台CRUD应用 —— 完整指导手册</div>
+<div class="info-grid">
+<span class="info-item">📅 2026年及以后</span>
+<span class="info-item">📍 湖南省长沙市 · 高校计算机实验室</span>
+<span class="info-item">🎓 Java面向对象编程实训</span>
+<span class="info-item">⏱ 240分钟（4课时）</span>
+<span class="info-item">📚 前置：Java基础语法 + MySQL基础</span>
+</div>
+</div>
+
+<div class="chapter" id="ch0">
+<h2>0. 💡 JDBC开发工具使用技巧（实训11专版）</h2>
+
+<h3>0.1 项目创建与JDBC驱动导入</h3>
+<ol>
+<li><strong>File → New → Project</strong> → 输入项目名 <code>JdbcBookStore_实训11</code>，JDK 17+</li>
+<li><strong>创建包：</strong> <code>src → New → Package</code> → <code>com.bookstore</code></li>
+<li><strong>下载JDBC驱动：</strong> 访问 <a href="https://dev.mysql.com/downloads/connector/j/" target="_blank">MySQL官网</a> 下载 <code>mysql-connector-java-8.0.x.jar</code></li>
+<li><strong>导入jar包：</strong> <kbd>Ctrl+Alt+Shift+S</kbd> → Libraries → <code>+</code> → Java → 选择jar包 → OK</li>
+</ol>
+
+<h3>0.2 JDBC开发高频快捷键</h3>
+<table>
+<tr><th>快捷键</th><th>效果</th><th>实训11哪里用</th></tr>
+<tr><td><kbd>Ctrl+Alt+T</kbd></td><td>快速添加 try-catch / try-with-resources</td><td>包裹JDBC操作，自动资源关闭</td></tr>
+<tr><td><kbd>Alt+Enter</kbd></td><td>快速导入类 / 自动修复</td><td>导入 <code>java.sql.*</code> 包</td></tr>
+<tr><td><kbd>Ctrl+Shift+F10</kbd></td><td>运行当前文件</td><td>运行 TestSystem.java</td></tr>
+<tr><td><kbd>Ctrl+D</kbd></td><td>复制当前行</td><td>复制相似的 CRUD 方法结构</td></tr>
+<tr><td><kbd>Ctrl+Shift+F8</kbd></td><td>查看所有断点</td><td>调试 PreparedStatement 参数绑定</td></tr>
+</table>
+
+<h3>0.3 IDEA Database 工具使用</h3>
+<ol>
+<li>右侧工具栏 → <strong>Database</strong> → <code>+</code> → Data Source → MySQL</li>
+<li>Host: <code>localhost</code>, Port: <code>3306</code>, Database: <code>book_db</code></li>
+<li>User: <code>root</code>, Password: <code>123456</code> → Test Connection → OK</li>
+<li>展开表即可查看数据，双击可编辑</li>
+</ol>
+
+<div class="idea-tips">
+<h4>💡 实训11专用提示</h4>
+<ul>
+<li>JDBC 驱动 jar 包必须导入，否则运行时报 <code>ClassNotFoundException</code></li>
+<li>MySQL 服务必须提前启动（服务名 <code>MySQL80</code>），否则连接失败</li>
+<li>先执行建库建表SQL再运行Java程序</li>
+<li>密码 <code>123456</code> 为课堂统一密码，请根据实际修改 DBUtils.java</li>
+</ul>
+</div>
+</div>
+
+<div class="chapter" id="ch1">
+<h2>1. 📝 项目描述</h2>
+<h3>封面信息</h3>
+<table>
+<tr><th style="width:120px;">字段</th><th>内容</th></tr>
+<tr><td>实训名称</td><td>🗄️ JDBC数据库编程——图书管理系统</td></tr>
+<tr><td>副标题</td><td>基于Java JDBC + MySQL 的控制台CRUD应用</td></tr>
+<tr><td>适用时间</td><td>2026年及以后</td></tr>
+<tr><td>适用地点</td><td>湖南省长沙市 · 高校计算机实验室</td></tr>
+<tr><td>适用课程</td><td>Java面向对象编程实训</td></tr>
+<tr><td>建议用时</td><td>240分钟（4课时）</td></tr>
+</table>
+
+<h3>项目背景</h3>
+<p><strong>一场数据存储方式的革命。</strong> 2026年，随着教育数字化的深入推进，高校图书馆正在全面升级其图书管理系统。现有系统采用文件存储方式（基于实训7/实训9的知识），每本书的信息写在文本文件中——数据冗余、查询缓慢、并发访问时还会"打架"。更糟糕的是，如果同时有两个用户借书，文件中的数据可能会被覆盖！</p>
+<p>信息中心的刘组长调研后发现：<strong>MySQL 数据库 + JDBC</strong> 是替换文件存储的最佳方案。数据库能保证数据一致性和持久化存储，而JDBC是Java连接数据库的标准桥梁。作为新入职的初级Java开发工程师，你被分配的任务是：<strong>开发一套基于JDBC的图书管理控制台程序</strong>，实现图书数据的持久化存储和CRUD操作。</p>
+
+<h3>角色设定</h3>
+<ul>
+<li><strong>你（学生）</strong>：某高校信息中心 · 初级Java开发工程师</li>
+<li><strong>任务</strong>：在 <strong>240分钟</strong> 内，完成JDBC图书管理系统的编码与自测</li>
+<li><strong>组长（刘老师）</strong>：提供技术指导、MySQL环境支持和代码review</li>
+</ul>
+
+<h3>项目目标</h3>
+<ol>
+<li>掌握JDBC核心API（DriverManager、Connection、PreparedStatement、ResultSet）</li>
+<li>理解SQL注入攻击原理，学会用 PreparedStatement 防御</li>
+<li>掌握数据库连接管理（获取连接、关闭资源）</li>
+<li>理解分层设计思想（实体类、工具类、业务类、主控类）</li>
+<li>掌握MySQL建库建表与基本SQL语句（SELECT/INSERT/DELETE/UPDATE）</li>
+</ol>
+
+<h3>技术架构与环境</h3>
+<table>
+<tr><th>项目</th><th>内容</th></tr>
+<tr><td>开发模式</td><td>面向对象分析与设计（OOAD）</td></tr>
+<tr><td>JDK版本</td><td>JDK 17+（推荐JDK 21 LTS）</td></tr>
+<tr><td>开发工具</td><td>IntelliJ IDEA 2024+</td></tr>
+<tr><td>数据库</td><td>MySQL 8.0+</td></tr>
+<tr><td>JDBC驱动</td><td>mysql-connector-java 8.0.x（需下载导入）</td></tr>
+<tr><td>架构模式</td><td>实体类 + 工具类 + 业务类 + 主控类</td></tr>
+<tr><td>输入方式</td><td>Scanner 控制台输入</td></tr>
+</table>
+</div>
+
+<!-- ===== CH2: 功能结构图 ===== -->
+<div class="chapter" id="ch2">
+<h2>2. 🧩 功能结构图</h2>
+<h3>功能列表</h3>
+<table>
+<tr><th>编号</th><th>功能名称</th><th>说明</th><th>SQL类型</th></tr>
+<tr><td>F01</td><td>📚 查询所有图书</td><td>显示所有图书的完整信息表</td><td>SELECT</td></tr>
+<tr><td>F02</td><td>🔍 按ID查询图书</td><td>输入id，显示单本书的详细信息</td><td>SELECT WHERE</td></tr>
+<tr><td>F03</td><td>➕ 添加图书</td><td>输入书名/作者/价格/库存，新增记录</td><td>INSERT</td></tr>
+<tr><td>F04</td><td>🗑 删除图书</td><td>按id删除指定的图书记录</td><td>DELETE</td></tr>
+<tr><td>F05</td><td>✏️ 修改图书价格</td><td>按id修改图书的价格</td><td>UPDATE</td></tr>
+<tr><td>F06</td><td>📊 统计报表</td><td>图书总数/最高最低价/平均价/总库存</td><td>聚合查询</td></tr>
+</table>
+
+<h3>功能树结构图</h3>
+<div class="diagram-canvas" id="canvas-ch2" onclick="dgmOpen('canvas-ch2')">
+<div class="mermaid">
+graph TD
+    Root["🗄️ 图书管理系统（JDBC版）"] --> F01["📚 查询所有图书"]
+    Root --> F02["🔍 按ID查询图书"]
+    Root --> F03["➕ 添加图书"]
+    Root --> F04["🗑 删除图书"]
+    Root --> F05["✏️ 修改图书价格"]
+    Root --> F06["📊 统计报表"]
+    Root --> EX["🚪 退出系统"]
+</div>
+<div class="diagram-canvas-hint">🔍 点击查看全屏 · 支持拖拽缩放</div>
+</div>
+</div>
+
+<!-- ===== CH3: UML类图 ===== -->
+<div class="chapter" id="ch3">
+<h2>3. 🏛 类设计与UML图</h2>
+<h3 id="ch3-1">3.1 UML类图</h3>
+<div class="diagram-canvas" id="canvas-ch31" onclick="dgmOpen('canvas-ch31')">
+<div class="mermaid">
+classDiagram
+    class Book {
+        -int id
+        -String name
+        -String author
+        -double price
+        -int stock
+        +Book()
+        +Book(name, author, price, stock)
+        +getters()
+        +setters()
+    }
+    class DBUtils {
+        +String URL$
+        +String USER$
+        +String PASSWORD$
+        +getConnection()$ Connection
+        +closeAll(Connection, Statement, ResultSet)$ void
+    }
+    class BookManager {
+        +showAllBooks()$ void
+        +findBookById(int)$ Book
+        +addBook(Book)$ int
+        +deleteBook(int)$ int
+        +updatePrice(int, double)$ int
+        +showStatistics()$ void
+    }
+    class TestSystem {
+        +main(String[])$ void
+        -menuLoop(Scanner)$ void
+        -handleFindById(Scanner)$ void
+        -handleAddBook(Scanner)$ void
+        -handleDeleteBook(Scanner)$ void
+        -handleUpdatePrice(Scanner)$ void
+    }
+    TestSystem --> BookManager : 调用
+    BookManager --> DBUtils : 使用
+    BookManager --> Book : 操作
+    DBUtils --> MySQL_JDBC_Driver : 驱动
+</div>
+<div class="diagram-canvas-hint">🔍 点击查看全屏 · 支持拖拽缩放</div>
+</div>
+
+<h3 id="ch3-2">3.2 类职责说明</h3>
+<table>
+<tr><th>类名</th><th>职责</th><th>方法数</th></tr>
+<tr><td>Book</td><td>图书实体类——封装5个属性</td><td>10个（getter/setter）</td></tr>
+<tr><td>DBUtils</td><td>数据库连接工具类——获取连接+关闭资源</td><td>2个</td></tr>
+<tr><td>BookManager</td><td>CRUD业务类——封装全部SQL操作</td><td>6个</td></tr>
+<tr><td>TestSystem</td><td>控制台菜单主控类——菜单循环+分支调用</td><td>8个</td></tr>
+</table>
+
+<h3 id="ch3-3">3.3 分层架构说明</h3>
+<p>本实训采用 <strong>四层架构</strong>：实体层承载数据，工具层管理连接，业务层封装SQL，控制层调度流程：</p>
+<div class="diagram-canvas" id="canvas-ch33" onclick="dgmOpen('canvas-ch33')">
+<div class="mermaid">
+graph LR
+    subgraph 控制层
+        TS["&lt;b&gt;TestSystem&lt;/b&gt;&lt;br/&gt;主控类 · 菜单循环"]
+    end
+    subgraph 业务层
+        BM["&lt;b&gt;BookManager&lt;/b&gt;&lt;br/&gt;CRUD操作 · PreparedStatement"]
+    end
+    subgraph 实体层
+        BK["&lt;b&gt;Book&lt;/b&gt;&lt;br/&gt;数据载体 · 属性封装"]
+    end
+    subgraph 工具层
+        DU["&lt;b&gt;DBUtils&lt;/b&gt;&lt;br/&gt;获取连接 · 关闭资源"]
+    end
+    subgraph 数据库驱动
+        JD["mysql-connector-java&lt;br/&gt;JDBC Driver"]
+    end
+    subgraph 数据库
+        DB["MySQL 8.0&lt;br/&gt;book_db.books"]
+    end
+    TS --> BM
+    BM --> DU
+    BM --> BK
+    DU --> JD
+    JD --> DB
+</div>
+<div class="diagram-canvas-hint">🔍 点击查看全屏 · 支持拖拽缩放</div>
+</div>
+<p><strong>架构特点：</strong></p>
+<ul>
+<li>控制层（TestSystem）只负责流程控制，不包含SQL或业务逻辑</li>
+<li>业务层（BookManager）封装所有SQL操作，使用PreparedStatement</li>
+<li>实体层（Book）只承载数据，不包含数据库访问逻辑</li>
+<li>工具层（DBUtils）管理连接和资源关闭，各层复用</li>
+</ul>
+</div>
+
+<!-- ===== CH4: 核心知识点详解 ===== -->
+<div class="chapter" id="ch4">
+<h2>4. 📖 核心知识点详解</h2>
+
+<h3>知识点速览表</h3>
+<table>
+<tr><th>知识点</th><th>核心API</th><th>实训体现</th></tr>
+<tr><td>JDBC驱动加载</td><td>Class.forName()</td><td>DBUtils静态代码块加载驱动</td></tr>
+<tr><td>数据库连接</td><td>DriverManager.getConnection()</td><td>DBUtils获取连接</td></tr>
+<tr><td>预编译SQL</td><td>PreparedStatement</td><td>全部CRUD操作</td></tr>
+<tr><td>SQL参数绑定</td><td>setInt / setString / setDouble</td><td>设置查询参数</td></tr>
+<tr><td>结果集遍历</td><td>ResultSet.next() / getXxx()</td><td>遍历查询结果</td></tr>
+<tr><td>资源关闭</td><td>close() / try-with-resources</td><td>防止资源泄漏</td></tr>
+<tr><td>SQL注入</td><td>?占位符 vs 字符串拼接</td><td>F02~F05防护</td></tr>
+</table>
+
+<h3 id="ch4-1">4.1 JDBC概述与6步流程</h3>
+<p><strong>定义：</strong> JDBC (Java Database Connectivity) 是Java访问数据库的标准API，它定义了一套接口规范，各大数据库厂商提供各自的实现（即JDBC驱动）。</p>
+
+<p><strong>JDBC 6步标准流程：</strong></p>
+<table>
+<tr><th>步骤</th><th>代码</th><th>说明</th></tr>
+<tr><td>1. 加载驱动</td><td><code>Class.forName("com.mysql.cj.jdbc.Driver")</code></td><td>注册MySQL JDBC驱动（JDBC 4.0+可省略）</td></tr>
+<tr><td>2. 获取连接</td><td><code>DriverManager.getConnection(url, user, pwd)</code></td><td>建立Java与MySQL之间的网络连接</td></tr>
+<tr><td>3. 创建语句</td><td><code>conn.prepareStatement(sql)</code></td><td>预编译SQL，返回PreparedStatement对象</td></tr>
+<tr><td>4. 执行SQL</td><td><code>ps.executeQuery()</code> 或 <code>executeUpdate()</code></td><td>查询用executeQuery，增删改用executeUpdate</td></tr>
+<tr><td>5. 处理结果</td><td><code>while(rs.next()) { rs.getXxx(...) }</code></td><td>遍历结果集，或检查影响行数</td></tr>
+<tr><td>6. 关闭资源</td><td><code>rs.close() → ps.close() → conn.close()</code></td><td>按"先开后关"顺序释放资源</td></tr>
+</table>
+
+<div class="idea-tips">
+<strong>💡 记忆口诀：</strong> "加载驱动连数据库，创建语句执行它，处理结果关资源"——6步走，步步不能少。
+</div>
+
+<h3 id="ch4-2">4.2 PreparedStatement（预编译语句）</h3>
+<p>与 Statement 相比，PreparedStatement 有以下优势：</p>
+<table>
+<tr><th>对比项</th><th>Statement</th><th>PreparedStatement ✅</th></tr>
+<tr><td>SQL注入</td><td>❌ 易受攻击（字符串拼接）</td><td>✅ 安全（参数自动转义）</td></tr>
+<tr><td>编译次数</td><td>每次执行都编译</td><td>预编译一次，重复执行效率更高</td></tr>
+<tr><td>参数传递</td><td>字符串拼接，繁琐易错</td><td><code>?</code> 占位符 + <code>setXxx()</code> 赋值</td></tr>
+<tr><td>代码可读性</td><td>SQL和参数混在一起</td><td>SQL清晰，参数单独设置</td></tr>
+</table>
+
+<div class="code-block-wrapper key-code">
+<pre><code>String sql = "SELECT * FROM books WHERE id = ? AND price > ?";
+PreparedStatement ps = conn.prepareStatement(sql);
+ps.setInt(1, id);    // 第一个 ? 绑定为 int 类型
+ps.setDouble(2, 50.0);  // 第二个 ? 绑定为 double 类型
+ResultSet rs = ps.executeQuery();</code></pre><button class="copy-btn" onclick="copyCode(this)">📋 复制</button>
+</div>
+
+<h3 id="ch4-3">4.3 ResultSet结果集遍历</h3>
+<table>
+<tr><th>方法</th><th>说明</th><th>示例</th></tr>
+<tr><td><code>rs.next()</code></td><td>游标下移一行，有数据返回true</td><td><code>while(rs.next()) { ... }</code></td></tr>
+<tr><td><code>rs.getInt("列名")</code></td><td>获取整数类型的列值</td><td><code>int id = rs.getInt("id")</code></td></tr>
+<tr><td><code>rs.getString("列名")</code></td><td>获取字符串类型的列值</td><td><code>String name = rs.getString("name")</code></td></tr>
+<tr><td><code>rs.getDouble("列名")</code></td><td>获取浮点类型的列值</td><td><code>double price = rs.getDouble("price")</code></td></tr>
+</table>
+
+<div class="code-block-wrapper key-code">
+<pre><code>String sql = "SELECT * FROM books";
+PreparedStatement ps = conn.prepareStatement(sql);
+ResultSet rs = ps.executeQuery();
+while (rs.next()) {
+    int id = rs.getInt("id");
+    String name = rs.getString("name");
+    double price = rs.getDouble("price");
+    System.out.println(id + "\t" + name + "\t" + price);
+}</code></pre><button class="copy-btn" onclick="copyCode(this)">📋 复制</button>
+</div>
+
+<h3 id="ch4-4">4.4 SQL注入与防御</h3>
+<p><strong>什么是SQL注入？</strong> 当通过字符串拼接构造SQL时，恶意用户输入特殊字符改变SQL语义，导致数据泄露或破坏。</p>
+
+<div class="error-box">
+<strong>❌ 危险示例（字符串拼接）：</strong>
+<pre><code>// 用户输入 id = "1 OR 1=1"
+String sql = "SELECT * FROM books WHERE id = " + id;
+// 实际执行：SELECT * FROM books WHERE id = 1 OR 1=1
+// 结果：查出所有图书！数据全部暴露！</code></pre><button class="copy-btn" onclick="copyCode(this)">📋 复制</button>
+</div>
+
+<div class="idea-tips">
+<strong>✅ 安全写法（PreparedStatement）：</strong>
+<pre><code>String sql = "SELECT * FROM books WHERE id = ?";
+PreparedStatement ps = conn.prepareStatement(sql);
+ps.setInt(1, id);  // 参数被安全转义
+ResultSet rs = ps.executeQuery();</code></pre><button class="copy-btn" onclick="copyCode(this)">📋 复制</button>
+</div>
+
+<p><strong>规则：</strong> 本实训中<strong>所有</strong>涉及外部输入的SQL，都必须使用 <code>PreparedStatement</code> + <code>?</code> 占位符，禁止字符串拼接！</p>
+
+<h3 id="ch4-5">4.5 资源关闭与 try-with-resources</h3>
+<p>数据库连接、语句、结果集都是<strong>有限资源</strong>，用完必须关闭，否则会耗尽数据库连接池。</p>
+
+<p><strong>传统方式（finally中逐层关闭）：</strong></p>
+<div class="code-block-wrapper">
+<pre><code>Connection conn = null;
+PreparedStatement ps = null;
+ResultSet rs = null;
+try {
+    conn = DBUtils.getConnection();
+    String sql = "SELECT * FROM books WHERE id = ?";
+    ps = conn.prepareStatement(sql);
+    ps.setInt(1, id);
+    rs = ps.executeQuery();
+    if (rs.next()) {
+        // 处理数据...
+    }
+} finally {
+    if (rs != null) try { rs.close(); } catch (SQLException e) { e.printStackTrace(); }
+    if (ps != null) try { ps.close(); } catch (SQLException e) { e.printStackTrace(); }
+    if (conn != null) try { conn.close(); } catch (SQLException e) { e.printStackTrace(); }
+}</code></pre><button class="copy-btn" onclick="copyCode(this)">📋 复制</button>
+</div>
+
+<p><strong>推荐方式（try-with-resources，JDK 7+）：</strong></p>
+<div class="code-block-wrapper key-code">
+<pre><code>try (Connection conn = DBUtils.getConnection();
+     PreparedStatement ps = conn.prepareStatement(sql);
+     ResultSet rs = ps.executeQuery()) {
+    // 处理数据...
+} catch (SQLException e) {
+    e.printStackTrace();
+}</code></pre><button class="copy-btn" onclick="copyCode(this)">📋 复制</button>
+</div>
+
+<div class="warning-box">
+<strong>⚠️ 注意：</strong> try-with-resources 声明的资源默认是 <code>final</code> 的，不能在 try 块内重新赋值。关闭顺序按声明逆序。
+</div>
+</div>
+
+<!-- ===== CH5: 实训流程 ===== -->
+<div class="chapter" id="ch5">
+<h2>5. 🌳 实训流程设计</h2>
+<table>
+<tr><th>阶段</th><th>时间</th><th>内容</th><th>产出</th></tr>
+<tr><td>1.环境准备</td><td>40min</td><td>MySQL建库建表、导入JDBC驱动</td><td>数据库就绪</td></tr>
+<tr><td>2.类设计</td><td>30min</td><td>Book实体类、DBUtils工具类</td><td>Entity+Utils</td></tr>
+<tr><td>3.编码(上)</td><td>50min</td><td>F01~F03:查询+添加</td><td>部分BookManager</td></tr>
+<tr><td>4.编码(下)</td><td>40min</td><td>F04~F06:删除+修改+统计</td><td>完整BookManager</td></tr>
+<tr><td>5.主控菜单</td><td>30min</td><td>TestSystem菜单+分支</td><td>可运行程序</td></tr>
+<tr><td>6.测试验证</td><td>30min</td><td>运行12个测试用例</td><td>测试报告</td></tr>
+<tr><td>7.进阶挑战</td><td>20min</td><td>模糊查询/安全退出（选做）</td><td>加分项</td></tr>
+</table>
+</div>
+
+<!-- ===== CH6: 编码流程 ===== -->
+<div class="chapter" id="ch6">
+<h2>6. 💻 编码实训流程</h2>
+
+<h3>步骤总览</h3>
+<table>
+<tr><th>步骤</th><th>内容</th><th>文件</th><th>行数</th></tr>
+<tr><td>1</td><td>环境准备：MySQL + JDBC驱动导入</td><td>—</td><td>—</td></tr>
+<tr><td>2</td><td>Book实体类</td><td>Book.java</td><td>~50行</td></tr>
+<tr><td>3</td><td>DBUtils连接工具类</td><td>DBUtils.java</td><td>~50行</td></tr>
+<tr><td>4</td><td>BookManager CRUD（上）F01~F03</td><td>BookManager.java</td><td>~80行</td></tr>
+<tr><td>5</td><td>BookManager CRUD（下）F04~F06</td><td>BookManager.java</td><td>~60行</td></tr>
+<tr><td>6</td><td>TestSystem主控菜单</td><td>TestSystem.java</td><td>~120行</td></tr>
+</table>
+
+<!-- ===== CH6 continues: 步骤1-4 ===== -->
+<h3 id="ch6-1">步骤1：环境准备——MySQL + JDBC驱动</h3>
+<div class="step-card">
+<h4>📁 1.1 确保MySQL已安装并启动</h4>
+<ol>
+<li>按 <kbd>Win+R</kbd> → 输入 <code>services.msc</code> → 找到 <code>MySQL80</code> → 确保状态为"正在运行"</li>
+<li>如未运行，右键 → 启动</li>
+</ol>
+<h4>📁 1.2 执行建库建表SQL</h4>
+<p>打开 MySQL 命令行或 IDEA Database 工具，执行以下SQL：</p>
+</div>
+<div class="code-block-wrapper sql-wrapper">
+<pre><code>CREATE DATABASE IF NOT EXISTS book_db
+    DEFAULT CHARACTER SET utf8mb4
+    DEFAULT COLLATE utf8mb4_unicode_ci;
+
+USE book_db;
+
+CREATE TABLE IF NOT EXISTS books (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    author VARCHAR(50) NOT NULL,
+    price DECIMAL(10,2) NOT NULL,
+    stock INT NOT NULL
+);
+
+INSERT INTO books (name, author, price, stock) VALUES
+('Java核心技术', 'Cay S. Horstmann', 99.00, 20),
+('深入理解Java虚拟机', '周志明', 69.00, 10),
+('Spring实战', 'Craig Walls', 59.00, 15),
+('高性能MySQL', 'Baron Schwartz', 79.00, 8),
+('设计模式', 'GoF', 45.00, 15);</code></pre><button class="copy-btn" onclick="copyCode(this)">📋 复制</button>
+</div>
+
+<div class="step-card">
+<h4>📁 1.3 IDEA创建项目 + 导入JDBC驱动</h4>
+<ol>
+<li>打开 IDEA → <strong>File → New → Project</strong> → 项目名 <code>JdbcBookStore_实训11</code>，JDK 17+</li>
+<li>右键 <code>src</code> → <strong>New → Package</strong> → <code>com.bookstore</code></li>
+<li>下载 <code>mysql-connector-java-8.0.33.jar</code>（课堂提供或官网下载）</li>
+<li><kbd>Ctrl+Alt+Shift+S</kbd> → Libraries → <code>+</code> → Java → 选择jar包 → OK</li>
+<li>在 <code>com.bookstore</code> 下创建4个类：<code>Book.java</code>、<code>DBUtils.java</code>、<code>BookManager.java</code>、<code>TestSystem.java</code></li>
+</ol>
+</div>
+
+<h3 id="ch6-2">步骤2：Book.java —— 实体类</h3>
+<h4>📋 操作指引</h4>
+<div class="step-detail"><strong>2.1</strong> 声明 <code>public class Book</code> —— 实体类，对应books表的5列</div>
+<div class="step-detail"><strong>2.2</strong> 定义5个私有属性：<code>id</code>(int)、<code>name</code>(String)、<code>author</code>(String)、<code>price</code>(double)、<code>stock</code>(int)</div>
+<div class="step-detail"><strong>2.3</strong> 添加无参构造器和带参构造器（不含id，因为id是自增的）</div>
+<div class="step-detail"><strong>2.4</strong> 使用 IDEA 快捷键 <kbd>Alt+Insert</kbd> 快速生成 getter/setter</div>
+
+<div class="code-block-wrapper">
+<pre><code>package com.bookstore;
+
+public class Book {
+    private int id;
+    private String name;
+    private String author;
+    private double price;
+    private int stock;
+
+    public Book() {}
+
+    public Book(String name, String author, double price, int stock) {
+        this.name = name;
+        this.author = author;
+        this.price = price;
+        this.stock = stock;
+    }
+
+    public int getId() { return id; }
+    public void setId(int id) { this.id = id; }
+    public String getName() { return name; }
+    public void setName(String name) { this.name = name; }
+    public String getAuthor() { return author; }
+    public void setAuthor(String author) { this.author = author; }
+    public double getPrice() { return price; }
+    public void setPrice(double price) { this.price = price; }
+    public int getStock() { return stock; }
+    public void setStock(int stock) { this.stock = stock; }
+
+    @Override
+    public String toString() {
+        return "Book{id=" + id + ", name='" + name + "', price=" + price + "}";
+    }
+}</code></pre><button class="copy-btn" onclick="copyCode(this)">📋 复制</button>
+</div>
+
+<div class="deep-analysis">
+<h4>Book.java 深度解析</h4>
+<ul>
+<li><span class="tag tag-oop">POJO 定义</span> Book 是纯数据载体，不含 SQL、不含连接逻辑、不含控制台输出。它的唯一职责是<strong>持有数据并在各层间传输</strong>。这种"贫血模型"在简单 CRUD 中是推荐的——业务逻辑复杂后才会引入充血模型。</li>
+<li><span class="tag tag-pattern">字段-列映射</span> <code>private int id; private String name; ……</code> 每个字段对应 <code>books</code> 表的一列，名字一一对应。这不是巧合——这是最原始的 ORM 映射约定。将来学 MyBatis，本质上也是做同样的事，只是自动化了。</li>
+<li><span class="tag tag-oop">构造器策略</span> 无参构造器 + setter 用于"逐步构建"（如从表单逐字段填充），全参构造器用于"一行构建"（如从 ResultSet 直接封装）。两种构造器覆盖了 Java Bean 的两种创建场景。</li>
+<li><span class="tag tag-oop">toString() 的意义</span> 重写 <code>toString()</code> 不是为了业务逻辑，而是为了<strong>调试和日志输出</strong>——<code>System.out.println(book)</code> 能直接看到对象内容，而不是内存地址。</li>
+<li><span class="tag tag-exception">精度警示</span> <code>price</code> 用 <code>double</code> 是教学简化。生产环境金额字段必须用 <code>BigDecimal</code>，否则 0.1 + 0.2 可能等于 0.30000000000000004。</li>
+</ul>
+</div>
+
+<h3 id="ch6-3">步骤3：DBUtils.java —— 数据库连接工具类</h3>
+<h4>📋 操作指引</h4>
+<div class="step-detail"><strong>3.1</strong> 定义三个常量：<code>URL</code>、<code>USER</code>、<code>PASSWORD</code></div>
+<div class="step-detail"><strong>3.2</strong> 用 <code>static { }</code> 静态代码块加载 MySQL 驱动</div>
+<div class="step-detail"><strong>3.3</strong> 编写 <code>getConnection()</code> 方法，返回 Connection 对象</div>
+<div class="step-detail"><strong>3.4</strong> 编写 <code>closeAll()</code> 方法，安全关闭三种资源</div>
+
+<div class="code-block-wrapper key-code">
+<pre><code>package com.bookstore;
+
+import java.sql.*;
+
+public class DBUtils {
+    // 数据库连接参数
+    private static final String URL = "jdbc:mysql://localhost:3306/book_db?useSSL=false&serverTimezone=Asia/Shanghai&characterEncoding=utf8";
+    private static final String USER = "root";
+    private static final String PASSWORD = "123456";
+
+    // 静态代码块：加载JDBC驱动
+    static {
+        try {
+            Class.forName("com.mysql.cj.jdbc.Driver");
+        } catch (ClassNotFoundException e) {
+            e.printStackTrace();
+        }
+    }
+
+    // 获取数据库连接
+    public static Connection getConnection() throws SQLException {
+        return DriverManager.getConnection(URL, USER, PASSWORD);
+    }
+
+    // 安全关闭资源（三种资源的重载方法）
+    public static void closeAll(ResultSet rs, PreparedStatement ps, Connection conn) {
+        if (rs != null) try { rs.close(); } catch (SQLException e) { e.printStackTrace(); }
+        if (ps != null) try { ps.close(); } catch (SQLException e) { e.printStackTrace(); }
+        if (conn != null) try { conn.close(); } catch (SQLException e) { e.printStackTrace(); }
+    }
+}</code></pre><button class="copy-btn" onclick="copyCode(this)">📋 复制</button>
+</div>
+
+<div class="deep-analysis">
+<h4>DBUtils.java 深度解析</h4>
+<ul>
+<li><span class="tag tag-jdbc">JDBC URL 剖析</span> <code>jdbc:mysql://localhost:3306/book_db?useSSL=false&amp;serverTimezone=Asia/Shanghai&amp;characterEncoding=utf8</code> 可分为三段：<strong>协议 + 子协议</strong>（<code>jdbc:mysql</code>——告诉 DriverManager 用哪个驱动）→ <strong>主机 + 端口 + 库名</strong>（<code>localhost:3306/book_db</code>——连接目标）→ <strong>参数</strong>（<code>useSSL</code> 关加密、<code>serverTimezone</code> 设中国时区防 8 小时差、<code>characterEncoding</code> 指定 utf8 保中文不乱码）。</li>
+<li><span class="tag tag-jdbc">驱动加载的变迁</span> <code>static { Class.forName("com.mysql.cj.jdbc.Driver"); }</code> 在 JDBC 4.0+（Java 6+）已经不需要了——驱动 jar 包中的 <code>META-INF/services/java.sql.Driver</code> 文件会被 <code>DriverManager</code> 自动扫描注册。此处保留仅仅是为了教学演示"驱动加载"的概念。</li>
+<li><span class="tag tag-pattern">static 工具类模式</span> 所有成员和方法都是 <code>static</code>，无需 new 就能调用——这既是优点（使用方便）也是限制（无法面向接口编程、无法替换实现）。生产环境会用 <code>HikariCP 连接池</code> 替换此类，但"连接参数集中管理"的设计思想是一致的。</li>
+<li><span class="tag tag-jdbc">getConnection() 的设计选择</span> 每次调用都创建新连接，<strong>不缓存、不池化</strong>。这对于控制台教学程序是合适的（CLI 程序按需创建），但 Web 应用绝不可如此——频繁创建/销毁连接的开销巨大。这是后续引入"连接池"的重要动机。</li>
+<li><span class="tag tag-exception">closeAll() 的防御性</span> 三个 <code>close()</code> 调用各套独立的 try-catch，防止 rs 关闭抛异常跳过 conn 的关闭。这种"宁可多写三遍 catch，也不让一个异常拖垮全局"的 defensive 写法，是生产资源管理的必修课。</li>
+</ul>
+</div>
+
+<h3 id="ch6-4">步骤4：BookManager.java —— F01~F03（查询 + 添加）</h3>
+<h4>📋 操作指引</h4>
+<div class="step-detail"><strong>4.1</strong> 编写 <code>F01: showAllBooks()</code> —— SELECT * 加 while 循环遍历</div>
+<div class="step-detail"><strong>4.2</strong> 编写 <code>F02: findBookById(int id)</code> —— SELECT WHERE + 单行结果封装</div>
+<div class="step-detail"><strong>4.3</strong> 编写 <code>F03: addBook(Book book)</code> —— INSERT INTO VALUES</div>
+
+<h4>💻 F01：查询所有图书</h4>
+<div class="code-block-wrapper">
+<pre><code>public void showAllBooks() {
+    String sql = "SELECT * FROM books";
+    try (Connection conn = DBUtils.getConnection();
+         PreparedStatement ps = conn.prepareStatement(sql);
+         ResultSet rs = ps.executeQuery()) {
+        System.out.println("\n📚 ===== 所有图书 =====");
+        System.out.printf("%-5s %-30s %-20s %-8s %-5s%n",
+            "ID", "书名", "作者", "价格", "库存");
+        System.out.println("─".repeat(70));
+        while (rs.next()) {
+            Book book = new Book();
+            book.setId(rs.getInt("id"));
+            book.setName(rs.getString("name"));
+            book.setAuthor(rs.getString("author"));
+            book.setPrice(rs.getDouble("price"));
+            book.setStock(rs.getInt("stock"));
+            System.out.printf("%-5d %-30s %-20s %-8.2f %-5d%n",
+                book.getId(), book.getName(), book.getAuthor(),
+                book.getPrice(), book.getStock());
+        }
+    } catch (SQLException e) {
+        System.out.println("❌ 查询失败：" + e.getMessage());
+    }
+}</code></pre><button class="copy-btn" onclick="copyCode(this)">📋 复制</button>
+</div>
+
+<h4>💻 F02：按ID查询图书</h4>
+<div class="code-block-wrapper key-code">
+<pre><code>public Book findBookById(int id) {
+    String sql = "SELECT * FROM books WHERE id = ?";
+    try (Connection conn = DBUtils.getConnection();
+         PreparedStatement ps = conn.prepareStatement(sql)) {
+        ps.setInt(1, id);
+        try (ResultSet rs = ps.executeQuery()) {
+            if (rs.next()) {
+                Book book = new Book();
+                book.setId(rs.getInt("id"));
+                book.setName(rs.getString("name"));
+                book.setAuthor(rs.getString("author"));
+                book.setPrice(rs.getDouble("price"));
+                book.setStock(rs.getInt("stock"));
+                return book;
+            }
+        }
+    } catch (SQLException e) {
+        System.out.println("❌ 查询失败：" + e.getMessage());
+    }
+    return null;
+}</code></pre><button class="copy-btn" onclick="copyCode(this)">📋 复制</button>
+</div>
+
+<h4>💻 F03：添加图书</h4>
+<div class="code-block-wrapper key-code">
+<pre><code>public int addBook(Book book) {
+    String sql = "INSERT INTO books (name, author, price, stock) VALUES (?, ?, ?, ?)";
+    try (Connection conn = DBUtils.getConnection();
+         PreparedStatement ps = conn.prepareStatement(sql)) {
+        ps.setString(1, book.getName());
+        ps.setString(2, book.getAuthor());
+        ps.setDouble(3, book.getPrice());
+        ps.setInt(4, book.getStock());
+        return ps.executeUpdate();
+    } catch (SQLException e) {
+        System.out.println("❌ 添加失败：" + e.getMessage());
+        return 0;
+    }
+}</code></pre><button class="copy-btn" onclick="copyCode(this)">📋 复制</button>
+</div>
+<!-- ===== CH6 continues: 步骤5-6 ===== -->
+
+<div class="deep-analysis">
+<h4>BookManager.java F01~F03 深度解析</h4>
+<ul>
+<li><span class="tag tag-jdbc">PreparedStatement 执行流程</span> 每个方法遵循"四步曲"：① <code>prepareStatement(sql)</code> 预编译 SQL → ② <code>setXxx()</code> 绑定参数 → ③ <code>executeQuery()</code> 或 <code>executeUpdate()</code> 执行 → ④ 处理结果/关闭资源。前三步在 try() 中完成，第四步由 try-with-resources 自动处理——这是 JDBC 编程的标准生命周期。</li>
+<li><span class="tag tag-pattern">executeQuery vs executeUpdate</span> F01/F02 调用 <code>executeQuery()</code> 返回 <code>ResultSet</code>（查询结果集），F03 调用 <code>executeUpdate()</code> 返回 <code>int</code>（影响行数）。选择哪个方法取决于 SQL 语句类型——SELECT 用 Query，INSERT/UPDATE/DELETE 用 Update。搞混会导致运行时异常。</li>
+<li><span class="tag tag-pattern">ResultSet 游标模型</span> <code>rs.next()</code> 将游标从"起始位置"（Before First Row）移到第一行，返回 true 表示有数据。F01 用 <code>while(rs.next())</code> 遍历所有行，F02 用 <code>if(rs.next())</code> 取单行——理解游标机制是正确使用 ResultSet 的前提。</li>
+<li><span class="tag tag-oop">手动 ORM 映射</span> <code>rs.getInt("id")</code> → <code>book.setId()</code> 是将"关系型行数据"映射为"Java 对象"的手动过程。每一列按名称从 ResultSet 取出，填入对象的对应字段——这是 JDBC 最核心的编码模式，也是 MyBatis 自动映射的前身。</li>
+<li><span class="tag tag-sql">SQL 注入防御</span> F02 用 <code>ps.setInt(1, id)</code> 而非 <code>"WHERE id = " + id</code> 字符串拼接。PreparedStatement 的预编译机制会将参数值视为<strong>数据</strong>而非<strong>SQL 片段</strong>，即使 id 传入 <code>1 OR 1=1</code> 也不会被解释为 SQL 逻辑。</li>
+<li><span class="tag tag-exception">异常隔离</span> 每个方法内部捕获 <code>SQLException</code>，转化为友好消息并返回默认值（null/0），防止异常传播到菜单层导致程序崩溃——这是"异常边界"的典型应用。</li>
+</ul>
+</div>
+
+<h3 id="ch6-5">步骤5：BookManager.java —— F04~F06（删除 + 修改 + 统计）</h3>
+
+<h4>💻 F04：删除图书</h4>
+<div class="code-block-wrapper">
+<pre><code>public int deleteBook(int id) {
+    String sql = "DELETE FROM books WHERE id = ?";
+    try (Connection conn = DBUtils.getConnection();
+         PreparedStatement ps = conn.prepareStatement(sql)) {
+        ps.setInt(1, id);
+        return ps.executeUpdate();
+    } catch (SQLException e) {
+        System.out.println("❌ 删除失败：" + e.getMessage());
+        return 0;
+    }
+}</code></pre><button class="copy-btn" onclick="copyCode(this)">📋 复制</button>
+</div>
+
+<h4>💻 F05：修改图书价格</h4>
+<div class="code-block-wrapper">
+<pre><code>public int updatePrice(int id, double newPrice) {
+    String sql = "UPDATE books SET price = ? WHERE id = ?";
+    try (Connection conn = DBUtils.getConnection();
+         PreparedStatement ps = conn.prepareStatement(sql)) {
+        ps.setDouble(1, newPrice);
+        ps.setInt(2, id);
+        return ps.executeUpdate();
+    } catch (SQLException e) {
+        System.out.println("❌ 修改失败：" + e.getMessage());
+        return 0;
+    }
+}</code></pre><button class="copy-btn" onclick="copyCode(this)">📋 复制</button>
+</div>
+
+<h4>💻 F06：统计报表</h4>
+<div class="code-block-wrapper key-code">
+<pre><code>public void showStatistics() {
+    String sql = "SELECT COUNT(*) AS total, MAX(price) AS max_price, MIN(price) AS min_price, AVG(price) AS avg_price, SUM(stock) AS total_stock FROM books";
+    try (Connection conn = DBUtils.getConnection();
+         PreparedStatement ps = conn.prepareStatement(sql);
+         ResultSet rs = ps.executeQuery()) {
+        if (rs.next()) {
+            System.out.println("\n📊 ===== 图书统计 =====");
+            System.out.println("图书总数：" + rs.getInt("total"));
+            System.out.printf("最高价格：%.2f%n", rs.getDouble("max_price"));
+            System.out.printf("最低价格：%.2f%n", rs.getDouble("min_price"));
+            System.out.printf("平均价格：%.2f%n", rs.getDouble("avg_price"));
+            System.out.println("库存总量：" + rs.getInt("total_stock"));
+        }
+    } catch (SQLException e) {
+        System.out.println("❌ 统计失败：" + e.getMessage());
+    }
+}</code></pre><button class="copy-btn" onclick="copyCode(this)">📋 复制</button>
+</div>
+
+<div class="deep-analysis">
+<h4>BookManager.java F04~F06 深度解析</h4>
+<ul>
+<li><span class="tag tag-sql">DML vs DQL 区分</span> F04 的 DELETE 和 F05 的 UPDATE 属于 DML（数据操作语言），调用 <code>executeUpdate()</code>；F06 的 SELECT 聚合查询属于 DQL（数据查询语言），调用 <code>executeQuery()</code>。选择错误的方法会导致 <code>SQLException</code>——记住：修改数据用 Update，读取数据用 Query。</li>
+<li><span class="tag tag-jdbc">事务边界</span> 每个方法默认处于<strong>自动提交模式</strong>（auto-commit = true），每个 SQL 语句执行后立即提交。这意味着 F04 删除 1 行和 F05 修改 1 行都是独立事务——若需"先删后改"原子操作，需手动关闭 auto-commit 并管理 commit/rollback。</li>
+<li><span class="tag tag-pattern">int 返回值契约</span> DELETE/UPDATE 返回的 <code>int</code> 是"受影响行数"——等于 1 表示操作成功，等于 0 表示未找到匹配行。这个返回值在 TestSystem 中被用来判断操作结果，是<strong>跨层通信</strong>的轻量级协议。</li>
+<li><span class="tag tag-sql">聚合查询的独特之处</span> F06 的 SQL 不含 WHERE 子句，因为它要计算<strong>全表</strong>的统计数据。五个聚合函数（COUNT/MAX/MIN/AVG/SUM）将多行数据"折叠"为一行结果——这是 SQL 在<strong>数据库端完成计算</strong>的典型例子，避免了将原始数据拉到 Java 中再计算的开销。</li>
+<li><span class="tag tag-pattern">统一的异常处理风格</span> 三个方法的 catch 块结构完全一致：打印友好的中文错误信息 → 返回默认值（0 或 void）。这种"统一模式"让 BookManager 的所有方法具有可预测的行为——调用者只要写 <code>if(deleteBook(id) > 0)</code> 即可判断结果，无需关心底层异常。</li>
+</ul>
+</div>
+
+<h3 id="ch6-6">步骤6：TestSystem.java —— 主控菜单</h3>
+<h4>📋 操作指引</h4>
+<div class="step-detail"><strong>6.1</strong> main() 方法——创建Scanner，打印欢迎信息，调用菜单循环</div>
+<div class="step-detail"><strong>6.2</strong> menuLoop()——while(true) + switch 6个功能 + 0退出</div>
+<div class="step-detail"><strong>6.3</strong> 编写5个 handleXxx() 辅助方法——接收输入、调BookManager、打印结果</div>
+
+<div class="code-block-wrapper">
+<pre><code>package com.bookstore;
+
+import java.util.Scanner;
+
+public class TestSystem {
+    private static BookManager bookManager = new BookManager();
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        System.out.println("📚 欢迎使用图书管理系统");
+        System.out.println("─".repeat(40));
+        menuLoop(sc);
+        sc.close();
+        System.out.println("👋 已退出系统");
+    }
+
+    public static void menuLoop(Scanner sc) {
+        while (true) {
+            System.out.println("\n===== 图书管理系统 =====");
+            System.out.println("1. 查询所有图书");
+            System.out.println("2. 按ID查询图书");
+            System.out.println("3. 添加图书");
+            System.out.println("4. 删除图书");
+            System.out.println("5. 修改图书价格");
+            System.out.println("6. 统计报表");
+            System.out.println("0. 退出");
+            System.out.print("请选择（0-6）：");
+            int choice;
+            try {
+                choice = sc.nextInt();
+                sc.nextLine();  // 消费换行
+            } catch (Exception e) {
+                System.out.println("❌ 输入无效，请输入数字 0-6");
+                sc.nextLine();
+                continue;
+            }
+            switch (choice) {
+                case 1 -> bookManager.showAllBooks();
+                case 2 -> handleFindById(sc);
+                case 3 -> handleAddBook(sc);
+                case 4 -> handleDeleteBook(sc);
+                case 5 -> handleUpdatePrice(sc);
+                case 6 -> bookManager.showStatistics();
+                case 0 -> { return; }
+                default -> System.out.println("❌ 无效选项，请输入 0-6");
+            }
+        }
+    }
+
+    private static void handleFindById(Scanner sc) {
+        System.out.print("请输入图书ID：");
+        int id = sc.nextInt();
+        sc.nextLine();
+        Book book = bookManager.findBookById(id);
+        if (book != null) {
+            System.out.println("📖 " + book);
+        } else {
+            System.out.println("❌ 未找到ID为 " + id + " 的图书");
+        }
+    }
+
+    private static void handleAddBook(Scanner sc) {
+        System.out.print("请输入书名：");
+        String name = sc.nextLine();
+        System.out.print("请输入作者：");
+        String author = sc.nextLine();
+        System.out.print("请输入价格：");
+        double price = sc.nextDouble();
+        sc.nextLine();
+        System.out.print("请输入库存：");
+        int stock = sc.nextInt();
+        sc.nextLine();
+        Book book = new Book(name, author, price, stock);
+        int result = bookManager.addBook(book);
+        System.out.println(result > 0 ? "✅ 添加成功" : "❌ 添加失败");
+    }
+
+    private static void handleDeleteBook(Scanner sc) {
+        System.out.print("请输入要删除的图书ID：");
+        int id = sc.nextInt();
+        sc.nextLine();
+        System.out.print("⚠️ 确认删除？(y/n)：");
+        String confirm = sc.nextLine();
+        if (confirm.equalsIgnoreCase("y")) {
+            int result = bookManager.deleteBook(id);
+            System.out.println(result > 0 ? "✅ 删除成功" : "❌ 未找到该图书");
+        } else {
+            System.out.println("已取消删除");
+        }
+    }
+
+    private static void handleUpdatePrice(Scanner sc) {
+        System.out.print("请输入图书ID：");
+        int id = sc.nextInt();
+        sc.nextLine();
+        System.out.print("请输入新价格：");
+        double newPrice = sc.nextDouble();
+        sc.nextLine();
+        int result = bookManager.updatePrice(id, newPrice);
+        System.out.println(result > 0 ? "✅ 修改成功" : "❌ 未找到该图书");
+    }
+}</code></pre><button class="copy-btn" onclick="copyCode(this)">📋 复制</button>
+</div>
+
+<div class="deep-analysis">
+<h4>TestSystem.java 深度解析</h4>
+<ul>
+<li><span class="tag tag-pattern">MVC 分层</span> TestSystem 充当 Controller 层（控制层），负责菜单交互和流程控制；BookManager 是 Service/DAO 层（业务+数据）；Book 是 Model 层（数据模型）——三层架构职责分明。</li>
+<li><span class="tag tag-pattern">菜单驱动</span> <code>while(true) + switch</code> 是控制台程序最经典的菜单循环模式，每个 case 调用对应的 handleXxx() 方法，与 BookManager 的方法一一对应。</li>
+<li><span class="tag tag-oop">委派设计</span> TestSystem 不执行任何 SQL 或业务逻辑，只负责"收输入→调方法→打结果"，将数据操作完全委派给 BookManager——符合"高内聚低耦合"原则。</li>
+<li><span class="tag tag-exception">防御性输入</span> <code>sc.nextInt()</code> 后调用 <code>sc.nextLine()</code> 消费换行符，避免后续输入跳过；<code>switch default</code> 处理无效选项——这些都是控制台程序易漏的细节。</li>
+<li><span class="tag tag-pattern">优雅退出</span> <code>case 0 -> { return; }</code> 直接退出 menuLoop() 方法，回到 main() 执行 <code>sc.close()</code> 后程序自然结束——资源关闭与退出路径完整。</li>
+<li><span class="tag tag-exception">未处理的异常</span> TestSystem 未捕获 <code>InputMismatchException</code>（输入非数字时抛出），这留给学生作为改进点：<code>while(!sc.hasNextInt())</code> 方式增强健壮性。</li>
+</ul>
+</div>
+
+<h4>🔍 运行效果（模拟）</h4>
+<pre class="terminal"><code><span class="t-prompt">$</span> 🗄️ ===== 图书管理系统（JDBC版）=====
+
+<span class="t-prompt">$</span> ━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  1. 📚 查询所有图书
+  2. 🔍 按ID查询图书
+  3. ➕ 添加图书
+  4. 🗑 删除图书
+  5. ✏️ 修改图书价格
+  6. 📊 统计报表
+  0. 🚪 退出系统
+━━━━━━━━━━━━━━━━━━━━━━━━━━━
+请输入选择 [0-6]：1
+
+📚 ===== 所有图书 =====
+ID    书名                           作者                  价格      库存
+──────────────────────────────────────────────────────────────────────
+1     Java核心技术 卷I               Cay S. Horstmann       98.00    10
+2     Spring实战 第6版               Craig Walls             76.00     8
+3     深入理解Java虚拟机             周志明                129.00     5
+4     算法导论 第4版                  CLRS                 198.00     3
+5     设计模式                       GoF                   45.00    15</code></pre>
+
+</div>
+
+<!-- ===== CH7: 系统测试 ===== -->
+<div class="chapter" id="ch7">
+<h2>7. 🧪 系统测试步骤</h2>
+<p><strong>测试环境：</strong> IntelliJ IDEA 控制台 + MySQL 8.0</p>
+<p><strong>前置条件：</strong> book_db 数据库已创建，books表有5条初始数据，JDBC驱动已导入</p>
+<p><strong>测试总用例数：</strong> 12个</p>
+
+<h3>测试用例清单</h3>
+<table>
+<tr><th>编号</th><th>功能</th><th>输入</th><th>预期结果</th></tr>
+<tr><td>TC-01</td><td>F01查询所有——有数据</td><td>选择 1</td><td>显示5条图书记录（表格格式）</td></tr>
+<tr><td>TC-02</td><td>F01查询所有——空表</td><td>清空数据后选 1</td><td>显示"📭 暂无图书数据"</td></tr>
+<tr><td>TC-03</td><td>F02按ID查询——存在</td><td>id=1</td><td>显示"Java核心技术 卷I"详情</td></tr>
+<tr><td>TC-04</td><td>F02按ID查询——不存在</td><td>id=99</td><td>显示"❌ 未找到"</td></tr>
+<tr><td>TC-05</td><td>F03添加图书——正常</td><td>书名/作者/价格/库存</td><td>显示"✅ 添加成功"</td></tr>
+<tr><td>TC-06</td><td>F03添加图书——空书名</td><td>书名为空（name=""）</td><td>添加成功（MySQL允许VARCHAR空字符串），表中出现一条无名记录。若需拒绝空书名，须在 Java 层补充校验逻辑</td></tr>
+<tr><td>TC-07</td><td>F04删除图书——存在</td><td>id=5, 确认y</td><td>显示"✅ 删除成功"</td></tr>
+<tr><td>TC-08</td><td>F04删除图书——不存在</td><td>id=99</td><td>显示"❌ 未找到该图书"</td></tr>
+<tr><td>TC-09</td><td>F04删除图书——取消操作</td><td>输入n</td><td>显示"已取消删除操作"</td></tr>
+<tr><td>TC-10</td><td>F05修改价格——正常</td><td>id=1, price=88.00</td><td>显示"✅ 修改成功"</td></tr>
+<tr><td>TC-11</td><td>F05修改价格——不存在</td><td>id=99</td><td>显示"❌ 未找到该图书"</td></tr>
+<tr><td>TC-12</td><td>F06统计报表——有数据</td><td>选择 6</td><td>显示总数/最高最低价/平均价/总库存</td></tr>
+</table>
+
+<div class="idea-tips">
+<strong>💡 测试建议：</strong> 按 TC-01 → TC-12 → TC-03~TC-05 → TC-07~TC-11 的顺序测试。先验证基础查询，再验证增删改。测试过程中可使用 IDEA 的 Database 工具直接查看数据变化。
+</div>
+</div>
+
+<!-- ===== CH8: 进阶挑战 ===== -->
+<div class="chapter" id="ch8">
+<h2>8. 🚀 进阶实训挑战</h2>
+<p>完成基础 CRUD 后，以下挑战供学有余力的同学选做：</p>
+
+<h3>⭐ 挑战1：模糊搜索图书（LIKE）</h3>
+<p><strong>要求：</strong> 新增 F07：按书名关键字模糊搜索。</p>
+<div class="step-card">
+<h4>💡 提示</h4>
+<ul>
+<li>SQL：<code>SELECT * FROM books WHERE name LIKE ?</code></li>
+<li>参数绑定：<code>ps.setString(1, "%" + keyword + "%")</code></li>
+<li>方法签名：<code>public static void searchBooks(String keyword)</code></li>
+<li>在菜单中添加第7个选项</li>
+</ul>
+</div>
+
+<h3>⭐⭐ 挑战2：按价格区间查询（BETWEEN）</h3>
+<p><strong>要求：</strong> 新增 F08：输入最低价和最高价，查询该区间内的图书。</p>
+<div class="step-card">
+<h4>💡 提示</h4>
+<ul>
+<li>SQL：<code>SELECT * FROM books WHERE price BETWEEN ? AND ?</code></li>
+<li>两个 ? 分别绑定 minPrice 和 maxPrice</li>
+<li>方法签名：<code>public static void searchByPriceRange(double min, double max)</code></li>
+<li>在菜单中添加第8个选项</li>
+</ul>
+</div>
+
+<h3>⭐⭐⭐ 挑战3：数据导出到文本文件</h3>
+<p><strong>要求：</strong> 新增 F09：将当前图书列表导出到文本文件。</p>
+<div class="step-card">
+<h4>💡 提示</h4>
+<ul>
+<li>使用 FileWriter 或 BufferedWriter（回顾实训7的知识）</li>
+<li>文件名自动添加时间戳：<code>books_2026-03-15.txt</code></li>
+<li>格式：每行一本书，字段用逗号分隔</li>
+<li>方法签名：<code>public static void exportToFile()</code></li>
+</ul>
+</div>
+
+<div class="idea-tips">
+<strong>💡 进阶挑战完成标准：</strong> 完成任意1个挑战即可获得额外加分。完成全部3个挑战可获得"JDBC大师"称号。
+</div>
+</div>
+
+<!-- ===== CH9: 提交要求 ===== -->
+<div class="chapter" id="ch9">
+<h2>9. 📝 提交要求</h2>
+
+<h3>提交说明</h3>
+<p>按实训报告模板填写，提交至职教云。</p>
+
+<ul>
+  <li><strong>提交时间：</strong>当天 23:59 之前</li>
+  <li><strong>提交格式：</strong><code>学号_姓名_实训11.docx</code> 或 <code>学号_姓名_实训11.pdf</code></li>
+  <li><strong>提交内容：</strong>仅提交实训报告（Word / PDF），无需提交源文件</li>
+</ul>
+
+<h3>实训报告应包含以下内容</h3>
+<ol>
+  <li><strong>项目概述与需求分析</strong>——简要说明JDBC图书管理系统的业务功能需求及数据库设计思路</li>
+  <li><strong>类设计与UML类图</strong>——展示 Book、DBUtils、BookManager、TestSystem 的类结构及三层架构分层关系</li>
+  <li><strong>核心代码片段</strong>——DBUtils 连接配置 + BookManager 的 CRUD 核心方法（F01~F06）</li>
+  <li><strong>运行结果验证</strong>——运行 TestSystem 的控制台截图（至少展示 查询所有 + 添加图书 + 统计报表 三个功能）</li>
+  <li><strong>数据库验证截图</strong>——MySQL 命令行或 Navicat 中查看表结构和数据变化的截图</li>
+  <li><strong>实训总结与心得体会</strong>——重点阐述对 JDBC 连接原理、PreparedStatement 防注入、try-with-resources 资源管理的理解</li>
+</ol>
+</div>
+</div> <!-- /container -->
+
+<script>
+// ===== Mermaid 初始化 =====
+mermaid.initialize({
+  startOnLoad: false,
+  theme: 'base',
+  securityLevel: 'loose',
+  themeVariables: {
+    primaryColor: '#6366f1',
+    primaryTextColor: '#1e293b',
+    primaryBorderColor: '#cbd5e1',
+    lineColor: '#6366f1',
+    secondaryColor: '#f1f5f9',
+    tertiaryColor: '#ffffff'
+  },
+  flowchart: { useMaxWidth: false, htmlLabels: true },
+  classDiagram: { useMaxWidth: false }
+});
+
+copyCode = function(btn) {
+  var code = btn.parentElement.querySelector('pre code, pre');
+  var text = code.textContent || code.innerText;
+  navigator.clipboard.writeText(text).then(function() { btn.textContent = '✅ 已复制'; btn.classList.add('copied'); setTimeout(function() { btn.textContent = '📋 复制'; btn.classList.remove('copied'); }, 2000); });
+};
+dgmOpen = function(id) {
+  var el = document.getElementById(id);
+  var svg = el ? el.querySelector('svg') : null;
+  if (!svg) return;
+  var modal = document.getElementById('dgm-modal-overlay');
+  var body = modal.querySelector('.dgm-modal-body');
+  var clone = svg.cloneNode(true);
+  body.innerHTML = ''; body.appendChild(clone);
+  modal.classList.add('open');
+  setTimeout(function() { if (typeof svgPanZoom !== 'undefined') { window._dgmPanZoom = svgPanZoom(clone, { zoomEnabled: true, controlIconsEnabled: false, fit: true, center: true, minZoom: 0.3, maxZoom: 10 }); } }, 100);
+};
+dgmClose = function() {
+  var modal = document.getElementById('dgm-modal-overlay');
+  modal.classList.remove('open');
+  if (window._dgmPanZoom) { try { window._dgmPanZoom.destroy(); } catch(e){} window._dgmPanZoom = null; }
+};
+toggleToc = function() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('show');
+};
+document.addEventListener('DOMContentLoaded', function() {
+  // Mermaid 图表
+  mermaid.run({ nodes: document.querySelectorAll('.diagram-canvas .mermaid') }).then(function() {
+    document.querySelectorAll('.diagram-canvas svg').forEach(function(svg) {
+      svg.style.maxWidth = '100%';
+      svg.style.height = 'auto';
+    });
+  });
+  document.getElementById('dgm-modal-overlay').addEventListener('click', function(e) { if (e.target === this) dgmClose(); });
+  document.querySelector('.dgm-close-btn').addEventListener('click', dgmClose);
+  document.addEventListener('keydown', function(e) { if (e.key === 'Escape') dgmClose(); });
+  // highlight.js 代码语法高亮
+  if (typeof hljs !== 'undefined') { hljs.highlightAll(); }
+
+  // ===== 行级悬停解析系统 =====
+  // 定义7个关键代码块的逐行解析（按文档中 .key-code 的出现顺序）
+  var lineHints = [
+    { // Block 0: PreparedStatement 参数绑定
+      1: "🔍 `?` 占位符——传入参数值而非 SQL 片段，从根源杜绝 SQL 注入",
+      2: "🔍 `prepareStatement(sql)`——数据库预编译，后续多次执行跳过解析直接复用执行计划",
+      3: "🔍 `setInt(index, value)`——参数索引从 1 开始，类型安全绑定",
+      5: "🔍 `executeQuery()`——执行查询返回 ResultSet，游标初始位于「首行之前」"
+    },
+    { // Block 1: ResultSet 遍历
+      4: "🔍 `while(rs.next())`——rs.next() 游标下移一行，返回 true 表示有数据；首次调用从 BFR 到第一行"
+    },
+    { // Block 2: try-with-resources
+      1: "🔍 `try(资源声明)`——JDK 7+ 自动关闭机制：try 块结束自动调用资源的 close()，无需 finally",
+      2: "🔍 关闭顺序按声明逆序：先 rs → 再 ps → 最后 conn，与栈式资源创建顺序相反"
+    },
+    { // Block 3: DBUtils 工具类
+      7: "🔍 `URL`——jdbc:mysql:// 协议 + 主机:端口/库名 + 参数(?useSSL=false 等)",
+      8: "🔍 `USER / PASSWORD`——数据库凭据，硬编码在类中仅适合教学，生产应放配置文件或环境变量",
+      12: "🔍 `static { Class.forName(...) }`——JDBC 4.0+ 可省略，保留仅作教学演示",
+      16: "🔍 `getConnection()`——通过 DriverManager 获取连接，每次调用创建新连接（非池化）",
+      20: "🔍 `closeAll()`——三资源逐个判空后关闭，独立 try-catch 防止单个 close 异常影响其余资源",
+      21: "🔍 各 close() 独立 try-catch——防御性关闭，避免 rs.close() 抛异常跳过 conn.close()"
+    },
+    { // Block 4: F02 findBookById
+      1: "🔍 方法签名——接收 int id，返回 Book 对象或 null，体现了「查询可能无结果」的语义",
+      2: "🔍 `WHERE id = ?`——按主键查询，最多返回一行，用 ? 占位符防止注入",
+      5: "🔍 `ps.setInt(1, id)`——将方法参数 id 绑定到 SQL 的第一个 ? 占位符",
+      6: "🔍 嵌套 `try(ResultSet rs = ...)`——ResultSet 也在 try-with-resources 内，自动关闭",
+      7: "🔍 `if(rs.next())`——用 if 而非 while，因为按 ID 查询至多一行结果",
+      8: "🔍 `new Book()` → setXxx()——手动 ORM 映射：行数据 → Java 对象"
+    },
+    { // Block 5: F03 addBook
+      2: "🔍 `INSERT INTO ... VALUES (?,?,?,?)`——4 个 ? 对应 4 个字段，顺序必须与表列一致",
+      5: "🔍 `ps.setString(1, book.getName())`——从 Book 对象提取书名，绑定到第一个 ?",
+      9: "🔍 `ps.executeUpdate()`——返回受影响行数（int），等于 1 表示插入成功，0 表示失败"
+    },
+    { // Block 6: F06 统计报表
+      2: "🔍 聚合 SQL——COUNT/MAX/MIN/AVG/SUM 在数据库端完成全表统计，避免拉数据到 Java 再计算",
+      5: "🔍 `executeQuery()`——聚合查询也是 SELECT，仍需 executeQuery() 而非 executeUpdate()",
+      7: "🔍 `rs.getInt(\"total\")`——按 SQL 中的 AS 别名取聚合结果，别名与 SQL 定义的 AS 名一致"
+    }
+  ];
+
+  // 为有解析的行添加紫色下划虚线标记
+  document.querySelectorAll('.key-code').forEach(function(block, idx) {
+    var hints = lineHints[idx];
+    if (!hints) return;
+    var code = block.querySelector('pre code') || block.querySelector('pre');
+    if (!code) return;
+    var html = code.innerHTML;
+    var lines = html.split('\n');
+    Object.keys(hints).forEach(function(lineStr) {
+      var lineNum = parseInt(lineStr, 10) - 1;
+      if (lineNum >= 0 && lineNum < lines.length) {
+        lines[lineNum] = '<span class="hinted-line">' + lines[lineNum] + '</span>';
+      }
+    });
+    code.innerHTML = lines.join('\n');
+  });
+
+  // 创建悬浮提示元素
+  var tip = document.createElement('div');
+  tip.className = 'annotation-tooltip';
+  tip.id = 'line-tip';
+  document.body.appendChild(tip);
+
+  var activeBlock = null;
+
+  function updateLineTip(e) {
+    var block = e.currentTarget;
+    var code = block.querySelector('pre code') || block.querySelector('pre');
+    if (!code) return;
+    var rect = code.getBoundingClientRect();
+    var lineH = parseFloat(getComputedStyle(code).lineHeight) || 22;
+    var relY = e.clientY - rect.top;
+    if (relY < 0 || relY > rect.height) { tip.classList.remove('show'); return; }
+    var lineNum = Math.floor(relY / lineH) + 1;
+    var idx = parseInt(block.getAttribute('data-hint-idx'));
+    var hints = lineHints[idx];
+    var text = hints ? hints[lineNum] : null;
+    if (text) {
+      tip.textContent = text;
+      tip.style.left = Math.min(e.clientX + 16, window.innerWidth - 460) + 'px';
+      tip.style.top = Math.max(e.clientY - 10, 10) + 'px';
+      tip.classList.add('show');
+    } else {
+      tip.classList.remove('show');
+    }
+  }
+
+  function hideLineTip() { tip.classList.remove('show'); }
+
+  var keyBlocks = document.querySelectorAll('.key-code');
+  keyBlocks.forEach(function(block, i) {
+    block.setAttribute('data-hint-idx', i);
+    block.addEventListener('mousemove', updateLineTip);
+    block.addEventListener('mouseleave', hideLineTip);
+  });
+});
+</script>
+
+<div class="dgm-overlay" id="dgm-modal-overlay">
+<div class="dgm-modal">
+<div class="dgm-modal-header">
+<span class="dgm-title">🔍 全屏查看</span>
+<div class="dgm-toolbar">
+<button onclick="var pz=window._dgmPanZoom;if(pz){pz.zoomOut()}">−</button>
+<span class="dgm-zoom-info" id="dgm-zoom-info">100%</span>
+<button onclick="var pz=window._dgmPanZoom;if(pz){pz.zoomIn()}">+</button>
+<button onclick="var pz=window._dgmPanZoom;if(pz){pz.fit();pz.center()}">⟲ 适应</button>
+</div>
+<button class="dgm-close-btn">&times;</button>
+</div>
+<div class="dgm-modal-body"></div>
+</div>
+</div>
+
+</body>
+</html>

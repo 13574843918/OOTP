@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>实训7 终极调试</title>
+<style>
+body{background:#1a1a2e;color:#e0e0ff;font-family:monospace;padding:20px}
+#log{background:#16213e;padding:15px;border-radius:8px;white-space:pre-wrap;word-break:break-all;max-height:90vh;overflow:auto}
+.err{color:#ff6b6b}
+.ok{color:#51cf66}
+.warn{color:#ffd93d}
+.info{color:#74b9ff}
+</style>
+</head>
+<body>
+<h2>实训7 终极调试 — 加载过程追踪</h2>
+<div id="log">初始化...</div>
+
+<script>
+var logDiv = document.getElementById('log');
+function log(msg, cls) {
+  logDiv.innerHTML += '<div class="'+(cls||'')+'">['+new Date().toISOString().slice(11,23)+'] '+msg.replace(/</g,'&lt;')+'</div>';
+}
+
+log('页面加载开始', 'info');
+
+// 1. 监听 window.onerror
+window.onerror = function(msg, url, line, col, err) {
+  log('🔥 window.onerror: ' + msg, 'err');
+  log('   file: ' + url + ' @ ' + line + ':' + col, 'err');
+  if (err && err.stack) log('   stack: ' + err.stack.slice(0,500), 'err');
+  return true;
+};
+
+// 2. 监听 error 事件
+window.addEventListener('error', function(e) {
+  log('🔥 error event: ' + e.message, 'err');
+  log('   file: ' + e.filename + ' @ ' + e.lineno + ':' + e.colno, 'err');
+}, true);
+
+// 3. 监测 _slidesReady
+Object.defineProperty(window, '_slidesReady', {
+  set: function(val) {
+    log('✅ _slidesReady 被设置为: ' + val, 'ok');
+    this._slidesReady_val = val;
+  },
+  get: function() { return this._slidesReady_val; }
+});
+
+// 4. 记录脚本加载时间
+log('准备加载 main script...', 'info');
+</script>
+
+<script src="实训7_课堂演示.js?ts=20260527_0750"
+  onload="log('✅ script onload 触发 (src=实训7_课堂演示.js?ts=20260527_0750)', 'ok')"
+  onerror="log('❌ script onerror 触发 — 文件可能加载失败', 'err')">
+</script>
+
+<script>
+log('main script 标签后的第一个 script 块开始执行', 'info');
+log('window._slidesReady = ' + window._slidesReady, 'warn');
+</script>
+
+<script>
+// 看门狗 — 10 秒等待
+var checkCount = 0;
+var watchdog = setInterval(function() {
+  checkCount++;
+  var ready = (typeof window._slidesReady !== 'undefined' && window._slidesReady);
+  if (ready) {
+    log('✅ 看门狗 @' + (checkCount*2) +'s: _slidesReady = ' + window._slidesReady, 'ok');
+    clearInterval(watchdog);
+  } else if (checkCount >= 10) {
+    log('❌ 看门狗 @20s: _slidesReady 仍未定义 — 脚本执行未完成或出错', 'err');
+    // 尝试捕获更多信息
+    var scripts = document.querySelectorAll('script');
+    log('页面中的 script 标签数: ' + scripts.length, 'info');
+    clearInterval(watchdog);
+  } else {
+    log('⏳ 看门狗 @' + (checkCount*2) +'s: 等待中 _slidesReady = ' + window._slidesReady, 'warn');
+  }
+}, 2000);
+</script>
+</body>
+</html>

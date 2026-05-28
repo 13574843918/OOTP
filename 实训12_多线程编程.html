@@ -1,0 +1,1716 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>实训 12：多线程编程——火车站售票系统 —— 完整指导手册</title>
+<!-- ===== Mermaid ===== -->
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+
+<!-- ===== 行级悬停解析弹窗 ===== -->
+<script>
+var lineHints = [
+  { // Block 0: OddPrinter（19行，class 声明从第7行开始）
+    7: "🔍 \`extends Thread\`——继承 Thread 类，使 OddPrinter 成为线程类",
+    9: "🔍 \`@Override public void run()\`——重写 run() 方法，线程启动后执行的入口",
+    10: "🔍 \`for (int i = 1; i <= 100; i += 2)\`——从 1 开始步进 2，只取奇数：1,3,5,...,99",
+    13: "🔍 \`Thread.sleep(10)\`——休眠 10ms 让出 CPU，使两个线程交替执行更明显"
+  },
+  { // Block 1: EvenPrinter（19行）
+    7: "🔍 \`extends Thread\`——同样继承 Thread 类",
+    9: "🔍 \`@Override public void run()\`——线程入口方法",
+    10: "🔍 \`for (int i = 2; i <= 100; i += 2)\`——从 2 开始步进 2，只取偶数：2,4,6,...,100",
+    13: "🔍 \`Thread.sleep(10)\`——同样休眠 10ms，与 OddPrinter 交替"
+  },
+  { // Block 2: OddEvenTest（22行，class+main 在第8-9行）
+    10: "🔍 \`new OddPrinter()\`——创建线程对象（此时线程处于 NEW 状态）",
+    13: "🔍 \`odd.setName(\"奇数线程\")\`——给线程设置友好的显示名称",
+    16: "🔍 \`odd.start()\`——启动线程，JVM 自动调用 run()（不能直接调 run()，否则就是普通方法调用）",
+    20: "🔍 \`System.out.println(\"main 线程结束\")\`——主线程不会等子线程，main 可能先结束"
+  },
+  { // Block 3: TicketSeller（不加锁，23行）
+    7: "🔍 \`implements Runnable\`——实现 Runnable 接口，可以被多个 Thread 共享",
+    8: "🔍 \`private int tickets = 50\`——实例变量，被 3 个线程共享（同一个 seller 对象）",
+    12: "🔍 \`while (tickets > 0)\`——非原子检查！多个线程可能同时通过此检查",
+    15: "🔍 \`--tickets\`——非原子减操作！多个线程可能同时对 tickets 做 --",
+    17: "🔍 \`Thread.sleep(50)\`——休眠 50ms 模拟出票耗时，同时也放大竞态条件"
+  },
+  { // Block 4: TicketSystem（不加锁版测试，20行）
+    9: "🔍 \`TicketSeller seller = new TicketSeller()\`——只创建 1 个实例，3 个线程共享",
+    12: "🔍 \`new Thread(seller, \"窗口-1\")\`——传入同一个 seller，第二个参数是线程名",
+    16: "🔍 \`w1.start()\`——启动 3 个线程，JVM 调度它们并发执行"
+  },
+  { // Block 5: TicketSellerLock（加锁版，26行）
+    6: "🔍 \`implements Runnable\`——同样使用 Runnable 方式",
+    12: "🔍 \`synchronized (this)\`——锁住当前实例，3 个线程竞争同一把锁",
+    13: "🔍 \`if (tickets <= 0) break\`——break 必须在同步块<strong>内部</strong>，否则死循环",
+    17: "🔍 \`--tickets\`——原子操作！同一时刻只有一个线程能执行",
+    20: "🔍 \`Thread.sleep(50) 在同步块<strong>外部</strong>\`——休眠时不持有锁，其他线程可以抢锁"
+  },
+  { // Block 6: TicketSystemLock（加锁版测试，19行）
+    9: "🔍 \`TicketSellerLock seller = new TicketSellerLock()\`——只创建 1 个实例",
+    11: "🔍 \`new Thread(seller, \"窗口-1\")\`——共享同一个 seller 实例",
+    15: "🔍 \`w1.start()\`——启动 3 个线程，synchronized 保证数据一致性"
+  }
+];
+
+// ===== 悬浮提示工具提示元素（由 runAnnotations 创建使用） =====
+var annotationTip = null;
+
+// ===== Java 语法着色辅助 =====
+function highlightJavaLine(txt) {
+  var s = txt.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  s = s.replace(/(\/\/.*)/g,'<span class="hljs-comment">$1</span>');
+  s = s.replace(/(["'`])(?:(?!\1|\\).|\\.)*?\1/g,'<span class="hljs-string">$1</span>');
+  s = s.replace(/(@\w+)/g,'<span class="hljs-meta">$1</span>');
+  s = s.replace(/\b(abstract|assert|boolean|break|byte|case|catch|char|class|const|continue|default|do|double|else|enum|extends|final|finally|float|for|goto|if|implements|import|instanceof|int|interface|long|native|new|package|private|protected|public|return|short|static|strictfp|super|switch|synchronized|this|throw|throws|transient|try|void|volatile|while|true|false|null|String|Integer|Long|Double|Boolean|Character|Byte|Short|Float|System|Thread|Runnable|Override)\b/g,'<span class="hljs-keyword">$1</span>');
+  s = s.replace(/\b(\d+(?:\.\d+)?[lLfFdD]?)\b/g,'<span class="hljs-number">$1</span>');
+  return s;
+}
+
+// ===== 应用行级标注：替换 <pre><code> 为 .rendered-code（纯 div 布局） =====
+function runAnnotations() {
+  var blocks = document.querySelectorAll('.key-code');
+  console.log('[runAnnotations] 找到 .key-code 元素: ' + blocks.length);
+  if (blocks.length === 0) return;
+
+  blocks.forEach(function(block, idx) {
+    var hints = lineHints[idx];
+    if (!hints) return;
+    block.setAttribute('data-hint-idx', idx);
+
+    var pre = block.querySelector('pre');
+    var code = pre ? pre.querySelector('code') : null;
+    if (!pre || !code) return;
+
+    // 保存原始文本供复制按钮使用
+    var plainText = code.textContent || '';
+    block.dataset.originalCode = plainText;
+
+    var rawLines = plainText.split('\n');
+
+    var hintKeys = Object.keys(hints);
+    var hintSet = {};
+    hintKeys.forEach(function(k){ hintSet[k] = true; });
+
+    // 创建 rendered-code 容器
+    var rc = document.createElement('div');
+    rc.className = 'rendered-code';
+
+    for (var li = 0; li < rawLines.length; li++) {
+      var lineContent = rawLines[li];
+      var oneIdx = li + 1;
+      var isHinted = hintSet[String(oneIdx)];
+      var lineEl = document.createElement('div');
+      lineEl.className = 'code-line';
+      if (isHinted) {
+        lineEl.classList.add('hinted-line');
+        lineEl.setAttribute('data-line', String(oneIdx));
+        lineEl.innerHTML = '🔴 ' + highlightJavaLine(lineContent);
+      } else {
+        lineEl.innerHTML = highlightJavaLine(lineContent);
+      }
+      rc.appendChild(lineEl);
+    }
+
+    // 替换 pre → rendered-code
+    pre.parentNode.replaceChild(rc, pre);
+
+    // 绑定悬停事件
+    rc.querySelectorAll('.hinted-line').forEach(function(el) {
+      el.addEventListener('mouseenter', function(ev) {
+        var bidx = parseInt(this.closest('.key-code').getAttribute('data-hint-idx'));
+        var lineNum = parseInt(this.getAttribute('data-line'));
+        var h = lineHints[bidx];
+        if (h && h[lineNum]) {
+          annotationTip.textContent = h[lineNum];
+          annotationTip.style.left = Math.min(ev.clientX + 16, window.innerWidth - 460) + 'px';
+          annotationTip.style.top = (ev.clientY - 10) + 'px';
+          annotationTip.classList.add('show');
+        }
+      });
+      el.addEventListener('mousemove', function(ev) {
+        if (annotationTip.classList.contains('show')) {
+          annotationTip.style.left = Math.min(ev.clientX + 16, window.innerWidth - 460) + 'px';
+          annotationTip.style.top = (ev.clientY - 10) + 'px';
+        }
+      });
+      el.addEventListener('mouseleave', function() {
+        annotationTip.classList.remove('show');
+      });
+    });
+  });
+
+  // 创建 tooltip
+  annotationTip = document.createElement('div');
+  annotationTip.className = 'annotation-tooltip';
+  annotationTip.id = 'line-tip';
+  document.body.appendChild(annotationTip);
+  console.log('[runAnnotations] 完成，共 ' + document.querySelectorAll('.hinted-line').length + ' 个 hint 行');
+}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/svg-pan-zoom@3.6.1/dist/svg-pan-zoom.min.js"></script>
+<style>
+  :root {
+    --primary: #e8590c; --primary-dark: #c0410a; --primary-light: #ffb07a;
+    --bg: #ffffff; --card: #ffffff; --text: #0f172a; --text-muted: #334155;
+    --border: #cbd5e1; --accent-green: #16a34a; --accent-yellow: #ca8a04;
+    --accent-red: #dc2626; --code-bg: #0f172a;
+    --shadow-sm: 0 1px 4px rgba(0,0,0,.08); --shadow-md: 0 4px 16px rgba(0,0,0,.10);
+    --radius: 10px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--text); line-height: 1.8; font-size: 15px; }
+  .top-nav { position: sticky; top: 0; z-index: 100; background: linear-gradient(135deg, #c0410a, #e8590c); color: #fff; padding: 12px 24px; display: flex; align-items: center; gap: 16px; box-shadow: 0 2px 12px rgba(232,89,12,.35); }
+  .top-nav h1 { font-size: 18px; font-weight: 600; flex: 1; }
+  .top-nav .badge { background: rgba(255,255,255,.2); padding: 4px 12px; border-radius: 20px; font-size: 13px; }
+  .toc-toggle { background: rgba(255,255,255,.15); border: none; color: #fff; padding: 6px 14px; border-radius: 6px; cursor: pointer; font-size: 14px; }
+  .toc-toggle:hover { background: rgba(255,255,255,.25); }
+  .sidebar { position: fixed; left: -320px; top: 56px; bottom: 0; width: 300px; background: var(--card); border-right: 1px solid var(--border); overflow-y: auto; transition: left .3s; z-index: 90; padding: 16px 0; }
+  .sidebar.open { left: 0; }
+  .sidebar .toc-title { font-size: 13px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; padding: 8px 20px; }
+  .sidebar a { display: block; padding: 6px 20px; color: var(--text); text-decoration: none; font-size: 14px; border-left: 3px solid transparent; transition: all .15s; }
+  .sidebar a:hover { background: #f1f5f9; color: var(--primary); }
+  .sidebar a.l2 { padding-left: 36px; font-size: 13px; }
+  .sidebar a.active { color: var(--primary); border-left-color: var(--primary); background: #fff5f0; font-weight: 500; }
+  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.3); z-index: 89; display: none; }
+  .overlay.show { display: block; }
+  .container { max-width: 900px; margin: 0 auto; padding: 24px 20px 60px; }
+  .cover { text-align: center; padding: 40px 20px; background: linear-gradient(135deg, #c0410a, #e8590c); color: #fff; border-radius: 16px; margin-bottom: 32px; box-shadow: 0 8px 30px rgba(232,89,12,.25); }
+  .cover h2 { font-size: 28px; margin-bottom: 8px; }
+  .cover .subtitle { font-size: 16px; opacity: .85; margin-bottom: 20px; }
+  .cover .info-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .cover .info-item { background: rgba(255,255,255,.12); padding: 6px 16px; border-radius: 20px; font-size: 13px; }
+  .chapter { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow-sm); padding: 28px 32px; margin-bottom: 24px; }
+  .chapter h2 { font-size: 22px; color: var(--primary-dark); margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid var(--primary-light); }
+  .chapter h3 { font-size: 18px; color: var(--text); margin: 20px 0 12px; }
+  .chapter h4 { font-size: 16px; color: var(--text); margin: 16px 0 8px; }
+  .chapter p { margin: 8px 0; }
+  .chapter ul, .chapter ol { margin: 8px 0 8px 24px; }
+  .chapter li { margin: 4px 0; }
+  .chapter table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; }
+  .chapter th, .chapter td { border: 1px solid var(--border); padding: 8px 12px; text-align: left; }
+  .chapter th { background: #f1f5f9; font-weight: 600; }
+  .chapter code { background: #f1f5f9; padding: 2px 6px; border-radius: 4px; font-size: 13px; font-family: "Fira Code", "JetBrains Mono", Consolas, monospace; }
+  .code-block-wrapper { position: relative; margin: 18px 0; border-radius: 10px; box-shadow: 0 4px 20px rgba(0,0,0,.15); transition: box-shadow .25s; }
+  .code-block-wrapper:hover { box-shadow: 0 6px 28px rgba(0,0,0,.22); }
+  .code-block-wrapper::before { content: "Java"; display: block; background: linear-gradient(90deg, #1e293b, #334155); color: #94a3b8; font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; padding: 6px 16px; border-bottom: 1px solid rgba(255,255,255,.06); user-select: none; border-radius: 10px 10px 0 0; }
+  .code-block-wrapper pre { background: linear-gradient(180deg, #0f172a, #1e293b); color: #e2e8f0; padding: 18px 20px; overflow-x: auto; font-size: 13.5px; line-height: 1.75; margin: 0; border-radius: 0 0 10px 10px; font-family: "Fira Code", "JetBrains Mono", Consolas, "Noto Sans Mono CJK SC", monospace; tab-size: 4; }
+  .code-block-wrapper pre code.hljs { background: transparent !important; padding: 0 !important; }
+
+  /* ===== 渲染后的代码块（替换 <pre><code>） ===== */
+  .rendered-code { background: linear-gradient(180deg, #0f172a, #1e293b); color: #e2e8f0; padding: 16px 20px; overflow-x: auto; font-size: 13.5px; line-height: 1.75; font-family: "Fira Code", "JetBrains Mono", Consolas, "Noto Sans Mono CJK SC", monospace; tab-size: 4; white-space: pre; border-radius: 0 0 10px 10px; }
+  .code-line { display: block; white-space: pre-wrap; min-height: 1.75em; }
+  .code-line.hinted-line { border-left: 4px solid #ff0000; background: rgba(255,50,50,0.50); padding-left: 6px; cursor: help; }
+  /* 语法着色 */
+  .rendered-code .hljs-keyword { color: #ff79c6; }
+  .rendered-code .hljs-string { color: #f1fa8c; }
+  .rendered-code .hljs-comment { color: #6272a4; font-style: italic; }
+  .rendered-code .hljs-number { color: #bd93f9; }
+  .rendered-code .hljs-meta { color: #50fa7b; }
+  .code-block-wrapper .copy-btn { position: absolute; top: 4px; right: 8px; background: rgba(255,255,255,.08); backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,.10); color: #cbd5e1; padding: 3px 10px; border-radius: 5px; font-size: 11px; cursor: pointer; z-index: 5; transition: all .2s; font-family: inherit; line-height: 1.6; }
+  .code-block-wrapper .copy-btn:hover { background: rgba(255,255,255,.18); color: #fff; border-color: rgba(255,255,255,.25); }
+  .code-block-wrapper .copy-btn.copied { background: var(--accent-green); border-color: var(--accent-green); color: #fff; }
+
+  /* ===== 行级悬停解析弹窗 ===== */
+  .annotation-tooltip { position: fixed; background: #1e293b; color: #e2e8f0; padding: 8px 12px; border-radius: 6px; font-size: 13px; line-height: 1.5; max-width: 440px; box-shadow: 0 8px 30px rgba(0,0,0,.45); border: 1px solid #334155; z-index: 999; pointer-events: none; opacity: 0; transition: opacity .15s; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", sans-serif; }
+  .annotation-tooltip.show { opacity: 1; }
+  .annotation-tooltip::after { content: ""; position: absolute; top: 100%; left: 24px; border: 6px solid transparent; border-top-color: #334155; }
+  .code-line.hinted-line:hover { background: rgba(255,80,80,0.65); outline: 1px solid #ff4444; }
+
+  .idea-tips { background: #f0fdf4; border-left: 4px solid var(--accent-green); padding: 12px 16px; margin: 12px 0; border-radius: 0 6px 6px 0; font-size: 14px; }
+  pre.terminal { background: #0d1117 !important; border: 1px solid #30363d; border-radius: 8px; padding: 14px 18px; margin: 12px 0; }
+  pre.terminal code { background: transparent !important; padding: 0 !important; color: #7ee787 !important; font-size: 14px; line-height: 1.7; }
+  .t-prompt { color: #58a6ff; user-select: none; }
+  .warning-box { background: #fefce8; border-left: 4px solid var(--accent-yellow); padding: 12px 16px; margin: 12px 0; border-radius: 0 6px 6px 0; font-size: 14px; }
+  .error-box { background: #fef2f2; border-left: 4px solid var(--accent-red); padding: 12px 16px; margin: 12px 0; border-radius: 0 6px 6px 0; font-size: 14px; }
+  .step-card { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 16px 20px; margin: 12px 0; }
+  .step-card h4 { margin-top: 0; }
+  kbd { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 4px; padding: 2px 6px; font-size: 12px; font-family: inherit; }
+  pre.mermaid { overflow: auto; margin: 16px 0; padding: 16px; background: #ffffff; border: 1px solid var(--border); border-radius: 8px; text-align: center; display: flex; justify-content: center; }
+  pre.mermaid svg { max-width: 100%; }
+  .diagram-canvas { border: 1px solid var(--border); border-radius: 8px; background: #ffffff; margin: 16px 0; padding: 12px; cursor: pointer; position: relative; transition: box-shadow .2s; }
+  .diagram-canvas:hover { box-shadow: 0 2px 16px rgba(0,0,0,.12); }
+  .diagram-canvas svg { display: block; margin: 0 auto; max-width: 100%; pointer-events: none; }
+  .diagram-canvas-hint { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.35); color: #fff; font-size: 16px; font-weight: 500; opacity: 0; transition: opacity .25s; pointer-events: none; border-radius: 7px; }
+  .diagram-canvas:hover .diagram-canvas-hint { opacity: 1; }
+  .dgm-overlay { display: none; position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,.55); backdrop-filter: blur(4px); }
+  .dgm-overlay.open { display: flex; align-items: center; justify-content: center; }
+  .dgm-modal { position: relative; background: #fff; border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,.35); width: 92vw; height: 88vh; display: flex; flex-direction: column; overflow: hidden; z-index: 1; }
+  .dgm-modal-header { display: flex; align-items: center; justify-content: space-between; padding: 10px 20px; border-bottom: 1px solid #e2e8f0; background: #f8fafc; user-select: none; flex-shrink: 0; }
+  .dgm-modal-header .dgm-title { font-weight: 600; font-size: 15px; color: var(--text); }
+  .dgm-modal-header .dgm-toolbar { display: flex; align-items: center; gap: 6px; }
+  .dgm-modal-header .dgm-toolbar button { background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 6px; padding: 4px 12px; cursor: pointer; font-size: 14px; line-height: 1.6; transition: background .15s; }
+  .dgm-modal-header .dgm-toolbar button:hover { background: #e2e8f0; }
+  .dgm-modal-header .dgm-toolbar .dgm-zoom-info { font-size: 13px; color: var(--text-muted); min-width: 48px; text-align: center; }
+  .dgm-modal-header .dgm-close-btn { background: none; border: none; font-size: 22px; cursor: pointer; color: #64748b; padding: 0 4px; line-height: 1; }
+  .dgm-body { flex: 1; overflow: hidden; background: #ffffff; position: relative; }
+  .dgm-body svg { display: block; margin: 0 auto; width: 100%; height: 100%; }
+  .dgm-reset { background: #f1f5f9 !important; border: 1px solid #e2e8f0; border-radius: 6px; padding: 4px 12px; cursor: pointer; font-size: 14px; }
+  .dgm-reset:hover { background: #e2e8f0 !important; }
+  .comparison-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 12px 0; }
+  .comparison-grid .compare-box { border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+  .compare-box h5 { font-size: 14px; margin-bottom: 8px; }
+  .compare-box.bad { background: #fef2f2; }
+  .compare-box.good { background: #f0fdf4; }
+  .thread-vis { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; margin: 8px 0; }
+  .thread-vis .t-block { display: inline-flex; flex-direction: column; align-items: center; min-width: 60px; }
+  .thread-vis .t-title { font-size: 11px; font-weight: 600; color: var(--text-muted); }
+  .thread-vis .t-bar { width: 100%; height: 24px; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; color: #fff; margin-top: 2px; }
+  .t-odd { background: #6366f1; }
+  .t-even { background: #e8590c; }
+  .t-w1 { background: #16a34a; }
+  .t-w2 { background: #2563eb; }
+  .t-w3 { background: #ca8a04; }
+  .t-lock { outline: 2px solid #dc2626; outline-offset: -2px; }
+  .tc-table { font-size: 13px; }
+  .tc-table td, .tc-table th { padding: 6px 8px; }
+  .badge-red { display: inline-block; background: #fef2f2; color: #dc2626; padding: 1px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; }
+  .badge-green { display: inline-block; background: #f0fdf4; color: #16a34a; padding: 1px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<nav class="top-nav">
+  <button class="toc-toggle" onclick="toggleToc()">📖 目录</button>
+  <h1>🚂 实训 12：多线程编程——火车站售票系统</h1>
+  <span class="badge">完整指导手册</span>
+</nav>
+
+<div class="overlay" id="overlay" onclick="toggleToc()"></div>
+
+<aside class="sidebar" id="sidebar">
+  <div class="toc-title">📑 章节目录</div>
+  <a href="#ch0" class="l1">0. 💡 多线程开发技巧</a>
+  <a href="#ch1" class="l1">1. 📝 项目描述</a>
+  <a href="#ch2" class="l1">2. 🧩 功能结构图</a>
+  <a href="#ch3" class="l1">3. 🏛 类设计与UML图</a>
+  <a href="#ch3-1" class="l2">3.1 UML类图</a>
+  <a href="#ch3-2" class="l2">3.2 类职责说明</a>
+  <a href="#ch3-3" class="l2">3.3 架构分层</a>
+  <a href="#ch4" class="l1">4. 📖 核心知识点详解</a>
+  <a href="#ch4-1" class="l2">4.1 线程的两种创建方式</a>
+  <a href="#ch4-2" class="l2">4.2 线程生命周期</a>
+  <a href="#ch4-3" class="l2">4.3 sleep() 方法</a>
+  <a href="#ch4-4" class="l2">4.4 竞态条件与线程安全</a>
+  <a href="#ch4-5" class="l2">4.5 synchronized 同步</a>
+  <a href="#ch4-6" class="l2">4.6 锁的粒度选择</a>
+  <a href="#ch4-7" class="l2">4.7 线程间协作</a>
+  <a href="#ch5" class="l1">5. 🌳 实训流程设计</a>
+  <a href="#ch6" class="l1">6. 💻 编码实训流程</a>
+  <a href="#ch6-1" class="l2">步骤1：环境准备</a>
+  <a href="#ch6-2" class="l2">步骤2：OddPrinter/EvenPrinter</a>
+  <a href="#ch6-3" class="l2">步骤3：TicketSeller（不加锁）</a>
+  <a href="#ch6-4" class="l2">步骤4：TicketSystem 测试</a>
+  <a href="#ch6-5" class="l2">步骤5：加锁版 TicketSellerLock</a>
+  <a href="#ch7" class="l1">7. 🧪 系统测试步骤</a>
+  <a href="#ch8" class="l1">8. 🚀 进阶训练</a>
+  <a href="#ch9" class="l1">9. 📝 提交要求</a>
+</aside>
+
+<div class="container">
+
+<!-- ===================== 封面 ===================== -->
+<div class="cover">
+  <h2>🚂 实训 12：多线程编程——火车站售票系统</h2>
+  <div class="subtitle">基于 Java 多线程（Thread + Runnable + synchronized）的控制台并发应用 —— 完整指导手册</div>
+  <div class="info-grid">
+    <span class="info-item">📅 2026年及以后</span>
+    <span class="info-item">📍 湖南省长沙市 · 高校计算机实验室</span>
+    <span class="info-item">🎓 Java面向对象编程实训</span>
+    <span class="info-item">⏱ 240分钟（4课时）</span>
+    <span class="info-item">📚 前置：Java基础语法 + 面向对象</span>
+  </div>
+</div>
+
+<!-- ===================== Ch0：开发技巧 ===================== -->
+<div class="chapter" id="ch0">
+<h2>0. 💡 多线程开发工具使用技巧（实训12专版）</h2>
+
+<h3>0.1 项目创建</h3>
+<ol>
+  <li><strong>File → New → Project</strong> → 输入项目名 <code>MultiThreadTrain</code> → JDK 17+</li>
+  <li><strong>创建包：</strong> <code>src → New → Package</code> → <code>com.train</code></li>
+  <li><strong>创建类：</strong> 右键 com.train → New → Java Class → 输入类名</li>
+</ol>
+
+<h3>0.2 多线程开发高频快捷键</h3>
+<table>
+  <tr><th>快捷键</th><th>效果</th><th>实训12哪里用</th></tr>
+  <tr><td><kbd>Ctrl+Shift+F10</kbd></td><td>运行当前文件</td><td>运行 TestSystem / OddEvenTest</td></tr>
+  <tr><td><kbd>Alt+Insert</kbd></td><td>生成代码（getter/setter）</td><td>自动生成代码骨架</td></tr>
+  <tr><td><kbd>Ctrl+Alt+T</kbd></td><td>快速包裹 try-catch</td><td>包裹 InterruptedException</td></tr>
+  <tr><td><kbd>Ctrl+Shift+/</kbd></td><td>多行注释</td><td>临时注释代码做对比实验</td></tr>
+  <tr><td><kbd>Ctrl+J</kbd></td><td>查看运行结果</td><td>快速调出运行窗</td></tr>
+</table>
+
+<h3>0.3 多线程调试技巧</h3>
+<div class="idea-tips">
+<h4>💡 实训12专用提示</h4>
+<ul>
+  <li>断点打在 <code>run()</code> 方法的 <code>System.out.println</code> 行，用 IDEA 的 <strong>Frames</strong> 面板查看当前线程名</li>
+  <li>使用 <kbd>Alt+F8</kbd> 在断点处计算表达式，输入 <code>Thread.currentThread().getName()</code> 查看线程名</li>
+  <li>调试加锁版时，在 synchronized 块入口打断点，观察只有一个线程能进入</li>
+  <li>调试死锁时，IDEA 的 <strong>Dump Threads</strong> 按钮（🔴红色）会直接显示死锁检测结果</li>
+</ul>
+</div>
+</div>
+
+<!-- ===================== Ch1：项目描述 ===================== -->
+<div class="chapter" id="ch1">
+<h2>1. 📝 项目描述</h2>
+
+<h3>封面信息</h3>
+<table>
+  <tr><th style="width:120px;">字段</th><th>内容</th></tr>
+  <tr><td>实训名称</td><td>🚂 多线程编程——火车站售票系统</td></tr>
+  <tr><td>副标题</td><td>基于 Java 多线程（Thread + Runnable + synchronized）的控制台并发应用</td></tr>
+  <tr><td>适用时间</td><td>2026年及以后</td></tr>
+  <tr><td>适用地点</td><td>湖南省长沙市 · 高校计算机实验室</td></tr>
+  <tr><td>适用课程</td><td>Java面向对象编程实训</td></tr>
+  <tr><td>建议用时</td><td>240分钟（4课时）</td></tr>
+</table>
+
+<h3>项目背景</h3>
+<p><strong>一场线程安全的较量。</strong> 2026年春运期间，长沙火车站售票系统频频出现"一票多卖"的故障——同一个座位号被同时卖给了两位旅客。信息中心的刘组长排查后发现：系统采用单线程处理请求，改造前业务量高峰时单线程排队太长，引入多线程后却未做好同步控制。</p>
+<p>为了彻底解决这个问题，刘组长决定在实验室搭建一个简化的多线程售票模拟系统，用 3 个窗口（线程）同时销售 50 张票，通过不加锁和加锁两种方式的对比，从根本上理解线程安全的原理。</p>
+
+<h3>角色设定</h3>
+<ul>
+  <li><strong>你（学生）</strong>：某高校信息中心 · 初级Java开发工程师</li>
+  <li><strong>任务</strong>：在 <strong>240分钟</strong> 内，完成多线程售票系统的编码与对比测试</li>
+  <li><strong>组长（刘老师）</strong>：提供技术支持，重点把关 synchronized 的正确使用</li>
+</ul>
+
+<h3>项目目标</h3>
+<ol>
+  <li>掌握 Thread 继承和 Runnable 接口两种创建线程的方式</li>
+  <li>理解 sleep() 对线程调度的作用和线程交替执行的机理</li>
+  <li>识别竞态条件的几种表现：重复票、超卖、负数票</li>
+  <li>掌握 synchronized 同步代码块和同步方法两种写法</li>
+  <li>理解"锁对象"概念：多个线程必须竞争同一把锁</li>
+  <li>能通过对比实验量化评估线程安全问题的严重程度</li>
+</ol>
+
+<h3>技术架构与环境</h3>
+<table>
+  <tr><th>项目</th><th>内容</th></tr>
+  <tr><td>开发模式</td><td>面向对象分析与设计（OOAD）</td></tr>
+  <tr><td>JDK版本</td><td>JDK 17+（推荐JDK 21 LTS）</td></tr>
+  <tr><td>开发工具</td><td>IntelliJ IDEA 2024+</td></tr>
+  <tr><td>架构模式</td><td>线程类 + 主控类 + 测试入口</td></tr>
+  <tr><td>输入方式</td><td>Scanner 控制台输入（TestSystem菜单）</td></tr>
+</table>
+
+<h3>业务场景详解：不加锁 vs 加锁</h3>
+
+<p style="background:#fffbe6;border-left:4px solid #fbbf24;padding:12px 16px;border-radius:8px;">
+💡 本节是实训 12 的核心难点。用一句话概括：<strong>「不加锁 = 三个窗口同时手忙脚乱抢票，加锁 = 三个窗口轮流操作，一个人操作时其他人等着」</strong>。<br>
+下面的详细说明帮你彻底理解两者的区别。
+</p>
+
+<h4>1️⃣ 场景设定</h4>
+<table>
+  <tr><th>角色</th><th>说明</th></tr>
+  <tr><td>🚉 火车站</td><td>一趟列车有 <strong>50 张票</strong>（共享资源 <code>tickets = 50</code>）</td></tr>
+  <tr><td>🪟 窗口-1 / 窗口-2 / 窗口-3</td><td>3 个售票窗口 = 3 个线程，共享同一个票池</td></tr>
+  <tr><td>👩‍💼 售票员</td><td>每个窗口的售票员执行相同的卖票流程：<br>
+  ① 检查是否有余票 → ② 告诉旅客几号座位 → ③ 在电脑上扣除一张票</td></tr>
+  <tr><td>😴 出票耗时</td><td>每次卖出后 sleep(50ms)，模拟打印机出票的时间</td></tr>
+</table>
+
+<h4>2️⃣ 不加锁版：三个窗口抢着卖（业务流程）</h4>
+
+<p><strong>不加锁，就是没有任何规则约束三个窗口的动作。</strong> 每个窗口独自运行自己的卖票循环：</p>
+
+<pre class="terminal"><code>窗口-1: while (tickets > 0) {   // 检查余票
+             卖出一张票，剩余 --tickets;  // 减票
+             sleep(50);                   // 出票耗时
+         }</code></pre>
+
+<p>三个线程<strong>同时</strong>执行上述代码。由于线程切换的时机不可预测，会出现三种异常：</p>
+
+<table>
+  <tr><th>异常</th><th>发生过程（一步一步）</th><th>后果</th></tr>
+  <tr>
+    <td>🔴 <strong>重复票</strong></td>
+    <td>
+      ① 窗口-1 读 tickets = 50（余票充足）<br>
+      ② 窗口-2 也读 tickets = 50（同一时刻！）<br>
+      ③ 窗口-1 卖出：tickets → 49，输出"窗口-1 卖出一张票，剩余 49"<br>
+      ④ 窗口-2 卖出：tickets → 48，输出"窗口-2 卖出一张票，剩余 49" <span style="color:#e53e3e;">← 两行"剩余 49"！</span><br>
+      <span style="color:#666;font-size:13px;">→ 两个旅客拿到同一座位号的票（第 49 张被卖了两次）</span>
+    </td>
+    <td>同一张票卖给两个人</td>
+  </tr>
+  <tr>
+    <td>🔴 <strong>超卖</strong></td>
+    <td>
+      ① tickets = 2，三个窗口 while(tickets &gt; 0) 都通过了<br>
+      ② 窗口-1 卖出（tickets→1），窗口-2 卖出（tickets→0），窗口-3 卖出（tickets→-1）<br>
+      ③ 输出了 3 行结果，但只剩 2 张票 <span style="color:#e53e3e;">← 多卖了 1 张</span>
+    </td>
+    <td>卖的票比总票数多</td>
+  </tr>
+  <tr>
+    <td>🔴 <strong>负数票</strong></td>
+    <td>
+      ① tickets = 1，窗口-1 检查 while(tickets &gt; 0) → 通过<br>
+      ② 但还没来得及卖，CPU 切换到窗口-2<br>
+      ③ 窗口-2 检查 while(tickets &gt; 0) → 也通过（tickets 此时还是 1）<br>
+      ④ 窗口-2 卖出（tickets→0），输出"剩余 0"<br>
+      ⑤ 切换回窗口-1，卖出（tickets→-1），输出"剩余 -1" <span style="color:#e53e3e;">← 负数！</span>
+    </td>
+    <td>卖了不存在的票</td>
+  </tr>
+</table>
+
+<p><strong>本质原因：</strong>「检查余票 → 打印 → 减票」三步不是 <strong>原子操作</strong>，线程可以在任意两步之间被切换。这就像三个售票员共用一个电子票箱，每个人伸手之前（检查）、伸手拿票时（减票）都可能被另一个人打断。</p>
+
+<h4>3️⃣ 加锁版：轮流使用电子票箱（业务流程）</h4>
+
+<p><strong>加锁，就是在电子票箱上加一把锁，一个人操作时锁住，其他人必须等待。</strong></p>
+
+<pre class="terminal"><code>窗口-1: while (true) {
+             synchronized (this) {        // 🔒 获得锁（抢到钥匙）
+                 if (tickets <= 0) break;  // 检查余票
+                 卖出一张票，剩余 --tickets;  // 减票
+             }                              // 🔓 释放锁（交出钥匙）
+             sleep(50);                     // 出票耗时（锁已释放，别人可以卖）
+         }</code></pre>
+
+<p>加锁后的执行过程：</p>
+
+<table>
+  <tr><th>步骤</th><th>谁在操作</th><th>发生什么</th></tr>
+  <tr><td>第 1 步</td><td>🪟 窗口-1</td><td>抢到锁，检查 tickets=50，卖出 → 49，释放锁</td></tr>
+  <tr><td>第 2 步</td><td>🪟 窗口-2</td><td>抢到锁，检查 tickets=49，卖出 → 48，释放锁</td></tr>
+  <tr><td>第 3 步</td><td>🪟 窗口-3</td><td>抢到锁，检查 tickets=48，卖出 → 47，释放锁</td></tr>
+  <tr><td colspan="3" style="text-align:center;color:#666;font-size:13px;">⋯ 如此反复，直到 tickets 减到 0</td></tr>
+  <tr><td>最后一步</td><td>🪟 某个窗口</td><td>抢到锁，检查 tickets=0，break 退出循环</td></tr>
+</table>
+
+<p><strong>关键区别：</strong>「检查→打印→减票」三步被包裹在 <code>synchronized</code> 块中，<strong>变成了一个不可分割的整体</strong>。一个窗口在这三步的中间时，即使 CPU 切换了，其他窗口也无法进入临界区（因为锁被持有），只能干等。结果就是 <strong>数据永远正确</strong>：tickets 从 50 递减到 0，每个数字只出现一次，没有负数。</p>
+
+<h4>4️⃣ 两者对比的意义</h4>
+
+<table>
+  <tr><th style="width:120px;">对比维度</th><th>不加锁版</th><th>加锁版</th></tr>
+  <tr><td>数据正确性</td><td>❌ 经常出错（重复/超卖/负数）</td><td>✅ 始终正确</td></tr>
+  <tr><td>执行速度</td><td>⚠️ 快但结果不可信</td><td>✅ 略慢但可信</td></tr>
+  <tr><td>线程交替</td><td>✅ 三个窗口确实同时工作</td><td>✅ 三个窗口仍然交替工作</td></tr>
+  <tr><td>核心问题</td><td>非原子操作导致竞态条件</td><td>锁保证原子性</td></tr>
+  <tr><td>调试难度</td><td>低（写出来就行）</td><td>中（要选对锁对象和粒度）</td></tr>
+  <tr><td>真实场景</td><td>❌ 绝不可用于生产环境</td><td>✅ 几乎所有并发系统的基础</td></tr>
+</table>
+
+<p><strong>为什么非要做这个对比？</strong></p>
+<ul>
+  <li><strong>不加锁版让你"看见"线程安全问题</strong> — 理论上学的"竞态条件"概念，在实际运行中变成可观察的重复票和负数票，印象极其深刻</li>
+  <li><strong>加锁版让你"掌握"解决方案</strong> — synchronized 不再是一个抽象关键字，而是你真的在用锁保护共享数据</li>
+  <li><strong>对比实验培养工程思维</strong> — 先看到问题、再动手解决问题，这是真实开发中的标准模式：复现 Bug → 定位原因 → 实施方案 → 验证效果</li>
+</ul>
+
+<div class="idea-tips">
+<h4>💡 一句话记忆法</h4>
+<p><strong>不加锁 = "三个窗口抢同一个票箱，手忙脚乱丢票数不清"</strong><br>
+<strong>加锁 = "三个窗口轮流用票箱，钥匙交给谁谁操作，账目清清楚楚"</strong></p>
+</div>
+</div>
+
+<!-- ===================== Ch2：功能结构图 ===================== -->
+<div class="chapter" id="ch2">
+<h2>2. 🧩 功能结构图</h2>
+
+<h3>功能列表</h3>
+<table>
+  <tr><th>编号</th><th>功能名称</th><th>说明</th><th>技术点</th></tr>
+  <tr><td>F01</td><td>🖨 奇数偶数交替打印</td><td>OddPrinter &amp; EvenPrinter 两个线程交替打印 1-100 奇偶数</td><td>Thread 继承、start()、sleep()</td></tr>
+  <tr><td>F02</td><td>🚂 不加锁窗口售票</td><td>3 个线程共享 50 张票，不使用同步机制</td><td>Runnable 接口、竞态条件</td></tr>
+  <tr><td>F03</td><td>😴 线程休眠</td><td>售票过程中每次卖出休眠 50ms 模拟出票耗时</td><td>Thread.sleep()</td></tr>
+  <tr><td>F04</td><td>🔍 发现线程安全问题</td><td>运行不加锁版，识别重复票/超卖/负数票</td><td>竞态条件分析、非确定性</td></tr>
+  <tr><td>F05</td><td>🔒 synchronized 加锁解决</td><td>使用同步代码块 / 同步方法保证线程安全</td><td>synchronized、锁对象</td></tr>
+  <tr><td>F06</td><td>📊 不加锁 vs 加锁对比分析</td><td>对比两种方案的输出结果和数据一致性</td><td>量化分析、稳定性验证</td></tr>
+</table>
+
+<h3>功能树结构图</h3>
+<div class="diagram-canvas" id="flowchart-container">
+<div class="diagram-canvas-hint">🔍 点击放大 + 拖拽查看</div>
+<pre class="mermaid" id="flowchart-diagram">
+flowchart TD
+    A["🚂 实训12 多线程售票系统"] --> B["F01 奇数偶数打印"]
+    A --> C["F02 不加锁售票"]
+    A --> D["F03 线程休眠"]
+    A --> E["F04 发现线程安全问题"]
+    A --> F["F05 加锁售票"]
+    A --> G["F06 对比分析"]
+
+    B --> B1["OddPrinter<br/>(继承 Thread)"]
+    B --> B2["EvenPrinter<br/>(继承 Thread)"]
+
+    C --> C1["窗口-1 线程"]
+    C --> C2["窗口-2 线程"]
+    C --> C3["窗口-3 线程"]
+    C1 --> C4["共享票池<br/>tickets=50"]
+    C2 --> C4
+    C3 --> C4
+
+    D --> D1["每次卖出后<br/>Thread.sleep(50ms)"]
+
+    E --> E1["重复票 ❌"]
+    E --> E2["超卖 ❌"]
+    E --> E3["负数票 ❌"]
+
+    F --> F1["TicketSellerLock<br/>(synchronized 代码块)"]
+
+    G --> G1["不加锁版 vs 加锁版"]
+    G1 --> G2["输出结果量化对比"]
+    G1 --> G3["数据一致性验证"]
+
+    style A fill:#e8590c,color:#fff,stroke:#c0410a,stroke-width:2px
+    style B fill:#6366f1,color:#fff
+    style C fill:#16a34a,color:#fff
+    style D fill:#2563eb,color:#fff
+    style E fill:#dc2626,color:#fff
+    style F fill:#ca8a04,color:#fff
+    style G fill:#0891b2,color:#fff
+    style E1 fill:#fef2f2,color:#dc2626
+    style E2 fill:#fef2f2,color:#dc2626
+    style E3 fill:#fef2f2,color:#dc2626
+</pre>
+</div>
+</div>
+
+<!-- ===================== Ch3：类设计与UML ===================== -->
+<div class="chapter" id="ch3">
+<h2>3. 🏛 类设计与UML图</h2>
+
+<h3 id="ch3-1">3.1 UML 类图</h3>
+
+<div class="diagram-canvas" id="uml-container">
+<div class="diagram-canvas-hint">🔍 点击放大 + 拖拽查看</div>
+<pre class="mermaid" id="uml-diagram">
+classDiagram
+    class Thread {
+        +start() void
+        +run() void
+    }
+    class OddPrinter {
+        +run() void
+    }
+    class EvenPrinter {
+        +run() void
+    }
+    class OddEvenTest {
+        +main(String[]) void
+    }
+
+    class Runnable {
+        &lt;&lt;interface&gt;&gt;
+        +run() void
+    }
+    class TicketSeller {
+        -int tickets
+        +run() void
+    }
+    class TicketSellerLock {
+        -int tickets
+        +run() void
+    }
+    class TicketSystem {
+        +main(String[]) void
+    }
+    class TicketSystemLock {
+        +main(String[]) void
+    }
+
+    OddPrinter --|> Thread : extends
+    EvenPrinter --|> Thread : extends
+    OddEvenTest ..> OddPrinter : uses
+    OddEvenTest ..> EvenPrinter : uses
+
+    TicketSeller ..|> Runnable : implements
+    TicketSellerLock ..|> Runnable : implements
+    TicketSystem ..> TicketSeller : uses
+    TicketSystemLock ..> TicketSellerLock : uses
+</pre>
+</div>
+
+<h3 id="ch3-2">3.2 类职责说明</h3>
+<table>
+  <tr><th>类名</th><th>类型</th><th>职责</th></tr>
+  <tr><td>OddPrinter</td><td>线程类</td><td>继承 Thread，打印 1-100 中的奇数，sleep(10) 交替执行</td></tr>
+  <tr><td>EvenPrinter</td><td>线程类</td><td>继承 Thread，打印 1-100 中的偶数，sleep(10) 交替执行</td></tr>
+  <tr><td>OddEvenTest</td><td>测试类</td><td>创建并启动 OddPrinter 和 EvenPrinter 两个线程</td></tr>
+  <tr><td>TicketSeller</td><td>线程类</td><td>实现 Runnable，不加锁售票，展示线程安全问题</td></tr>
+  <tr><td>TicketSellerLock</td><td>线程类</td><td>实现 Runnable，同步代码块解决线程安全问题</td></tr>
+  <tr><td>TicketSystem</td><td>主控类</td><td>不加锁版：启动 3 个窗口售票，观察混乱输出</td></tr>
+  <tr><td>TicketSystemLock</td><td>主控类</td><td>加锁版：启动 3 个窗口售票，观察有序输出</td></tr>
+</table>
+
+<h3 id="ch3-3">3.3 架构分层</h3>
+<div class="diagram-canvas" id="arch-container">
+<div class="diagram-canvas-hint">🔍 点击放大 + 拖拽查看</div>
+<pre class="mermaid" id="arch-diagram">
+flowchart TD
+    subgraph 入口层["业务入口层"]
+        A1["OddEvenTest<br/>(奇偶打印测试)"]
+        A2["TicketSystem<br/>(不加锁售票)"]
+        A3["TicketSystemLock<br/>(加锁售票)"]
+    end
+
+    subgraph 逻辑层["业务逻辑层"]
+        B1["OddPrinter<br/>extends Thread"]
+        B2["EvenPrinter<br/>extends Thread"]
+        B3["TicketSeller<br/>implements Runnable"]
+        B4["TicketSellerLock<br/>implements Runnable"]
+    end
+
+    subgraph 基础层["JDK 基础层"]
+        C1["java.lang.Thread"]
+        C2["java.lang.Runnable"]
+        C3["synchronized 关键字"]
+    end
+
+    A1 --> B1
+    A1 --> B2
+    A2 --> B3
+    A3 --> B4
+    B1 --> C1
+    B2 --> C1
+    B3 --> C2
+    B4 --> C2
+    B3 --> C3
+    B4 --> C3
+
+    style 入口层 fill:#f0f9ff,stroke:#2563eb,stroke-width:2px
+    style 逻辑层 fill:#f0fdf4,stroke:#16a34a,stroke-width:2px
+    style 基础层 fill:#fef2f2,stroke:#dc2626,stroke-width:2px
+</pre>
+</div>
+</div>
+
+<!-- ===================== Ch4：核心知识点 ===================== -->
+<div class="chapter" id="ch4">
+<h2>4. 📖 核心知识点详解</h2>
+
+<h3 id="ch4-1">4.1 线程的两种创建方式</h3>
+<table>
+  <tr><th>对比项</th><th>继承 Thread</th><th>实现 Runnable</th></tr>
+  <tr><td>代码结构</td><td><code>class A extends Thread { run() }</code></td><td><code>class A implements Runnable { run() }</code></td></tr>
+  <tr><td>启动方式</td><td><code>new A().start()</code></td><td><code>new Thread(new A()).start()</code></td></tr>
+  <tr><td>资源共享</td><td>每个实例独立（不共享）</td><td>多个 Thread 可共用同一 Runnable 实例</td></tr>
+  <tr><td>扩展性</td><td>差（Java单继承）</td><td>好（可同时实现其他接口）</td></tr>
+  <tr><td>适用场景</td><td>简单的独立线程</td><td>多个线程共享资源的场景</td></tr>
+</table>
+
+<div class="warning-box">
+<h4>⚠️ 初学者常见误区</h4>
+<ul>
+  <li><strong>调 run() 而非 start()：</strong> 调用 <code>odd.run()</code> 不会创建新线程，只在主线程中顺序执行！必须调用 <code>odd.start()</code> 才能创建新线程</li>
+  <li><strong>多次 start()：</strong> 一个线程对象只能 start() 一次，第二次会抛出 <code>IllegalThreadStateException</code></li>
+  <li><strong>Runnable 实例不共享：</strong> 如果每个 Thread 传入不同的 Runnable 实例，每个线程有自己独立的 tickets 变量（共 150 张票）</li>
+</ul>
+</div>
+
+<h3 id="ch4-2">4.2 线程生命周期</h3>
+<div class="diagram-canvas" id="lifecycle-container">
+<div class="diagram-canvas-hint">🔍 点击放大 + 拖拽查看</div>
+<pre class="mermaid" id="lifecycle-diagram">
+stateDiagram-v2
+    direction LR
+
+    [*] --> 新建
+    新建 --> 就绪: new Thread() ↓ start()
+    就绪 --> 运行: CPU 调度
+    运行 --> 就绪: 时间片用完 / yield()
+    运行 --> 阻塞等待: sleep() / 竞争锁失败 / wait()
+    阻塞等待 --> 就绪: sleep 结束 / 获取锁 / 被唤醒
+    运行 --> 终止: run() 结束 / 未捕获异常
+    终止 --> [*]
+
+    新建:::newState
+    就绪:::readyState
+    运行:::runningState
+    阻塞等待:::blockedState
+    终止:::terminatedState
+
+    classDef newState fill:#58a6ff,color:#fff,stroke:#1f6feb,stroke-width:2px
+    classDef readyState fill:#ff7b72,color:#fff,stroke:#da3633,stroke-width:2px
+    classDef runningState fill:#7ee787,color:#111,stroke:#238636,stroke-width:2px
+    classDef blockedState fill:#d2a8ff,color:#111,stroke:#8250df,stroke-width:2px
+    classDef terminatedState fill:#8b949e,color:#fff,stroke:#6e7681,stroke-width:2px
+</pre>
+</div>
+
+<h3 id="ch4-3">4.3 sleep() 方法</h3>
+<p><code>Thread.sleep(毫秒)</code> 让当前线程从运行状态进入阻塞状态（不会释放已持有的锁），指定的时间过后回到就绪状态等待 CPU 调度。</p>
+<table>
+  <tr><th>休眠时间</th><th>效果</th></tr>
+  <tr><td>10ms</td><td>让奇数偶数打印看起来交替——每个数字打印后短暂让出 CPU</td></tr>
+  <tr><td>50ms</td><td>模拟出票耗时，让竞态条件更容易出现</td></tr>
+  <tr><td>0ms</td><td>相当于 yield()，让出 CPU 但不休眠，不强制阻塞</td></tr>
+  <tr><td>不写 sleep()</td><td>线程可能连续执行很久才被切换，竞态条件可能出现也可能不出现</td></tr>
+</table>
+<div class="error-box">
+<h4>‼ 必须用 try-catch 包裹 sleep()</h4>
+<p><code>run()</code> 方法不能抛出 checked exception，因此 <code>Thread.sleep()</code> 抛出的 <code>InterruptedException</code> 必须在 run() 内部用 try-catch 处理。</p>
+</div>
+
+<h3 id="ch4-4">4.4 竞态条件（Race Condition）与线程安全</h3>
+<p><strong>定义：</strong> 多个线程同时访问共享资源，且至少有一个线程在写，导致最终结果依赖于线程的精确执行顺序（非确定性的）。</p>
+
+<h4>不加锁售票的三种异常表现</h4>
+<table>
+  <tr><th>现象</th><th>表现</th><th>原因</th></tr>
+  <tr><td>🔴 重复票</td><td>两行输出显示"剩余 49"</td><td>两个线程同时读取到 tickets=50，都减到了 49</td></tr>
+  <tr><td>🔴 超卖</td><td>总输出行数 &gt; 50</td><td>多个线程同时进入 while 循环，各自减了一次</td></tr>
+  <tr><td>🔴 负数票</td><td>输出"剩余 -1"</td><td>while(tickets&gt;0) 检查通过后，多个线程都执行到了 --tickets</td></tr>
+</table>
+
+<div class="warning-box">
+<h4>竞态条件的三个必要条件</h4>
+<ol>
+  <li><strong>共享资源：</strong> tickets 变量被多个线程共享</li>
+  <li><strong>非原子操作：</strong> "检查→打印→减票"三步不是原子操作</li>
+  <li><strong>调度非确定：</strong> 线程切换可能发生在任意时刻</li>
+</ol>
+</div>
+
+<h3 id="ch4-5">4.5 synchronized 同步机制</h3>
+<p><strong>原理：</strong> synchronized 保证同一时刻只有一个线程能进入被保护的代码块/方法。其他线程必须等待锁释放。</p>
+
+<h4>同步代码块 vs 同步方法</h4>
+<table>
+  <tr><th>对比项</th><th>同步代码块</th><th>同步方法</th></tr>
+  <tr><td>写法</td><td><code>synchronized (this) { ... }</code></td><td><code>private synchronized void sellOne() { ... }</code></td></tr>
+  <tr><td>锁的范围</td><td>仅包裹必要代码（粒度细）</td><td>整个方法（粒度粗）</td></tr>
+  <tr><td>锁对象</td><td>显式指定（this / 其它对象）</td><td>隐式为 this（实例方法）</td></tr>
+  <tr><td>灵活性</td><td>高，可以只锁部分代码</td><td>低，整个方法都加锁</td></tr>
+  <tr><td>推荐</td><td>✅ 大部分场景</td><td>方法只有几行时适用</td></tr>
+</table>
+
+<h4>加锁版的关键设计要点</h4>
+<ul>
+  <li><code>break</code> 必须在同步块内部——如果在外面，tickets 已减到 0 但其他线程无法进入同步块退出循环</li>
+  <li>锁对象必须是三个线程共享的同一个对象（即同一个 Runnable 实例）</li>
+  <li><code>sleep()</code> 必须在同步块外面——如果在同步块内 sleep，锁不会释放，其他窗口无法卖票，变成"伪多线程"</li>
+</ul>
+
+<h3 id="ch4-6">4.6 锁的粒度选择</h3>
+<pre class="terminal"><code><span style="color:#ff7b72;">❌ 粒度太粗：锁住整个 run()</span>
+public void run() {
+    synchronized (this) {       // ← 一个线程获得锁后执行完整循环
+        while (tickets > 0) {  //    其他线程完全无法运行
+            sellOne();
+            sleep(50);
+        }
+    }
+}
+// 效果：三个窗口变成"串行"，只有一个窗口卖完所有票
+
+<span style="color:#7ee787;">✅ 粒度合适：锁住"检查→打印→减票"三步</span>
+public void run() {
+    while (true) {
+        synchronized (this) {  // ← 每次只锁一次操作
+            if (tickets <= 0) break;
+            sellOne();
+        }                      // ← 锁释放，给其他线程机会
+        sleep(50);
+    }
+}
+// 效果：三个窗口交替执行，数据正确</code></pre>
+
+<h3 id="ch4-7">4.7 线程间协作：join()</h3>
+<p><code>t.join()</code> 让当前线程等待线程 t 执行完毕再继续。在 TestSystem 中，用 join() 确保三个演示依次执行、互不干扰。</p>
+<div class="code-block-wrapper">
+<pre><code class="language-java">odd.start();
+even.start();
+try {
+    odd.join();   // 主线程在这里等待 odd 线程结束
+    even.join();  // 主线程在这里等待 even 线程结束
+} catch (InterruptedException e) {
+    e.printStackTrace();
+}
+System.out.println("所有线程执行完毕！");
+// 只有 odd 和 even 都结束后才执行到这里</code></pre><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
+</div>
+
+<!-- ===================== Ch5：实训流程 ===================== -->
+<div class="chapter" id="ch5">
+<h2>5. 🌳 实训流程设计</h2>
+
+<table>
+  <tr><th>阶段</th><th>时间</th><th>任务</th><th>产出</th></tr>
+  <tr><td>需求分析</td><td>30min</td><td>阅读本文档第1-3章，理解售票系统业务场景和类结构</td><td>理解3个窗口卖50张票的并发场景</td></tr>
+  <tr><td>编码实现（基础）</td><td>50min</td><td>编写 OddPrinter / EvenPrinter / OddEvenTest</td><td>奇偶交替打印运行成功</td></tr>
+  <tr><td>编码实现（核心）</td><td>60min</td><td>编写 TicketSeller / TicketSystem（不加锁版）</td><td>不加锁版出现重复/负数票</td></tr>
+  <tr><td>编码实现（加锁）</td><td>50min</td><td>编写 TicketSellerLock / TicketSystemLock</td><td>加锁版数据有序递减到0</td></tr>
+  <tr><td>测试验证</td><td>30min</td><td>运行测试用例 TC-01 ~ TC-07，记录并分析输出</td><td>完成测试报告</td></tr>
+  <tr><td>总结提交</td><td>20min</td><td>撰写实训报告，截取运行截图，提交职教云</td><td>实训报告</td></tr>
+</table>
+</div>
+
+<!-- ===================== Ch6：编码实训流程 ===================== -->
+<div class="chapter" id="ch6">
+<h2>6. 💻 编码实训流程</h2>
+
+<div class="step-card" id="ch6-1">
+<h4>步骤1：环境准备</h4>
+<p>打开 IntelliJ IDEA → <strong>File → New → Project</strong>，选择 <strong>Java</strong>，项目名输入 <code>MultiThreadTrain</code>，JDK 选择 17+（推荐 21 LTS），点击 <strong>Finish</strong>。</p>
+<ol>
+  <li><strong>创建包：</strong>在 <code>src</code> 目录上右键 → <strong>New → Package</strong> → 输入 <code>com.train</code></li>
+  <li><strong>确保包结构：</strong>展开 src，应看到 <code>com.train</code> 包（空包，后续将在其中创建所有类）</li>
+  <li><strong>实训涉及以下类：</strong>
+    <ul>
+      <li><code>OddPrinter</code>（继承 Thread，打印奇数）</li>
+      <li><code>EvenPrinter</code>（继承 Thread，打印偶数）</li>
+      <li><code>OddEvenTest</code>（OddPrinter + EvenPrinter 的测试类）</li>
+      <li><code>TicketSeller</code>（实现 Runnable，不加锁售票）</li>
+      <li><code>TicketSystem</code>（不加锁版测试入口）</li>
+      <li><code>TicketSellerLock</code>（实现 Runnable，加锁售票）</li>
+      <li><code>TicketSystemLock</code>（加锁版测试入口）</li>
+    </ul>
+  </li>
+</ol>
+</div>
+
+<div class="step-card" id="ch6-2">
+<h4>步骤2：编写 OddPrinter 和 EvenPrinter（Thread 继承方式）</h4>
+<p>本步骤的目标是掌握 <strong>Thread 继承方式</strong> 创建线程。我们将编写两个类：</p>
+<ul>
+  <li><code>OddPrinter</code> → 打印 1-100 中的奇数（1, 3, 5, ..., 99）</li>
+  <li><code>EvenPrinter</code> → 打印 1-100 中的偶数（2, 4, 6, ..., 100）</li>
+</ul>
+<p><strong>核心思路：</strong>每个类 <code>extends Thread</code>，重写 <code>run()</code> 方法。在 <code>run()</code> 中循环打印指定数字，每次打印后调用 <code>Thread.sleep(10)</code> 休眠 10 毫秒——这会让出 CPU，使两个线程能交替执行。</p>
+<p><strong>关键问题：</strong>为什么没有用锁？因为打印奇数和偶数互不干扰，两个线程操作的是不同的输出，不共享数据，所以不需要同步。这里只用 sleep() 来制造交替效果。</p>
+
+<h5>OddPrinter.java</h5>
+<div class="code-block-wrapper key-code">
+<pre><code class="language-java">package com.train;
+
+/**
+ * 奇数打印线程 —— 继承 Thread 方式
+ * 打印 1-100 中的奇数（1, 3, 5, ..., 99）
+ */
+public class OddPrinter extends Thread {
+    @Override
+    public void run() {
+        for (int i = 1; i <= 100; i += 2) {
+            System.out.println("奇数线程: " + i);
+            try {
+                Thread.sleep(10); // 让线程切换更明显
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            }
+        }
+    }
+}</code></pre><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
+
+<h5>EvenPrinter.java</h5>
+<div class="code-block-wrapper key-code">
+<pre><code class="language-java">package com.train;
+
+/**
+ * 偶数打印线程 —— 继承 Thread 方式
+ * 打印 1-100 中的偶数（2, 4, 6, ..., 100）
+ */
+public class EvenPrinter extends Thread {
+    @Override
+    public void run() {
+        for (int i = 2; i <= 100; i += 2) {
+            System.out.println("偶数线程: " + i);
+            try {
+                Thread.sleep(10);
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            }
+        }
+    }
+}</code></pre><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
+
+<h5>OddEvenTest.java（测试类）</h5>
+<div class="code-block-wrapper key-code">
+<pre><code class="language-java">package com.train;
+
+/**
+ * F01：奇数偶数交替打印测试
+ * 启动 OddPrinter 和 EvenPrinter 两个线程
+ * 观察奇偶交替输出效果
+ */
+public class OddEvenTest {
+    public static void main(String[] args) {
+        OddPrinter odd = new OddPrinter();
+        EvenPrinter even = new EvenPrinter();
+
+        odd.setName("奇数线程");   // 设置线程名称
+        even.setName("偶数线程");
+
+        odd.start();   // 启动奇数线程
+        even.start();  // 启动偶数线程
+
+        // 主线程也参与"比赛"
+        System.out.println("main 线程结束");
+    }
+}</code></pre><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
+
+<div class="idea-tips">
+<h4>💡 验证步骤2：运行 OddEvenTest</h4>
+<p>右键 <code>OddEvenTest.java</code> → <strong>Run</strong>（或按 <kbd>Ctrl+Shift+F10</kbd>）。预期输出类似：</p>
+<pre style="background:#0d1117;color:#7ee787;padding:10px;border-radius:6px;font-size:13px;line-height:1.6;">
+奇数线程: 1
+偶数线程: 2
+奇数线程: 3
+偶数线程: 4
+main 线程结束
+奇数线程: 5
+偶数线程: 6
+...</pre>
+<p><strong>观察重点：</strong>奇偶交叉输出，且 "main 线程结束" 可能出现在中间——证明主线程先于子线程结束。这就是多线程的"并发执行"特点！</p>
+</div>
+</div>
+
+<div class="step-card" id="ch6-3">
+<h4>步骤3：编写不加锁版 TicketSeller（Runnable 方式）</h4>
+<p>本步骤的目标是掌握 <strong>Runnable 接口方式</strong> 创建线程，并观察不加锁时的线程安全问题。</p>
+<ul>
+  <li><strong>为什么用 Runnable 而不是 Thread？</strong>因为 Java 是单继承，如果 TicketSeller 继承了 Thread 就无法继承其他类。更重要的是，Runnable 方式允许多个线程共享同一个 <strong>Runnable 实例</strong>，从而实现数据共享——这正是售票场景需求的：3 个窗口共享同一个票池。</li>
+  <li><strong>不加锁的含义：</strong><code>while (tickets &gt; 0)</code> 检查和 <code>--tickets</code> 减操作不是原子的。多个线程可能同时通过检查，同时执行减操作，导致 <strong>重复票</strong>（同余量出现两次）、<strong>超卖</strong>（卖出超过50张）和 <strong>负数票</strong>。</li>
+  <li><strong>tickets 是实例变量而非静态变量：</strong>3 个线程共享同一个 TicketSeller 对象，所以 tickets 虽然是实例变量，但被 3 个线程共享。如果每次 <code>new Thread(new TicketSeller(), "窗口")</code>，则各自有各自的票池——那就不存在线程安全问题了（但也不符合业务场景）。</li>
+</ul>
+
+<div class="code-block-wrapper key-code">
+<pre><code class="language-java">package com.train;
+
+/**
+ * 售票员 —— 实现 Runnable 方式
+ * 不加锁版本 —— 存在线程安全问题
+ */
+public class TicketSeller implements Runnable {
+    private int tickets = 50; // 共享票池
+
+    @Override
+    public void run() {
+        while (tickets > 0) {
+            // 不加锁 —— 存在线程安全问题
+            System.out.println(Thread.currentThread().getName()
+                + " 卖出一张票，剩余 " + (--tickets));
+            try {
+                Thread.sleep(50); // 休眠 50ms，模拟出票耗时
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            }
+        }
+    }
+}</code></pre><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
+</div>
+
+<div class="step-card" id="ch6-4">
+<h4>步骤4：编写 TicketSystem 测试不加锁版</h4>
+<p>本步骤将 3 个线程（窗口）连接到同一个 TicketSeller 实例上，模拟 3 个窗口共享 50 张票的真实场景。</p>
+<ul>
+  <li><strong>关键设计：</strong><code>TicketSeller seller = new TicketSeller()</code> 只创建 <strong>一个</strong> 售票员实例，3 个 Thread 共享这个实例。这样 tickets 变量就被 3 个线程共享。</li>
+  <li><strong>线程命名：</strong><code>new Thread(seller, "窗口-1")</code> 第二个参数是线程名称，在 TicketSeller 中通过 <code>Thread.currentThread().getName()</code> 获取。</li>
+  <li><strong>运行后预期：</strong>大概率出现重复票号（如"剩余 49"出现两次）或负数票（"剩余 -1"）。如果没出现，说明你的机器 CPU 太快或 sleep() 不够——多运行几次。</li>
+</ul>
+
+<div class="code-block-wrapper key-code">
+<pre><code class="language-java">package com.train;
+
+/**
+ * F02+F04：多窗口售票系统（不加锁版）
+ * 启动 3 个线程，观察线程安全问题
+ */
+public class TicketSystem {
+    public static void main(String[] args) {
+        TicketSeller seller = new TicketSeller();
+
+        // 创建 3 个窗口（线程），共享同一个票池
+        Thread w1 = new Thread(seller, "窗口-1");
+        Thread w2 = new Thread(seller, "窗口-2");
+        Thread w3 = new Thread(seller, "窗口-3");
+
+        w1.start();
+        w2.start();
+        w3.start();
+    }
+}</code></pre><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
+
+<div class="idea-tips">
+<h4>💡 验证步骤4</h4>
+<p>运行 TicketSystem，观察输出中是否出现重复票号（两行"剩余 49"）或负数票（"剩余 -1"）。如果未出现，多运行几次。</p>
+</div>
+</div>
+
+<div class="step-card" id="ch6-5">
+<h4>步骤5：编写加锁版 TicketSellerLock 和 TicketSystemLock</h4>
+<p>本步骤用 <strong>synchronized</strong> 解决线程安全问题。核心思想：把"检查→打印→减票"三步变成 <strong>原子操作</strong>——要么全部执行完，要么一步都不执行，中间不允许其他线程插入。</p>
+<ul>
+  <li><strong>锁对象：</strong><code>synchronized (this)</code> 锁住当前 TicketSellerLock 实例。3 个窗口线程共享同一个实例，所以它们竞争的是同一把锁。</li>
+  <li><strong>注意：</strong><code>break</code> 退出循环写在 synchronized 块 <strong>内部</strong>，否则无法退出循环。</li>
+  <li><strong>sleep() 的位置：</strong><code>Thread.sleep(50)</code> 放在 synchronized 块 <strong>外部</strong>——休眠时不持有锁，其他窗口可以抢到锁继续卖票。如果把 sleep() 放在同步块内部，一个窗口休眠时还握着锁，其他窗口只能干等——性能极差！</li>
+  <li><strong>对比效果：</strong>运行加锁版，输出应恰好 50 行，无重复无负数。</li>
+</ul>
+
+<h5>TicketSellerLock.java（同步代码块）</h5>
+<div class="code-block-wrapper key-code">
+<pre><code class="language-java">package com.train;
+
+/**
+ * 售票员 —— 加锁版本（同步代码块）
+ */
+public class TicketSellerLock implements Runnable {
+    private int tickets = 50;
+
+    @Override
+    public void run() {
+        while (true) {
+            synchronized (this) { // 同步代码块
+                if (tickets <= 0) {
+                    break;        // break 必须在同步块内部
+                }
+                System.out.println(Thread.currentThread().getName()
+                    + " 卖出一张票，剩余 " + (--tickets));
+            }
+            try {
+                Thread.sleep(50); // sleep 在同步块外部
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            }
+        }
+    }
+}</code></pre><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
+
+<h5>TicketSystemLock.java</h5>
+<div class="code-block-wrapper key-code">
+<pre><code class="language-java">package com.train;
+
+/**
+ * F05：多窗口售票系统（加锁版）
+ * 启动 3 个窗口，观察数据一致性
+ */
+public class TicketSystemLock {
+    public static void main(String[] args) {
+        TicketSellerLock seller = new TicketSellerLock();
+
+        Thread w1 = new Thread(seller, "窗口-1");
+        Thread w2 = new Thread(seller, "窗口-2");
+        Thread w3 = new Thread(seller, "窗口-3");
+
+        w1.start();
+        w2.start();
+        w3.start();
+    }
+}</code></pre><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
+
+<div class="idea-tips">
+<h4>💡 验证步骤5</h4>
+<p>运行 TicketSystemLock，输出应恰好 50 行，票数从 49 递减到 0，无重复无负数。</p>
+</div>
+</div>
+
+
+<h3>实训常见错误与排查</h3>
+<table>
+  <tr><th>错误现象</th><th>可能原因</th><th>解决方法</th></tr>
+  <tr><td>未出现重复票 / 负数票</td><td>sleep 时间太短或忘记写 sleep()</td><td>确保每次卖出后 sleep(50)，多运行 2-3 次</td></tr>
+  <tr><td>输出乱码 / 不完整</td><td>IDEA 控制台输出缓冲区不够</td><td>Help → Edit Custom VM Options → 增加 <code>-Deditable.java.test.console=true</code></td></tr>
+  <tr><td>加锁版也出现重复票</td><td>锁对象不是同一个 Runnable 实例</td><td>确保 new Thread(seller, "窗口-x") 使用同一个 seller 对象</td></tr>
+  <tr><td>加锁版只有一个窗口卖票</td><td>sleep() 被写在同步块内部</td><td>把 Thread.sleep() 移出 synchronized 块</td></tr>
+  <tr><td>IllegalThreadStateException</td><td>对已 start() 的线程再次 start()</td><td>每个线程对象只 start() 一次</td></tr>
+  <tr><td>不加锁版卖完 50 张后程序不结束</td><td>while(tickets&gt;0) 检查导致提前退出</td><td>这是正常现象，需要检查 break 逻辑</td></tr>
+</table>
+</div>
+
+<!-- ===================== Ch7：系统测试 ===================== -->
+<div class="chapter" id="ch7">
+<h2>7. 🧪 系统测试步骤</h2>
+
+<h3>测试用例总览</h3>
+<table class="tc-table">
+  <tr><th>编号</th><th>测试名称</th><th>测试类型</th><th>目标</th></tr>
+  <tr><td>TC-01</td><td>OddEvenTest 基础运行</td><td>冒烟测试</td><td>验证两个线程能交替打印奇偶数</td></tr>
+  <tr><td>TC-02</td><td>OddEvenTest 交替性验证</td><td>功能测试</td><td>奇数和偶数交叉出现</td></tr>
+  <tr><td>TC-03</td><td>加锁版 3 次运行一致性</td><td>稳定性测试</td><td>每次运行结果一致</td></tr>
+  <tr><td>TC-04</td><td>无锁版 5 次运行对比</td><td>对比测试</td><td>揭示无锁版每次结果不同（竞态条件）</td></tr>
+  <tr><td>TC-05</td><td>无锁 vs 加锁并排对比</td><td>对比测试</td><td>直观感受混乱 vs 有序</td></tr>
+  <tr><td>TC-06</td><td>sleep 时长对竞态的影响</td><td>探究测试</td><td>理解 sleep 大小如何影响竞争概率</td></tr>
+  <tr><td>TC-07</td><td>锁范围对并发的影响</td><td>探究测试</td><td>理解同步块内/外 sleep 的区别</td></tr>
+</table>
+
+<hr>
+
+<h4>TC-01：OddEvenTest 基础运行（冒烟测试）</h4>
+<p><strong>测试目的：</strong> 验证 OddPrinter 和 EvenPrinter 两个线程能正常启动和运行。</p>
+<p><strong>测试步骤：</strong></p>
+<ol>
+  <li>运行 OddEvenTest</li>
+  <li>观察控制台输出是否包含"奇数线程: 1"、"偶数线程: 2"等</li>
+</ol>
+<p><strong>预期结果：</strong></p>
+<ul>
+  <li>奇数线程输出 1,3,5,...,99（共 50 行）</li>
+  <li>偶数线程输出 2,4,6,...,100（共 50 行）</li>
+  <li>总共输出 100 行</li>
+</ul>
+<p><strong>验收标准：</strong></p>
+<ul>
+  <li>奇数线程和偶数线程都输出了数据 ✅</li>
+  <li>main 线程先结束 ✅</li>
+</ul>
+
+<pre class="terminal"><code><span class="t-prompt">奇数线程: 1</span>
+<span class="t-prompt">偶数线程: 2</span>       ← 交替出现
+<span class="t-prompt">奇数线程: 3</span>
+<span class="t-prompt">偶数线程: 4</span>
+main 线程结束        ← main 先结束
+<span class="t-prompt">奇数线程: 5</span>
+<span class="t-prompt">偶数线程: 6</span>
+...</code></pre>
+
+<hr>
+
+<h4>TC-02：OddEvenTest 交替性验证（功能测试）</h4>
+<p><strong>测试目的：</strong> 验证奇数和偶数是交叉出现，而不是先全部奇数再全部偶数。</p>
+<p><strong>测试步骤：</strong></p>
+<ol>
+  <li>运行 OddEvenTest</li>
+  <li>检查前 20 行输出，确保奇数行和偶数行交替</li>
+</ol>
+<p><strong>预期结果：</strong></p>
+<ul>
+  <li>前 20 行中至少出现 3 次从奇数到偶数的切换</li>
+  <li>没有"连续 10 行全是奇数"或"连续 10 行全是偶数"</li>
+</ul>
+<p><strong>验收标准：</strong></p>
+<ul>
+  <li>奇偶线程交替输出，而非先奇后偶 ✅</li>
+  <li>sleep(10) 明显影响调度顺序 ✅</li>
+</ul>
+
+<hr>
+
+<h4>TC-03：加锁版 3 次运行一致性（稳定性测试）</h4>
+<p><strong>测试目的：</strong> 验证加锁版多次运行结果一致。</p>
+<p><strong>测试步骤：</strong></p>
+<ol>
+  <li>连续运行 TicketSystemLock 3 次</li>
+  <li>每次记录总行数</li>
+</ol>
+<p><strong>预期结果：</strong></p>
+<ul>
+  <li>3 次运行结果一致（总行数 = 50）</li>
+  <li>票数递减顺序可能不同，但最终票数 = 0</li>
+</ul>
+<p><strong>验收标准：</strong></p>
+<ul>
+  <li>3 次运行均无异常 ✅</li>
+</ul>
+
+<hr>
+
+<h4>TC-04：无锁版 5 次运行对比（对比测试）</h4>
+<p><strong>测试目的：</strong> 运行不加锁版 TicketSystem 5 次，观察每次输出的差异，<strong>直观感受"竞态条件导致结果不稳定"</strong>。</p>
+<p><strong>测试步骤：</strong></p>
+<ol>
+  <li>连续运行 TicketSystem 5 次</li>
+  <li>每次记录：总行数、是否出现重复票、是否出现负数票、哪几个窗口交叉卖票</li>
+  <li>将 5 次结果填入下表</li>
+</ol>
+<p><strong>预期结果：</strong></p>
+<ul>
+  <li>5 次运行结果<strong>各不相同</strong>——这就是竞态条件的典型特征</li>
+  <li>至少 3 次出现重复票或负数票（sleep(50) 下）</li>
+  <li>各窗口的卖票顺序每次随机</li>
+</ul>
+<table>
+  <tr><th>运行次数</th><th>总行数</th><th>是否出现重复票</th><th>是否出现负数票</th><th>卖票窗口顺序</th></tr>
+  <tr><td>第 1 次</td><td></td><td>□ 是 / □ 否</td><td>□ 是 / □ 否</td><td></td></tr>
+  <tr><td>第 2 次</td><td></td><td>□ 是 / □ 否</td><td>□ 是 / □ 否</td><td></td></tr>
+  <tr><td>第 3 次</td><td></td><td>□ 是 / □ 否</td><td>□ 是 / □ 否</td><td></td></tr>
+  <tr><td>第 4 次</td><td></td><td>□ 是 / □ 否</td><td>□ 是 / □ 否</td><td></td></tr>
+  <tr><td>第 5 次</td><td></td><td>□ 是 / □ 否</td><td>□ 是 / □ 否</td><td></td></tr>
+</table>
+<p><strong>验收标准：</strong></p>
+<ul>
+  <li>记录完整 5 次数据 ✅</li>
+  <li>能识别出至少一次重复/负数票 ✅</li>
+  <li>理解"不加锁 = 每次结果不可预测" ✅</li>
+</ul>
+
+<hr>
+
+<h4>TC-05：无锁版 vs 加锁版并排对比（对比测试）</h4>
+<p><strong>测试目的：</strong> 将 TicketSystem（无锁）和 TicketSystemLock（加锁）的输出<strong>同时运行并排对比</strong>，让学生一眼看出区别。</p>
+<p><strong>测试步骤：</strong></p>
+<ol>
+  <li>在 IDEA 中同时打开 TicketSystem 和 TicketSystemLock</li>
+  <li>分别运行左右两侧，截取控制台输出</li>
+  <li>将两张截图拼在一起（或分别截图后对比）</li>
+  <li>标注无锁版中的重复票/负数票位置</li>
+</ol>
+<p><strong>预期结果：</strong></p>
+<ul>
+  <li><strong>无锁版（左）：</strong> 输出行数超过 50，有重复票号、负数票，窗口顺序混乱</li>
+  <li><strong>加锁版（右）：</strong> 输出恰好 50 行，票号从 49→0 严格递减，各窗口轮流卖出</li>
+</ul>
+<pre class="terminal"><code>=== 对比示例 ===
+
+【无锁版 — 混乱、重复、负数】      【加锁版 — 有序、精确、安全】
+窗口-1 卖出: 50                    窗口-2 卖出: 50
+窗口-2 卖出: 49                    窗口-1 卖出: 49
+窗口-1 卖出: 48        ← 正常     窗口-3 卖出: 48
+窗口-3 卖出: 48        ← 重复！   窗口-2 卖出: 47
+窗口-2 卖出: 47                    窗口-1 卖出: 46
+窗口-1 卖出: 46        ← 窗口抢    窗口-3 卖出: 45
+窗口-3 卖出: -3        ← 负数！   ...（严格递减至 0）
+...</code></pre>
+<p><strong>验收标准：</strong></p>
+<ul>
+  <li>两张截图清晰并排 ✅</li>
+  <li>标注了重复票/负数票位置 ✅</li>
+  <li>对比说明 ≥ 50 字（写在实训报告中） ✅</li>
+</ul>
+
+<hr>
+
+<h4>TC-06：sleep 时长对竞态的影响（探究测试）</h4>
+<p><strong>测试目的：</strong> 修改 <code>Thread.sleep(50)</code> 的值，观察 sleep 时间长短如何影响无锁版出现重复/负数票的概率。</p>
+<p><strong>测试步骤：</strong></p>
+<ol>
+  <li>在 TicketSeller.java 中将 <code>Thread.sleep(50)</code> 分别改为：<code>sleep(5)</code>、<code>sleep(20)</code>、<code>sleep(100)</code>、<code>sleep(500)</code></li>
+  <li>每个值运行 3 次，统计出现重复/负数票的次数</li>
+  <li>修改后记得改回 sleep(50) 或使用版本管理恢复</li>
+</ol>
+<p><strong>预期结果：</strong></p>
+<ul>
+  <li><strong>sleep(5)：</strong> 竞争极密集，几乎每次都出现大量重复/负数</li>
+  <li><strong>sleep(20)：</strong> 竞争较密，大概率出现重复/负数</li>
+  <li><strong>sleep(50)：</strong> 适中，较大概率出现（约 60~80%）</li>
+  <li><strong>sleep(100)：</strong> 竞争减少，偶尔出现</li>
+  <li><strong>sleep(500)：</strong> 几乎不出现重复/负数（一个线程卖完一张→睡500ms→其他线程才抢到）</li>
+</ul>
+<table>
+  <tr><th>sleep 值</th><th>运行 1</th><th>运行 2</th><th>运行 3</th><th>出现次数 / 3</th></tr>
+  <tr><td>5 ms</td><td></td><td></td><td></td><td>/ 3</td></tr>
+  <tr><td>20 ms</td><td></td><td></td><td></td><td>/ 3</td></tr>
+  <tr><td>50 ms</td><td></td><td></td><td></td><td>/ 3</td></tr>
+  <tr><td>100 ms</td><td></td><td></td><td></td><td>/ 3</td></tr>
+  <tr><td>500 ms</td><td></td><td></td><td></td><td>/ 3</td></tr>
+</table>
+<p><strong>思考题：</strong> sleep 越大，为什么反而越"安全"？这能说明无锁版在高并发下没问题吗？</p>
+<p><strong>验收标准：</strong></p>
+<ul>
+  <li>至少测试了 3 个不同的 sleep 值 ✅</li>
+  <li>表格记录完整 ✅</li>
+  <li>思考题写在了实训报告中 ✅</li>
+</ul>
+
+<hr>
+
+<h4>TC-07：锁范围对并发的影响（探究测试）</h4>
+<p><strong>测试目的：</strong> 理解 <code>synchronized</code> 同步块的<strong>范围</strong>对并发性能的影响——如果把 <code>Thread.sleep()</code> 放在同步块内部，会怎样？</p>
+<p><strong>测试步骤：</strong></p>
+<ol>
+  <li>复制 TicketSellerLock.java 为 TicketSellerLockBad.java</li>
+  <li>将代码改成：<code>synchronized (this) { --tickets; Thread.sleep(50); }</code>（sleep 在同步块内部）</li>
+  <li>运行修改版 3 次，观察输出特征</li>
+  <li>对比原版（sleep 在同步块外部）与修改版的区别</li>
+  <li>改完后记得删除或注释 TicketSellerLockBad</li>
+</ol>
+<pre class="terminal"><code>// 错误示范：sleep 在同步块内部
+public void run() {
+    while (true) {
+        synchronized (this) {
+            if (tickets &lt;= 0) break;
+            System.out.println(Thread.currentThread().getName() + " 卖出: " + tickets--);
+            Thread.sleep(50);  // ❌ 锁内休眠——持有锁时睡觉，其他线程无法抢锁
+        }
+    }
+}</code></pre>
+<p><strong>预期结果：</strong></p>
+<ul>
+  <li><strong>修改版（sleep 在锁内）：</strong> 仅 1 个窗口在卖票（如"窗口-1"卖出全部 50 张），其他窗口几乎没机会</li>
+  <li><strong>原版（sleep 在锁外）：</strong> 3 个窗口轮流卖票</li>
+</ul>
+<p><strong>验收标准：</strong></p>
+<ul>
+  <li>理解了"锁范围越小越好"的原则 ✅</li>
+  <li>在实训报告中解释了锁内/锁外 sleep 的区别 ✅</li>
+  <li>没有将修改版提交到作业 ✅</li>
+</ul>
+
+<hr>
+
+<!-- ===================== Ch8：进阶训练 ===================== -->
+<div class="chapter" id="ch8">
+<h2>8. 🚀 进阶训练</h2>
+
+<div class="idea-tips">
+<h4>💡 本环节说明</h4>
+<p>进阶训练为<strong>选做</strong>内容，完成者可获加分。如果你已完成基础部分并有余力，建议挑战以下题目，进一步巩固对多线程并发的理解。</p>
+</div>
+
+<h3>题目一：使用 Lock 接口替代 synchronized</h3>
+<p>JDK 5 引入了 <code>java.util.concurrent.locks.Lock</code> 接口，提供了比 <code>synchronized</code> 更灵活的锁操作。请将 TicketSellerLock 中的 <code>synchronized</code> 改为 <code>ReentrantLock</code> 实现。</p>
+<p><strong>要求：</strong></p>
+<ul>
+  <li>创建 TicketSellerReentrantLock.java，复制 TicketSellerLock.java 内容</li>
+  <li>将 <code>synchronized (this) { ... }</code> 替换为 <code>lock.lock() / lock.unlock()</code></li>
+  <li>创建一个对应的测试类 TicketSystemLockTest 验证结果</li>
+</ul>
+<pre class="code-block"><span class="cmt">// 提示代码框架</span>
+<span class="kw">import</span> java.util.concurrent.locks.ReentrantLock;
+<span class="kw">import</span> java.util.concurrent.locks.Lock;
+
+<span class="kw">public class</span> TicketSellerReentrantLock <span class="kw">implements</span> Runnable {
+    <span class="kw">private int</span> tickets = <span class="num">50</span>;
+    <span class="kw">private final</span> Lock lock = <span class="kw">new</span> ReentrantLock();  <span class="cmt">// 创建锁对象</span>
+
+    <span class="atn">@Override</span>
+    <span class="kw">public void</span> run() {
+        <span class="kw">while</span> (<span class="kw">true</span>) {
+            lock.lock();              <span class="cmt">// 加锁</span>
+            <span class="kw">try</span> {
+                <span class="kw">if</span> (tickets &lt;= <span class="num">0</span>) <span class="kw">break</span>;
+                System.out.println(Thread.currentThread().getName()
+                    + <span class="str">" 卖出: "</span> + tickets--);
+            } <span class="kw">finally</span> {
+                lock.unlock();        <span class="cmt">// ⚠ 必须在 finally 中解锁</span>
+            }
+            Thread.sleep(<span class="num">50</span>);      <span class="cmt">// sleep 在锁外部</span>
+        }
+    }
+}</code></pre>
+<div class="idea-tips">
+<h4>🤔 思考：synchronized vs Lock</h4>
+<ul>
+  <li><code>synchronized</code> 是 Java 关键字，使用简单；Lock 是接口，功能更丰富</li>
+  <li>Lock 支持<strong>尝试获取锁</strong>（<code>tryLock()</code>）、<strong>超时获取</strong>等 synchronized 不具备的特性</li>
+  <li>Lock 必须手动释放，<code>unlock()</code> 必须写在 <code>finally</code> 块中</li>
+  <li>面试常问：synchronized 和 ReentrantLock 的区别？</li>
+</ul>
+</div>
+
+<h3>题目二：使用 AtomicInteger 实现无锁计数器</h3>
+<p><code>java.util.concurrent.atomic</code> 包提供了原子类（如 <code>AtomicInteger</code>），利用 CAS（Compare-And-Swap）机制实现<strong>无锁的线程安全</strong>。请用 <code>AtomicInteger</code> 改造无锁版 TicketSeller。</p>
+<p><strong>要求：</strong></p>
+<ul>
+  <li>创建 TicketSellerAtomic.java，将 <code>private int tickets</code> 改为 <code>private AtomicInteger tickets</code></li>
+  <li>使用 <code>getAndDecrement()</code> 代替 <code>tickets--</code></li>
+  <li>创建一个对应的测试类 TicketSystemAtomic 验证结果</li>
+  <li><strong>注意：</strong> AtomicInteger 只是保证了<strong>票数递减</strong>操作的原子性，但"判断 → 递减 → 输出"整体仍需同步；观察 3 次运行是否能杜绝重复票，思考为什么</li>
+</ul>
+<pre class="code-block"><span class="cmt">// 提示代码框架</span>
+<span class="kw">import</span> java.util.concurrent.atomic.AtomicInteger;
+
+<span class="kw">public class</span> TicketSellerAtomic <span class="kw">implements</span> Runnable {
+    <span class="kw">private final</span> AtomicInteger tickets = <span class="kw">new</span> AtomicInteger(<span class="num">50</span>);
+
+    <span class="atn">@Override</span>
+    <span class="kw">public void</span> run() {
+        <span class="kw">while</span> (<span class="kw">true</span>) {
+            <span class="kw">int</span> current = tickets.getAndDecrement();  <span class="cmt">// 原子递减，返回旧值</span>
+            <span class="kw">if</span> (current &lt;= <span class="num">0</span>) <span class="kw">break</span>;
+            System.out.println(Thread.currentThread().getName()
+                + <span class="str">" 卖出: "</span> + current);
+            Thread.sleep(<span class="num">50</span>);
+        }
+    }
+}</code></pre>
+<div class="idea-tips">
+<h4>🤔 思考：AtomicInteger 能完全替代锁吗？</h4>
+<ul>
+  <li><code>AtomicInteger</code> 保证 <code>getAndDecrement()</code> 这一行是原子的</li>
+  <li>但从"判断是否 ≤0"到"输出"之间仍有时间窗口——可能多个线程同时判断 current&gt;0 然后都打印</li>
+  <li>所以 <code>AtomicInteger</code> 在这里<strong>不能完全避免重复票</strong>！只有加锁才能保证"检查-修改"的原子性</li>
+</ul>
+</div>
+
+<h3>题目三：生产者-消费者模型（BlockingQueue）</h3>
+<p>使用 <code>BlockingQueue</code> 实现一个经典的"生产者-消费者"模型，这是多线程编程中最常用的设计模式之一。</p>
+<p><strong>要求：</strong></p>
+<ul>
+  <li>创建一个生产者线程（Producer），每 200ms 生产一个"票"放入队列</li>
+  <li>创建 2 个消费者线程（Consumer），从队列中取出并消费"票"</li>
+  <li>使用 <code>ArrayBlockingQueue</code> 或 <code>LinkedBlockingQueue</code></li>
+  <li>生产者共生产 30 张票后停止</li>
+  <li>输出格式如下</li>
+</ul>
+<pre class="code-block"><span class="kw">import</span> java.util.concurrent.ArrayBlockingQueue;
+<span class="kw">import</span> java.util.concurrent.BlockingQueue;
+
+<span class="kw">public class</span> ProducerConsumerDemo {
+    <span class="kw">public static void</span> main(String[] args) <span class="kw">throws</span> InterruptedException {
+        BlockingQueue&lt;Integer&gt; queue = <span class="kw">new</span> ArrayBlockingQueue&lt;&gt;(<span class="num">5</span>);
+
+        Thread producer = <span class="kw">new</span> Thread(() -&gt; {
+            <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">1</span>; i &lt;= <span class="num">30</span>; i++) {
+                queue.put(i);                          <span class="cmt">// 队列满时自动等待</span>
+                System.out.println(<span class="str">"生产: "</span> + i);
+                Thread.sleep(<span class="num">200</span>);
+            }
+        }, <span class="str">"生产者"</span>);
+
+        <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">1</span>; i &lt;= <span class="num">2</span>; i++) {
+            <span class="kw">new</span> Thread(() -&gt; {
+                <span class="kw">while</span> (<span class="kw">true</span>) {
+                    <span class="kw">try</span> {
+                        Integer ticket = queue.take();  <span class="cmt">// 队列空时自动等待</span>
+                        System.out.println(Thread.currentThread().getName()
+                            + <span class="str">" 消费: "</span> + ticket);
+                    } <span class="kw">catch</span> (InterruptedException e) {
+                        <span class="kw">break</span>;
+                    }
+                }
+            }, <span class="str">"消费者-"</span> + i).start();
+        }
+
+        producer.start();
+    }
+}</code></pre>
+<p><strong>预期输出（节选）：</strong></p>
+<pre class="terminal"><code>生产: 1
+消费者-1 消费: 1
+生产: 2
+消费者-2 消费: 2
+生产: 3
+消费者-1 消费: 3
+...</code></pre>
+<div class="idea-tips">
+<h4>🤔 思考：BlockingQueue 的好处</h4>
+<ul>
+  <li><code>put()</code> 和 <code>take()</code> 内置了<strong>等待-通知机制</strong>，无需手动 <code>wait() / notify()</code></li>
+  <li>无需自己写 synchronized 就能实现线程安全的消费者-生产者</li>
+  <li>代码比手动实现 wait/notify 简洁且不易出错</li>
+  <li>这是 Java 并发库中最实用的工具类之一，面试和工作中非常常见</li>
+</ul>
+</div>
+
+</div>
+
+<!-- ===================== Ch9：提交要求 ===================== -->
+<div class="chapter" id="ch9">
+<h2>9. 📝 提交要求</h2>
+
+<h3>提交说明</h3>
+<p>按实训报告模板填写，提交至职教云。</p>
+<ul>
+  <li><strong>提交时间：</strong> 当天 23:59 之前</li>
+  <li><strong>提交格式：</strong> <code>{学号}_{姓名}_实训12.docx</code> 或 <code>{学号}_{姓名}_实训12.pdf</code></li>
+  <li><strong>提交内容：</strong> 仅提交实训报告（Word / PDF），无需提交源文件</li>
+</ul>
+
+<h3>实训报告应包含以下内容</h3>
+<table>
+  <tr><th>章节</th><th>内容要求</th><th>建议篇幅</th></tr>
+  <tr><td>一、项目概述与需求分析</td><td>说明多线程售票系统的业务场景（3个窗口同时卖50张票）、功能需求（奇偶打印、不加锁售票、加锁售票）及设计思路</td><td>300~500字</td></tr>
+  <tr><td>二、类设计与UML类图</td><td>展示 OddPrinter、EvenPrinter、TicketSeller、TicketSellerLock 的类结构</td><td>1页</td></tr>
+  <tr><td>三、核心代码片段</td><td>① Thread 继承方式 ② Runnable 实现 ③ synchronized 同步块 ④ 不加锁 vs 加锁对比思路</td><td>3~5段</td></tr>
+  <tr><td>四、运行结果验证</td><td>运行 TestSystem 的控制台截图，至少展示以下 4 个功能：① 奇数偶数交替输出 ② 不加锁售票（出现重复/负数票）③ 加锁售票（票数有序递减 50→0）④ 无锁版 5 次运行对比表 ⑤ 无锁 vs 加锁并排对比截图 ⑥ sleep 影响分析表</td><td>4~6张截图</td></tr>
+  <tr><td>五、探究测试分析</td><td>TC-06（sleep 时长影响）和 TC-07（锁范围影响）的记录表格和分析结论</td><td>1~2页</td></tr>
+  <tr><td>六、实训总结与心得体会</td><td>重点阐述对以下内容的理解：① Thread 与 Runnable 两种方式的区别和使用场景 ② synchronized 解决线程安全问题的原理 ③ sleep() 在竞态条件中的影响 ④ 同步代码块与同步方法的区别</td><td>400~600字</td></tr>
+</table>
+
+<h3>自查清单</h3>
+<table>
+  <tr><th>检查项</th><th>要求</th><th>通过</th></tr>
+  <tr><td>项目编译无错误</td><td>IDEA 无红色波浪线</td><td>□</td></tr>
+  <tr><td>OddEvenTest 可运行</td><td>输出奇数和偶数</td><td>□</td></tr>
+  <tr><td>TicketSystem 可运行</td><td>输出不加锁售票记录（含异常）</td><td>□</td></tr>
+  <tr><td>能截到重复票或负数票</td><td>至少在截图中出现</td><td>□</td></tr>
+  <tr><td>TicketSystemLock 可运行</td><td>输出加锁售票记录（有序递减）</td><td>□</td></tr>
+  <tr><td>加锁版最终剩余 = 0</td><td>截图最后一行</td><td>□</td></tr>
+  <tr><td>包名统一为 com.train</td><td>所有文件在 com.train 下</td><td>□</td></tr>
+  <tr><td>代码有中文注释</td><td>关键代码有 // 注释</td><td>□</td></tr>
+  <tr><td>截图清晰可读</td><td>字体不小于 12px</td><td>□</td></tr>
+  <tr><td>对比说明字数达标</td><td>≥ 50 字</td><td>□</td></tr>
+</table>
+
+<h3>提交方式</h3>
+<ul>
+  <li>将实训报告命名为 {学号}_{姓名}_实训12.docx（或 .pdf）</li>
+  <li>提交到职教平台「实训12」作业入口</li>
+  <li>截止时间：<strong>当天 23:59</strong></li>
+</ul>
+</div>
+
+</div>
+
+<script>
+// ===== TOC 切换 =====
+function toggleToc() {
+  var sidebar = document.getElementById('sidebar');
+  var overlay = document.getElementById('overlay');
+  sidebar.classList.toggle('open');
+  overlay.classList.toggle('show');
+}
+
+// ===== 点击遮罩关闭侧边栏 =====
+document.getElementById('overlay').addEventListener('click', function() {
+  document.getElementById('sidebar').classList.remove('open');
+  this.classList.remove('show');
+});
+
+// ===== Mermaid 初始化 =====
+try { mermaid.initialize({
+  startOnLoad: true,
+  theme: 'default',
+  flowchart: { useMaxWidth: true, htmlLabels: true },
+  sequence: { useMaxWidth: true }
+}); } catch(e) { console.warn('Mermaid init error:', e); }
+
+// ===== 行级悬停解析弹窗 =====
+try {
+  console.log('[Annotations] runAnnotations() 开始执行');
+  runAnnotations();
+  console.log('[Annotations] runAnnotations() 执行完成');
+  console.log('[Annotations] .hinted-line 元素数量: ' + document.querySelectorAll('.hinted-line').length);
+} catch(e) { console.warn('runAnnotations error:', e); }
+
+// ===== 代码复制按钮 =====
+function copyCode(btn) {
+  var wrapper = btn.closest('.code-block-wrapper') || btn.parentNode;
+  var text = wrapper.dataset.originalCode || '';
+  if (!text) {
+    var pre = wrapper.querySelector('pre');
+    if (pre) text = pre.textContent;
+  }
+  navigator.clipboard.writeText(text).then(function() {
+    btn.textContent = '✅ 已复制';
+    btn.classList.add('copied');
+    setTimeout(function() {
+      btn.textContent = '📋 复制';
+      btn.classList.remove('copied');
+    }, 2000);
+  }).catch(function() {
+    btn.textContent = '❌ 失败';
+    setTimeout(function() {
+      btn.textContent = '📋 复制';
+    }, 2000);
+  });
+}
+
+// ===== SVG 放大/平移（弹窗模式） =====
+(function() {
+  var containers = document.querySelectorAll('.diagram-canvas');
+  var overlayEl = document.getElementById('dgmOverlay');
+
+  if (!overlayEl) {
+    overlayEl = document.createElement('div');
+    overlayEl.id = 'dgmOverlay';
+    overlayEl.className = 'dgm-overlay';
+    overlayEl.innerHTML =
+      '<div class="dgm-modal">' +
+      '  <div class="dgm-modal-header">' +
+      '    <span class="dgm-title">🔍 放大查看</span>' +
+      '    <div class="dgm-toolbar">' +
+      '      <button id="dgmZoomIn">➕</button>' +
+      '      <span class="dgm-zoom-info" id="dgmZoomInfo">100%</span>' +
+      '      <button id="dgmZoomOut">➖</button>' +
+      '      <button class="dgm-reset" id="dgmReset">↺ 重置</button>' +
+      '      <button class="dgm-close-btn" id="dgmClose">✕</button>' +
+      '    </div>' +
+      '  </div>' +
+      '  <div class="dgm-body" id="dgmBody"></div>' +
+      '</div>';
+    document.body.appendChild(overlayEl);
+  }
+
+  var bodyEl = document.getElementById('dgmBody');
+var zoomInfo = document.getElementById('dgmZoomInfo');
+var currentSvg = null;
+var currentPanZoom = null;
+var zoomLevel = 1;
+
+function updateZoom() {
+zoomLevel = Math.max(0.25, Math.min(4, zoomLevel));
+zoomInfo.textContent = Math.round(zoomLevel * 100) + '%';
+if (currentPanZoom) {
+  var s = zoomLevel;
+  currentPanZoom.zoom(s);
+  var sizes = currentPanZoom.getSizes();
+  var cx = sizes.width / 2;
+  var cy = sizes.height / 2;
+  currentPanZoom.pan({ x: -(cx * s - cx), y: -(cy * s - cy) });
+}
+}
+
+containers.forEach(function(container, i) {
+  container.addEventListener('click', function() {
+    var svg = this.querySelector('svg');
+    if (!svg) return;
+    var clone = svg.cloneNode(true);
+    // 完全移除显式宽高，让 SVG 用 viewBox + CSS 适应弹窗容器
+    clone.removeAttribute('width');
+    clone.removeAttribute('height');
+    // 清除任何可能影响布局的内联样式
+    clone.style.width = '';
+    clone.style.height = '';
+    clone.style.maxWidth = '';
+    clone.style.maxHeight = '';
+    bodyEl.innerHTML = '';
+    bodyEl.appendChild(clone);
+    overlayEl.classList.add('open');
+    // 等动画帧完成布局后，再初始化 svg-pan-zoom
+    requestAnimationFrame(function() {
+      requestAnimationFrame(function() {
+        setTimeout(function() {
+          if (currentPanZoom) currentPanZoom.destroy();
+          var newSvg = bodyEl.querySelector('svg');
+          if (!newSvg) return;
+          currentSvg = newSvg;
+          try {
+            currentPanZoom = svgPanZoom(newSvg, {
+              zoomEnabled: true,
+              controlIconsEnabled: false,
+              fit: true,
+              center: true,
+              minZoom: 0.25,
+              maxZoom: 4
+            });
+            // 显式触发 fit + center，确保首次打开即看到完整画布
+            currentPanZoom.fit();
+            currentPanZoom.center();
+            zoomLevel = 1;
+            zoomInfo.textContent = '100%';
+          } catch (e) {
+            console.warn('svg-pan-zoom init failed:', e);
+          }
+        }, 100);
+      });
+    });
+    });
+  });
+
+  document.getElementById('dgmZoomIn').addEventListener('click', function() {
+    zoomLevel = Math.min(4, zoomLevel + 0.25);
+    updateZoom();
+  });
+  document.getElementById('dgmZoomOut').addEventListener('click', function() {
+    zoomLevel = Math.max(0.25, zoomLevel - 0.25);
+    updateZoom();
+  });
+  document.getElementById('dgmReset').addEventListener('click', function() {
+    if (currentPanZoom) {
+      currentPanZoom.fit();
+      currentPanZoom.center();
+      zoomLevel = 1;
+      zoomInfo.textContent = '100%';
+    }
+  });
+  document.getElementById('dgmClose').addEventListener('click', function() {
+    overlayEl.classList.remove('open');
+    if (currentPanZoom) { currentPanZoom.destroy(); currentPanZoom = null; }
+  });
+  overlayEl.addEventListener('click', function(e) {
+    if (e.target === overlayEl) {
+      overlayEl.classList.remove('open');
+      if (currentPanZoom) { currentPanZoom.destroy(); currentPanZoom = null; }
+    }
+  });
+})();
+</script>
+
+</body>
+</html>

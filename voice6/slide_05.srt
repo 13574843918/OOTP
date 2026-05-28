@@ -1,0 +1,12 @@
+{"type": "SentenceBoundary", "offset": 1000000, "duration": 56000000, "text": "\u8fdb\u5165\u7b2c\u4e00\u4e2a\u77e5\u8bc6\u70b9\uff1a\u5f02\u5e38\u5206\u7c7b\uff0c\u53d7\u68c0\u5f02\u5e38\u548c\u8fd0\u884c\u65f6\u5f02\u5e38\u3002"}
+{"type": "SentenceBoundary", "offset": 56500000, "duration": 29500000, "text": "Java\u7684\u5f02\u5e38\u5206\u4e3a\u4e24\u5927\u9635\u8425\u3002"}
+{"type": "SentenceBoundary", "offset": 86000000, "duration": 51375000, "text": "\u53d7\u68c0\u5f02\u5e38\u7ee7\u627fException\uff0c\u4f46\u4e0d\u5305\u62ecRuntimeException\u3002"}
+{"type": "SentenceBoundary", "offset": 137375000, "duration": 57250000, "text": "\u5b83\u7684\u7279\u70b9\u662f\u7f16\u8bd1\u5668\u5f3a\u5236\u5904\u7406\uff0c\u65b9\u6cd5\u7b7e\u540d\u5fc5\u987b\u7528throws\u58f0\u660e\u3002"}
+{"type": "SentenceBoundary", "offset": 194625000, "duration": 66750000, "text": "\u8fd0\u884c\u65f6\u5f02\u5e38\u7ee7\u627fRuntimeException\uff0c\u8c03\u7528\u65b9\u53ef\u9009\u5904\u7406\uff0c\u7f16\u8bd1\u65f6\u4e0d\u68c0\u67e5\u3002"}
+{"type": "SentenceBoundary", "offset": 261375000, "duration": 19000000, "text": "\u90a3\u4e48\u5982\u4f55\u9009\u62e9\u5462\uff1f"}
+{"type": "SentenceBoundary", "offset": 280375000, "duration": 17750000, "text": "\u8bb0\u4f4f\u8fd9\u4e2a\u539f\u5219\u3002"}
+{"type": "SentenceBoundary", "offset": 298125000, "duration": 48875000, "text": "\u5916\u90e8\u56e0\u7d20\u5bfc\u81f4\u7684\u3001\u4e1a\u52a1\u53ef\u6062\u590d\u7684\u60c5\u51b5\uff0c\u7528\u53d7\u68c0\u5f02\u5e38\u3002"}
+{"type": "SentenceBoundary", "offset": 347000000, "duration": 45125000, "text": "\u7f16\u7a0b\u9519\u8bef\u3001\u4e0d\u53ef\u6062\u590d\u7684\u60c5\u51b5\uff0c\u7528\u8fd0\u884c\u65f6\u5f02\u5e38\u3002"}
+{"type": "SentenceBoundary", "offset": 392125000, "duration": 60500000, "text": "\u770b\u4ee3\u7801\u793a\u4f8b\uff0cwithdraw\u65b9\u6cd5\u629b\u51fa\u53d7\u68c0\u5f02\u5e38InsufficientBalanceException\u3002"}
+{"type": "SentenceBoundary", "offset": 452625000, "duration": 51000000, "text": "deposit\u65b9\u6cd5\u629b\u51fa\u8fd0\u884c\u65f6\u5f02\u5e38IllegalArgumentException\u3002"}
+{"type": "SentenceBoundary", "offset": 503625000, "duration": 67750000, "text": "\u6613\u9519\u70b9\u8981\u7279\u522b\u6ce8\u610f\uff1a\u628a\u8be5\u53d7\u68c0\u7684\u505a\u6210\u8fd0\u884c\u65f6\uff0c\u8c03\u7528\u65b9\u5c31\u4e0d\u77e5\u9053\u8981\u5904\u7406\u4e86\u3002"}

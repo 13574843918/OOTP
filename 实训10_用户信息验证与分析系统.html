@@ -1,0 +1,1531 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>实训 10：用户信息验证与分析系统 —— 完整指导手册</title>
+<!-- ===== Mermaid 图表渲染库 + svg-pan-zoom ===== -->
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/svg-pan-zoom@3.6.1/dist/svg-pan-zoom.min.js"></script>
+<!-- ===== highlight.js 代码语法高亮 ===== -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<style>
+  :root {
+    --primary: #0d9488;
+    --primary-dark: #115e59;
+    --primary-light: #5ee4ad;
+    --bg: #ffffff;
+    --card: #ffffff;
+    --text: #0f172a;
+    --text-muted: #334155;
+    --border: #cbd5e1;
+    --accent-green: #16a34a;
+    --accent-yellow: #ca8a04;
+    --accent-red: #dc2626;
+    --accent-teal: #0d9488;
+    --code-bg: #0f172a;
+    --code-bg-alt: #1e293b;
+    --shadow-sm: 0 1px 4px rgba(0,0,0,.08);
+    --shadow-md: 0 4px 16px rgba(0,0,0,.10);
+    --radius: 10px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.8;
+    font-size: 15px;
+  }
+  .top-nav { position: sticky; top: 0; z-index: 100; background: linear-gradient(135deg, #115e59, #0d9488); color: #fff; padding: 12px 24px; display: flex; align-items: center; gap: 16px; box-shadow: 0 2px 12px rgba(13,148,136,.35); }
+  .top-nav h1 { font-size: 18px; font-weight: 600; flex: 1; }
+  .top-nav .badge { background: rgba(255,255,255,.2); padding: 4px 12px; border-radius: 20px; font-size: 13px; }
+  .toc-toggle { background: rgba(255,255,255,.15); border: none; color: #fff; padding: 6px 14px; border-radius: 6px; cursor: pointer; font-size: 14px; }
+  .toc-toggle:hover { background: rgba(255,255,255,.25); }
+  .sidebar { position: fixed; left: -320px; top: 56px; bottom: 0; width: 300px; background: var(--card); border-right: 1px solid var(--border); overflow-y: auto; transition: left .3s; z-index: 90; padding: 16px 0; }
+  .sidebar.open { left: 0; }
+  .sidebar .toc-title { font-size: 13px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; padding: 8px 20px; }
+  .sidebar a { display: block; padding: 6px 20px; color: var(--text); text-decoration: none; font-size: 14px; border-left: 3px solid transparent; transition: all .15s; }
+  .sidebar a:hover { background: #f1f5f9; color: var(--primary); }
+  .sidebar a.l2 { padding-left: 36px; font-size: 13px; }
+  .sidebar a.active { color: var(--primary); border-left-color: var(--primary); background: #f0fdfa; font-weight: 500; }
+  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.3); z-index: 89; display: none; }
+  .overlay.show { display: block; }
+  .container { max-width: 900px; margin: 0 auto; padding: 24px 20px 60px; }
+  .cover { text-align: center; padding: 40px 20px; background: linear-gradient(135deg, #0f766e, #0d9488); color: #fff; border-radius: 16px; margin-bottom: 32px; box-shadow: 0 8px 30px rgba(13,148,136,.25); }
+  .cover h2 { font-size: 28px; margin-bottom: 8px; }
+  .cover .subtitle { font-size: 16px; opacity: .85; margin-bottom: 20px; }
+  .cover .info-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .cover .info-item { background: rgba(255,255,255,.12); padding: 6px 16px; border-radius: 20px; font-size: 13px; }
+  .chapter { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow-sm); padding: 28px 32px; margin-bottom: 24px; }
+  .chapter h2 { font-size: 22px; color: var(--primary-dark); margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid var(--primary-light); }
+  .chapter h3 { font-size: 18px; color: var(--text); margin: 20px 0 12px; }
+  .chapter h4 { font-size: 16px; color: var(--text); margin: 16px 0 8px; }
+  .chapter h5 { font-size: 15px; color: var(--text-muted); margin: 12px 0 6px; }
+  .chapter p { margin: 8px 0; }
+  .chapter ul, .chapter ol { margin: 8px 0 8px 24px; }
+  .chapter li { margin: 4px 0; }
+  .chapter table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; }
+  .chapter th, .chapter td { border: 1px solid var(--border); padding: 8px 12px; text-align: left; }
+  .chapter th { background: #f1f5f9; font-weight: 600; }
+  .chapter td:first-child, .chapter th:first-child { white-space: nowrap; min-width: 70px; }
+  .chapter code { background: #f1f5f9; padding: 2px 6px; border-radius: 4px; font-size: 13px; font-family: "Fira Code", "JetBrains Mono", Consolas, monospace; }
+  .chapter pre code { padding: 0; border-radius: 0; }
+  .chapter pre { background: var(--code-bg); color: #e2e8f0; border-radius: 8px; padding: 14px 18px; overflow-x: auto; font-size: 14px; margin: 12px 0; line-height: 1.7; }
+  .code-block-wrapper pre { border-radius: 0 0 10px 10px; margin: 0; }
+  .idea-tips { background: #f0fdf4; border-left: 4px solid var(--accent-green); padding: 12px 16px; margin: 12px 0; border-radius: 0 6px 6px 0; font-size: 14px; }
+  pre.terminal { background: #0d1117 !important; border: 1px solid #30363d; border-radius: 8px; padding: 14px 18px; margin: 12px 0; }
+  pre.terminal code { background: transparent !important; padding: 0 !important; color: #7ee787 !important; font-family: "Fira Code","JetBrains Mono",Consolas,monospace; font-size: 14px; line-height: 1.7; }
+  .t-prompt { color: #58a6ff; user-select: none; }
+  .warning-box { background: #fefce8; border-left: 4px solid var(--accent-yellow); padding: 12px 16px; margin: 12px 0; border-radius: 0 6px 6px 0; font-size: 14px; }
+  .error-box { background: #fef2f2; border-left: 4px solid var(--accent-red); padding: 12px 16px; margin: 12px 0; border-radius: 0 6px 6px 0; font-size: 14px; }
+  .step-card { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 16px 20px; margin: 12px 0; }
+  .step-card h4 { margin-top: 0; }
+  kbd { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 4px; padding: 2px 6px; font-size: 12px; font-family: inherit; }
+  .diagram-canvas { border: 1px solid var(--border); border-radius: 8px; background: #ffffff; margin: 16px 0; padding: 12px; cursor: pointer; position: relative; transition: box-shadow .2s; }
+  .diagram-canvas:hover { box-shadow: 0 2px 16px rgba(0,0,0,.12); }
+  .diagram-canvas svg { display: block; margin: 0 auto; max-width: 100%; pointer-events: none; }
+  .diagram-canvas-hint { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.35); color: #fff; font-size: 16px; font-weight: 500; opacity: 0; transition: opacity .25s; pointer-events: none; border-radius: 7px; letter-spacing: .5px; }
+  .diagram-canvas:hover .diagram-canvas-hint { opacity: 1; }
+  /* === Fullscreen modal === */
+  .dgm-overlay { display: none; position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,.55); backdrop-filter: blur(4px); }
+  .dgm-overlay.open { display: flex; align-items: center; justify-content: center; }
+  .dgm-modal { position: relative; background: #fff; border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,.35); width: 92vw; height: 88vh; display: flex; flex-direction: column; overflow: hidden; z-index: 1; }
+  .dgm-modal-header { display: flex; align-items: center; justify-content: space-between; padding: 10px 20px; border-bottom: 1px solid #e2e8f0; background: #f8fafc; user-select: none; flex-shrink: 0; }
+  .dgm-modal-header .dgm-title { font-weight: 600; font-size: 15px; color: var(--text); }
+  .dgm-modal-header .dgm-toolbar { display: flex; align-items: center; gap: 6px; }
+  .dgm-modal-header .dgm-toolbar button { background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 6px; padding: 4px 12px; cursor: pointer; font-size: 14px; line-height: 1.6; transition: background .15s; }
+  .dgm-modal-header .dgm-toolbar button:hover { background: #e2e8f0; }
+  .dgm-modal-header .dgm-toolbar .dgm-zoom-info { font-size: 13px; color: var(--text-muted); padding: 0 6px; min-width: 48px; text-align: center; font-variant-numeric: tabular-nums; }
+  .dgm-modal-header .dgm-close-btn { background: none; border: none; font-size: 22px; cursor: pointer; color: #64748b; padding: 0 4px; line-height: 1; }
+  .dgm-modal-header .dgm-close-btn:hover { color: #1e293b; }
+  .dgm-modal-body { flex: 1; overflow: hidden; position: relative; cursor: grab; background: #fafbfc; background-image: radial-gradient(circle, #d4d4d4 1px, transparent 1px); background-size: 20px 20px; }
+  .dgm-modal-body:active { cursor: grabbing; }
+  .dgm-modal-body svg { display: block; transform-origin: 0 0; }
+
+  /* ===== Code Block Wrapper – Enhanced ===== */
+  .code-block-wrapper {
+    position: relative;
+    margin: 18px 0;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0,0,0,.15), 0 1px 3px rgba(0,0,0,.08);
+    transition: box-shadow .25s;
+  }
+  .code-block-wrapper:hover {
+    box-shadow: 0 6px 28px rgba(0,0,0,.22), 0 2px 6px rgba(0,0,0,.10);
+  }
+  .code-block-wrapper::before {
+    content: "Java";
+    display: block;
+    background: linear-gradient(90deg, #1e293b, #334155);
+    color: #94a3b8;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 6px 16px;
+    border-bottom: 1px solid rgba(255,255,255,.06);
+    user-select: none;
+  }
+  .code-block-wrapper pre {
+    background: linear-gradient(180deg, #0f172a, #1e293b);
+    color: #e2e8f0;
+    padding: 18px 20px;
+    overflow-x: auto;
+    font-size: 13.5px;
+    line-height: 1.75;
+    margin: 0;
+    border-radius: 0 0 10px 10px;
+    font-family: "Fira Code", "JetBrains Mono", Consolas, "Noto Sans Mono CJK SC", monospace;
+    tab-size: 4;
+  }
+  .code-block-wrapper pre code.hljs {
+    background: transparent !important;
+    padding: 0 !important;
+  }
+
+  /* Copy button – sleek glass-morphism */
+  .code-block-wrapper .copy-btn {
+    position: absolute;
+    top: 4px;
+    right: 8px;
+    background: rgba(255,255,255,.08);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(255,255,255,.10);
+    color: #cbd5e1;
+    padding: 3px 10px;
+    border-radius: 5px;
+    font-size: 11px;
+    cursor: pointer;
+    z-index: 5;
+    transition: all .2s;
+    font-family: inherit;
+    line-height: 1.6;
+  }
+  .code-block-wrapper .copy-btn:hover {
+    background: rgba(255,255,255,.18);
+    color: #fff;
+    border-color: rgba(255,255,255,.25);
+  }
+  .code-block-wrapper .copy-btn.copied {
+    background: var(--accent-green);
+    border-color: var(--accent-green);
+    color: #fff;
+  }
+
+  /* ===== Inline code hover annotations ===== */
+  .code-hover {
+    position: relative;
+    display: inline;
+    cursor: help;
+    border-radius: 3px;
+    transition: background .15s;
+    padding: 0 1px;
+  }
+  .code-hover:hover {
+    background: rgba(129,140,248,.15);
+    outline: 1px solid rgba(129,140,248,.25);
+    outline-offset: -1px;
+  }
+
+  /* ===== Deep Analysis Card – Enhanced ===== */
+  .code-deep-dive {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    margin: 16px 0;
+    overflow: hidden;
+    box-shadow: 0 1px 4px rgba(0,0,0,.04);
+    transition: box-shadow .2s;
+  }
+  .code-deep-dive:hover {
+    box-shadow: 0 2px 12px rgba(99,102,241,.08);
+  }
+  .code-deep-dive .dive-header {
+    background: linear-gradient(90deg, #eef2ff, #e0e7ff);
+    color: #4338ca;
+    font-weight: 600;
+    font-size: 14px;
+    padding: 10px 16px;
+    cursor: pointer;
+    user-select: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid #e2e8f0;
+    transition: background .2s;
+  }
+  .code-deep-dive .dive-header:hover {
+    background: linear-gradient(90deg, #e0e7ff, #c7d2fe);
+  }
+  .code-deep-dive .dive-header .arrow {
+    transition: transform .25s cubic-bezier(.4,0,.2,1);
+    display: inline-block;
+  }
+  .code-deep-dive .dive-header .arrow.open {
+    transform: rotate(90deg);
+  }
+  .code-deep-dive .dive-body {
+    padding: 16px 20px;
+    display: none;
+    font-size: 14px;
+    line-height: 1.95;
+  }
+  .code-deep-dive .dive-body.open {
+    display: block;
+    animation: diveFadeIn .25s ease;
+  }
+  @keyframes diveFadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .code-deep-dive .dive-body p {
+    margin: 8px 0;
+    padding-left: 4px;
+    border-left: 3px solid transparent;
+    transition: border-color .2s, background .2s;
+    padding: 6px 8px 6px 12px;
+    border-radius: 4px;
+  }
+  .code-deep-dive .dive-body p:hover {
+    border-left-color: #818cf8;
+    background: rgba(129,140,248,.05);
+  }
+  .code-deep-dive .dive-body .line-ref {
+    font-family: "Fira Code", "JetBrains Mono", Consolas, monospace;
+    background: #eef2ff;
+    color: #4338ca;
+    padding: 1px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    margin-right: 6px;
+    white-space: nowrap;
+  }
+
+  /* ===== Hover Annotation – Enhanced ===== */
+  .hover-annotate {
+    position: relative;
+    display: inline;
+    border-bottom: 2px dashed #818cf8;
+    cursor: help;
+    transition: background .15s;
+    border-radius: 2px;
+    padding: 0 2px;
+  }
+  .hover-annotate:hover {
+    background: rgba(129,140,248,.10);
+  }
+  .hover-annotate .tip-content {
+    visibility: hidden;
+    opacity: 0;
+    position: absolute;
+    bottom: calc(100% + 10px);
+    left: 50%;
+    transform: translateX(-50%) scale(.96);
+    background: linear-gradient(135deg, #1e293b, #0f172a);
+    color: #e2e8f0;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    line-height: 1.65;
+    white-space: nowrap;
+    max-width: 440px;
+    white-space: normal;
+    box-shadow: 0 12px 40px rgba(0,0,0,.3), 0 4px 12px rgba(0,0,0,.15);
+    z-index: 20;
+    transition: opacity .25s, visibility .25s, transform .25s cubic-bezier(.34,1.56,.64,1);
+    pointer-events: none;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    border: 1px solid rgba(255,255,255,.06);
+  }
+  .hover-annotate .tip-content::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    margin-left: -7px;
+    border: 7px solid transparent;
+    border-top-color: #1e293b;
+    filter: drop-shadow(0 2px 2px rgba(0,0,0,.1));
+  }
+  .hover-annotate:hover .tip-content {
+    visibility: visible;
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
+  }
+
+  /* Annotated code line – inside regular <p> or analysis cards */
+  .code-line {
+    font-family: "Fira Code", "JetBrains Mono", Consolas, monospace;
+    background: #f1f5f9;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 13px;
+  }
+
+  /* Step detail expansion */
+  .step-detail { margin: 4px 0 4px 20px; color: var(--text-muted); font-size: 14px; }
+  .step-detail code { font-size: 12px; }
+  .step-detail strong { color: var(--text); }
+
+  @media (max-width: 768px) { .container { padding: 12px; } .chapter { padding: 16px; } .cover h2 { font-size: 22px; } .sidebar { width: 260px; left: -280px; } .dgm-modal { width: 100vw; height: 100vh; border-radius: 0; } }
+</style>
+</head>
+<body>
+
+<!-- ===== TOP NAV ===== -->
+<nav class="top-nav">
+<button class="toc-toggle" onclick="toggleToc()">📖 目录</button>
+<h1>🔍 实训 10：用户信息验证与分析系统</h1>
+<span class="badge">完整指导手册</span>
+</nav>
+
+<!-- ===== OVERLAY ===== -->
+<div class="overlay" id="overlay" onclick="toggleToc()"></div>
+
+<!-- ===== SIDEBAR ===== -->
+<aside class="sidebar" id="sidebar">
+<div class="toc-title">📑 章节目录</div>
+<a href="#ch0" class="l1">0. 💡 IDEA开发技巧</a>
+<a href="#ch1" class="l1">1. 📝 项目描述</a>
+<a href="#ch2" class="l1">2. 🧩 功能结构图</a>
+<a href="#ch3" class="l1">3. 🏛 类设计与UML图</a>
+<a href="#ch3-1" class="l2">3.1 UML类图</a>
+<a href="#ch3-2" class="l2">3.2 类职责说明</a>
+<a href="#ch3-3" class="l2">3.3 分层架构</a>
+<a href="#ch4" class="l1">4. 📖 核心知识点详解</a>
+<a href="#ch4-1" class="l2">4.1 String遍历与统计</a>
+<a href="#ch4-2" class="l2">4.2 StringBuilder反转</a>
+<a href="#ch4-3" class="l2">4.3 String凯撒加密</a>
+<a href="#ch4-4" class="l2">4.4 LocalDate日期计算</a>
+<a href="#ch4-5" class="l2">4.5 Random验证码</a>
+<a href="#ch4-6" class="l2">4.6 Math数学工具</a>
+<a href="#ch4-7" class="l2">4.7 正则表达式验证</a>
+<a href="#ch4-8" class="l2">4.8 String.split解析</a>
+<a href="#ch5" class="l1">5. 🌳 实训流程设计</a>
+<a href="#ch6" class="l1">6. 💻 编码实训流程</a>
+<a href="#ch6-1" class="l2">步骤1：创建项目</a>
+<a href="#ch6-2" class="l2">步骤2：类框架+常量</a>
+<a href="#ch6-3" class="l2">步骤3：F01-F02 String</a>
+<a href="#ch6-4" class="l2">步骤4：F03 日期计算</a>
+<a href="#ch6-5" class="l2">步骤5：F04-F05 验证码+数学</a>
+<a href="#ch6-6" class="l2">步骤6：F06 正则验证</a>
+<a href="#ch6-7" class="l2">步骤7：F07-F08 解析+报告</a>
+<a href="#ch6-8" class="l2">步骤8：TestSystem菜单</a>
+<a href="#ch6-9" class="l2">步骤9：运行验证</a>
+<a href="#ch7" class="l1">7. 🧪 系统测试步骤</a>
+<a href="#ch8" class="l1">8. 🚀 进阶实训挑战</a>
+<a href="#ch9" class="l1">9. 📝 提交要求</a>
+</aside>
+
+<!-- ===== MAIN CONTENT ===== -->
+<div class="container">
+
+<!-- ===== COVER ===== -->
+<div class="cover">
+<h2>🔍 实训 10：用户信息验证与分析系统</h2>
+<div class="subtitle">基于Java核心API的控制台综合应用 —— 完整指导手册</div>
+<div class="info-grid">
+<span class="info-item">📅 2026年及以后</span>
+<span class="info-item">📍 湖南省长沙市 · 高校计算机实验室</span>
+<span class="info-item">🎓 Java面向对象编程实训</span>
+<span class="info-item">⏱ 240分钟（4课时）</span>
+<span class="info-item">📚 前置：Java基础语法 + 类与对象</span>
+</div>
+</div>
+
+<!-- ===== CH0: IDEA开发技巧 ===== -->
+<div class="chapter" id="ch0">
+<h2>0. 💡 IDEA开发工具使用技巧（实训10专版）</h2>
+
+<h3>0.1 项目创建与配置（4步）</h3>
+<ol>
+<li><strong>File → New → Project</strong> → 输入项目名 <code>ApiTools_实训10</code></li>
+<li><strong>创建包：</strong> <code>src → New → Package</code> → <code>com.apitools</code></li>
+<li><strong>创建第一个类：</strong> 右键 <code>com.apitools</code> → New → Java Class → <code>UserInfoUtil</code></li>
+<li><strong>创建第二个类：</strong> 同样方式创建 <code>TestSystem</code></li>
+</ol>
+
+<h3>0.2 文件操作高频快捷键</h3>
+<table>
+<tr><th>快捷键</th><th>效果</th><th>实训10哪里用</th></tr>
+<tr><td><kbd>Ctrl+Shift+N</kbd></td><td>按文件名搜索文件</td><td>快速打开 UserInfoUtil.java</td></tr>
+<tr><td><kbd>Ctrl+E</kbd></td><td>最近打开的文件列表</td><td>在 UserInfoUtil 和 TestSystem 间切换</td></tr>
+<tr><td><kbd>Alt+F1</kbd> → <kbd>1</kbd></td><td>在项目文件树中定位当前文件</td><td>查看包结构</td></tr>
+<tr><td><kbd>Ctrl+D</kbd></td><td>复制当前行</td><td>快速复制相似的正则验证方法</td></tr>
+<tr><td><kbd>Ctrl+Y</kbd></td><td>删除当前行</td><td>删除测试用的冗余代码</td></tr>
+</table>
+
+<h3>0.3 4个实用小技巧</h3>
+
+<h4>技巧1：内置终端快速运行</h4>
+<p>按 <kbd>Alt+F12</kbd> 打开终端，输入命令编译运行：</p>
+<pre class="terminal"><code><span class="t-prompt">$</span> javac -d out src/com/apitools/*.java
+<span class="t-prompt">$</span> java -cp out com.apitools.TestSystem</code></pre>
+
+<h4>技巧2：Ctrl+Alt+T 快速加 try-catch</h4>
+<p>选中日期解析和数字转换代码，按 <kbd>Ctrl+Alt+T</kbd>，选择 <strong>try-catch</strong>，IDEA会自动包裹。</p>
+
+<h4>技巧3：Alt+Enter 快速导入</h4>
+<p>输入 <code>LocalDate</code>、<code>Random</code>、<code>Pattern</code> 等类名后，按 <kbd>Alt+Enter</kbd> 自动补全import语句。</p>
+
+<h4>技巧4：Ctrl+Shift+F10 运行当前文件</h4>
+<p>在 <code>TestSystem.java</code> 中按 <kbd>Ctrl+Shift+F10</kbd> 直接运行项目，无需配置Run Configuration。</p>
+
+<div class="idea-tips">
+<h4>💡 实训10专用提示</h4>
+<ul>
+<li>本实训涉及 <code>java.time</code>、<code>java.util.regex</code>、<code>java.util.Random</code> 包——IDEA会自动提示导入，按 <kbd>Alt+Enter</kbd> 确认即可</li>
+<li>正则表达式写完后，建议先写一个小main方法单独测试，再集成到UserInfoUtil中</li>
+<li>用 <kbd>Ctrl+P</kbd>（参数提示）查看方法签名，特别是 <code>LocalDate.parse()</code> 等API的用法</li>
+</ul>
+</div>
+</div>
+
+<!-- ===== CH1: 项目描述 ===== -->
+<div class="chapter" id="ch1">
+<h2>1. 📝 项目描述</h2>
+<h3>封面信息</h3>
+<table>
+<tr><th style="width:120px;">字段</th><th>内容</th></tr>
+<tr><td>实训名称</td><td>🔍 用户信息验证与分析系统</td></tr>
+<tr><td>副标题</td><td>基于Java核心API的控制台综合应用</td></tr>
+<tr><td>适用时间</td><td>2026年及以后</td></tr>
+<tr><td>适用地点</td><td>湖南省长沙市 · 高校计算机实验室</td></tr>
+<tr><td>适用课程</td><td>Java面向对象编程实训</td></tr>
+<tr><td>建议用时</td><td>240分钟（4课时）</td></tr>
+</table>
+<h3>项目背景</h3>
+<p><strong>一场数字化的用户注册革命。</strong> 2026年，随着&quot;互联网+&quot;政务服务和企业数字化转型的加速，大量用户注册和信息采集系统如雨后春笋般涌现。用户在注册时需要填写姓名、手机号、邮箱、身份证号、生日等信息，这些信息必须经过严格验证才能存入数据库。</p>
+<p>某创业公司正在开发一款在线学习平台的用户注册模块。当前系统缺乏统一的信息验证工具。作为新入职的初级Java工程师，你被分配的任务是：<strong>开发一套&quot;用户信息验证与分析&quot;命令行工具</strong>，利用Java核心API提供字符串处理、日期计算、随机数据生成、数学统计、正则表达式验证能力。</p>
+<h3>角色设定</h3>
+<ul>
+<li><strong>你（学生）</strong>：某创业公司 · 初级Java开发工程师</li>
+<li><strong>任务</strong>：在 <strong>240分钟</strong> 内，完成系统编码与自测</li>
+<li><strong>组长（老师）</strong>：提供技术指导、代码review和评分</li>
+</ul>
+<h3>项目目标</h3>
+<ol>
+<li>掌握String类常用API</li>
+<li>掌握日期时间API（java.time包）</li>
+<li>掌握Math和Random类</li>
+<li>掌握正则表达式基础</li>
+<li>综合实践：通过控制台菜单串联8个功能模块</li>
+</ol>
+<h3>技术架构与环境</h3>
+<table>
+<tr><th>项目</th><th>内容</th></tr>
+<tr><td>JDK版本</td><td>JDK 17+（推荐JDK 21 LTS）</td></tr>
+<tr><td>开发工具</td><td>IntelliJ IDEA 2024+</td></tr>
+<tr><td>依赖</td><td>纯JDK内置API，无需第三方依赖</td></tr>
+<tr><td>输入方式</td><td>Scanner 控制台输入</td></tr>
+</table>
+
+</div>
+
+<!-- ===== CH2: 功能结构图 ===== -->
+<div class="chapter" id="ch2">
+<h2>2. 🧩 功能结构图</h2>
+<h3>功能列表</h3>
+<table>
+<tr><th>编号</th><th>功能名称</th><th>说明</th><th>知识点</th></tr>
+<tr><td>F01</td><td>📝 字符串统计分析</td><td>统计字符数/单词数/数字数/大小写字母数</td><td>String</td></tr>
+<tr><td>F02</td><td>🔄 字符串反转与加密</td><td>反转字符串、凯撒加密</td><td>StringBuilder</td></tr>
+<tr><td>F03</td><td>📅 日期计算器</td><td>计算年龄/星座/距下个生日天数</td><td>LocalDate</td></tr>
+<tr><td>F04</td><td>🎲 随机验证码生成</td><td>生成指定位数验证码（数字+大写字母）</td><td>Random</td></tr>
+<tr><td>F05</td><td>🧮 数学计算工具</td><td>平方根/幂运算/掷骰子模拟</td><td>Math</td></tr>
+<tr><td>F06</td><td>✅ 用户信息验证</td><td>手机号/邮箱/身份证/日期格式验证</td><td>Pattern/Matcher</td></tr>
+<tr><td>F07</td><td>📊 批量数据处理</td><td>解析用户数据行提取姓名/电话/邮箱/生日</td><td>String split</td></tr>
+<tr><td>F08</td><td>📈 统计报告</td><td>F07数据的综合分析报告</td><td>综合</td></tr>
+</table>
+<h3>功能树结构图</h3>
+<div class="diagram-canvas" id="canvas-ch2" onclick="dgmOpen('canvas-ch2')">
+<div class="mermaid">
+graph TD
+    Root["🔍 用户信息验证与分析系统"] --> F01["📝 字符串统计分析"]
+    Root --> F02["🔄 字符串反转与加密"]
+    Root --> F03["📅 日期计算器"]
+    Root --> F04["🎲 随机验证码生成"]
+    Root --> F05["🧮 数学计算工具"]
+    Root --> F06["✅ 用户信息验证"]
+    Root --> F07["📊 批量数据处理"]
+    Root --> F08["📈 统计报告"]
+</div>
+<div class="diagram-canvas-hint">🔍 点击查看全屏 · 支持拖拽缩放</div>
+</div>
+</div>
+
+<!-- ===== CH3: UML类图 ===== -->
+<div class="chapter" id="ch3">
+<h2>3. 🏛 类设计与UML图</h2>
+<h3 id="ch3-1">3.1 UML类图</h3>
+<div class="diagram-canvas" id="canvas-ch31" onclick="dgmOpen('canvas-ch31')">
+<div class="mermaid">
+classDiagram
+    class UserInfoUtil {
+        +static final String PHONE_REGEX
+        +static final String EMAIL_REGEX
+        +static final String IDCARD_REGEX
+        +static final String DATE_REGEX
+        +static stringStats(String) void
+        +static stringReverse(String) String
+        +static caesarEncrypt(String,int) String
+        +static calculateAge(String) int
+        +static getZodiac(LocalDate) String
+        +static daysToNextBirthday(LocalDate) long
+        +static generateCode(int) String
+        +static calcSquareRoot(double) double
+        +static calcPower(double,double) double
+        +static rollDice(int) void
+        +static validatePhone(String) boolean
+        +static validateEmail(String) boolean
+        +static validateIdCard(String) boolean
+        +static validateDate(String) boolean
+        +static parseUserData(String) void
+        +static generateReport() void
+    }
+    class TestSystem {
+        +static main(String[]) void
+        -static menuLoop(Scanner) void
+        -static handleF01~F08(Scanner) void
+    }
+    TestSystem --> UserInfoUtil : 调用
+</div>
+<div class="diagram-canvas-hint">🔍 点击查看全屏 · 支持拖拽缩放</div>
+</div>
+<h3 id="ch3-2">3.2 类职责说明</h3>
+<table>
+<tr><th>类名</th><th>职责</th><th>方法数</th></tr>
+<tr><td>UserInfoUtil</td><td>四大API工具方法（全部static）</td><td>16个</td></tr>
+<tr><td>TestSystem</td><td>控制台菜单交互</td><td>10个</td></tr>
+</table>
+
+<h3 id="ch3-3">3.3 分层架构说明</h3>
+<p>本实训采用 <strong>工具类 + 主控类</strong> 的简单分层模式，下层API由JDK标准库提供：</p>
+<div class="diagram-canvas" id="canvas-ch33" onclick="dgmOpen('canvas-ch33')">
+<div class="mermaid">
+graph LR
+    subgraph 控制层
+        TS["<b>TestSystem</b><br/>主控类 · 菜单循环"]
+    end
+    subgraph 工具层
+        UI["<b>UserInfoUtil</b><br/>全部 public static 方法"]
+    end
+    subgraph JDK标准库
+        S["String<br/>字符串遍历/统计/加密"]
+        SB["StringBuilder<br/>反转/拼接"]
+        LD["LocalDate<br/>日期解析/计算"]
+        R["Random<br/>验证码生成"]
+        M["Math<br/>平方根/幂/随机"]
+        PM["Pattern/Matcher<br/>正则验证"]
+        SS["String.split<br/>按规则拆分数据"]
+    end
+    TS -->|静态调用| UI
+    UI --> S
+    UI --> SB
+    UI --> LD
+    UI --> R
+    UI --> M
+    UI --> PM
+    UI --> SS
+</div>
+<div class="diagram-canvas-hint">🔍 点击查看全屏 · 支持拖拽缩放</div>
+</div>
+<p><strong>架构特点：</strong></p>
+<ul>
+<li>控制层（TestSystem）只负责流程控制，不包含业务逻辑</li>
+<li>工具层（UserInfoUtil）封装所有API调用，方法全部为 <code>public static</code></li>
+<li>JDK标准库层是只被依赖方，不依赖本系统任何代码</li>
+</ul>
+<tr><td>🎮 控制层</td><td>TestSystem</td><td>控制台菜单循环、用户输入处理、调用工具层方法并输出结果</td></tr>
+</table>
+<p><strong>调用关系：</strong> TestSystem 通过 <code>UserInfoUtil.xxx()</code> 静态调用的方式访问工具层方法，无需实例化。</p>
+</div>
+
+<!-- ===== CH4: 核心知识点详解 ===== -->
+<div class="chapter" id="ch4">
+<h2>4. 📖 核心知识点详解</h2>
+
+<h3>知识点速览表</h3>
+<table>
+<tr><th>知识点</th><th>核心API</th><th>实训体现</th></tr>
+<tr><td>String遍历</td><td>length()、charAt()</td><td>F01统计各类字符</td></tr>
+<tr><td>Character工具类</td><td>isLetter/isDigit/isUpperCase</td><td>F01字符分类</td></tr>
+<tr><td>StringBuilder</td><td>reverse()、toString()</td><td>F02字符串反转</td></tr>
+<tr><td>凯撒加密</td><td>char算术+取模运算</td><td>F02字母位移循环</td></tr>
+<tr><td>LocalDate</td><td>parse()、now()</td><td>F03日期解析</td></tr>
+<tr><td>Period/ChronoUnit</td><td>between()、getYears()</td><td>F03年龄/天数计算</td></tr>
+<tr><td>Random</td><td>nextInt(n)</td><td>F04随机验证码</td></tr>
+<tr><td>Math</td><td>sqrt()、pow()</td><td>F05数学运算</td></tr>
+<tr><td>Pattern/Matcher</td><td>compile()、matches()</td><td>F06正则匹配</td></tr>
+<tr><td>String.matches</td><td>matches(regex)</td><td>F06简化正则调用</td></tr>
+<tr><td>String.split</td><td>split(regex)</td><td>F07解析数据行</td></tr>
+</table>
+
+<h3 id="ch4-1">4.1 String遍历与统计</h3>
+<p>使用 <code>length()</code> 获取字符串长度，<code>charAt(i)</code> 逐个遍历字符，配合 <code>Character</code> 工具类判断字符类型。</p>
+<table>
+<tr><th>API</th><th>说明</th><th>本实训用途</th></tr>
+<tr><td>String.length()</td><td>返回字符串字符数</td><td>F01统计总字符数</td></tr>
+<tr><td>String.charAt(int)</td><td>返回指定索引处的char</td><td>F01遍历每个字符</td></tr>
+<tr><td>Character.isLetter(char)</td><td>判断是否为字母</td><td>F01区分字母/数字/其他</td></tr>
+<tr><td>Character.isDigit(char)</td><td>判断是否为数字</td><td>F01统计数字个数</td></tr>
+<tr><td>Character.isUpperCase(char)</td><td>判断是否为大写字母</td><td>F01统计大写字母数</td></tr>
+<tr><td>String.split(String)</td><td>按正则分割字符串</td><td>F01统计单词数</td></tr>
+</table>
+
+<h3 id="ch4-2">4.2 StringBuilder反转</h3>
+<p><code>StringBuilder.reverse()</code> 是反转字符串最简洁的方式，相比 String 的不可变性，StringBuilder 在频繁拼接时更高效。</p>
+<table>
+<tr><th>API</th><th>说明</th><th>本实训用途</th></tr>
+<tr><td>StringBuilder.reverse()</td><td>反转字符序列</td><td>F02字符串反转核心</td></tr>
+<tr><td>StringBuilder.toString()</td><td>转换为不可变String</td><td>F02返回反转结果</td></tr>
+</table>
+<div class="idea-tips">
+<strong>💡 避坑：</strong> 不要用 <code>String +=</code> 在循环中拼接字符，效率低且产生大量中间对象。使用 StringBuilder 的 <code>append()</code> 方法替代。
+</div>
+
+<h3 id="ch4-3">4.3 String凯撒加密</h3>
+<p>凯撒加密通过对每个字母进行固定位移实现加密。核心公式：<code>(ch - base + shift + 26) % 26 + base</code>。</p>
+<table>
+<tr><th>公式</th><th>说明</th></tr>
+<tr><td><code>ch - 'A' + shift</code></td><td>将字母映射到 0~25 范围再位移</td></tr>
+<tr><td><code>% 26</code></td><td>确保结果在 0~25 之间（字母表循环）</td></tr>
+<tr><td><code>+ 26</code></td><td>Java取模对负数返回负值，通过 +26 修正</td></tr>
+<tr><td><code>+ 'A'</code></td><td>将数值映射回ASCII字符</td></tr>
+</table>
+
+<h3 id="ch4-4">4.4 LocalDate日期计算</h3>
+<p><code>java.time.LocalDate</code> 是不可变的日期类，用于表示 yyyy-MM-dd 格式的日期。</p>
+<table>
+<tr><th>API</th><th>说明</th><th>本实训用途</th></tr>
+<tr><td>LocalDate.parse(String)</td><td>将字符串解析为日期，默认格式 yyyy-MM-dd</td><td>F03解析生日输入</td></tr>
+<tr><td>LocalDate.now()</td><td>获取当前日期</td><td>F03计算年龄</td></tr>
+<tr><td>Period.between(date1, date2)</td><td>计算两个日期间的差值</td><td>F03计算年龄（年）</td></tr>
+<tr><td>ChronoUnit.DAYS.between(d1, d2)</td><td>计算两个日期间的天数差</td><td>F03距下个生日天数</td></tr>
+<tr><td>date.withYear(int)</td><td>将日期调整到指定年份</td><td>F03推算今年生日</td></tr>
+</table>
+<div class="warning-box">
+<strong>⚠️ 注意：</strong> <code>LocalDate.parse()</code> 接收的标准格式为 <code>yyyy-MM-dd</code>（如 <code>2000-05-20</code>）。传入其他格式会抛出 <code>DateTimeParseException</code>，需用 try-catch 捕获。
+</div>
+
+<h3 id="ch4-5">4.5 Random验证码</h3>
+<p>使用 <code>Random.nextInt(n)</code> 生成 0 到 n-1 的随机整数，结合字符表随机选取拼接成验证码。</p>
+<table>
+<tr><th>API</th><th>说明</th><th>本实训用途</th></tr>
+<tr><td>Random()</td><td>创建随机数生成器</td><td>F04生成随机索引</td></tr>
+<tr><td>Random.nextInt(int bound)</td><td>返回 [0, bound) 的随机整数</td><td>F04选取字符表索引</td></tr>
+</table>
+
+<h3 id="ch4-6">4.6 Math数学工具</h3>
+<p>Math 类提供基本的数学运算静态方法，无需实例化。</p>
+<table>
+<tr><th>API</th><th>说明</th><th>本实训用途</th></tr>
+<tr><td>Math.sqrt(double)</td><td>计算平方根（负数返回NaN）</td><td>F05平方根计算</td></tr>
+<tr><td>Math.pow(double, double)</td><td>计算 a^b 幂运算</td><td>F05幂运算</td></tr>
+</table>
+
+<h3 id="ch4-7">4.7 正则表达式验证</h3>
+<p>使用 <code>String.matches(regex)</code> 方法快速验证字符串格式是否符合规则。</p>
+<table>
+<tr><th>正则表达式</th><th>说明</th><th>验证规则</th></tr>
+<tr><td><code>^1[3-9]\\d{9}$</code></td><td>手机号</td><td>以1开头，第二位3-9，后跟9位数字</td></tr>
+<tr><td><code>^\\w+@\\w+(\\.\\w+)+$</code></td><td>邮箱</td><td>用户名@域名.后缀</td></tr>
+<tr><td><code>^[1-9]\\d{5}(19|20)\\d{2}(0[1-9]|1[0-2])(0[1-9]|[12]\\d|3[01])\\d{3}[\\dXx]$</code></td><td>身份证号</td><td>18位，含出生日期和校验位</td></tr>
+<tr><td><code>^\\d{4}-\\d{2}-\\d{2}$</code></td><td>日期格式</td><td>yyyy-MM-dd 格式校验</td></tr>
+</table>
+<div class="idea-tips">
+<strong>💡 技巧：</strong> 先用 <code>String.matches()</code> 快速验证格式，再用 <code>LocalDate.parse()</code> 做语义验证（如 2025-02-30 格式合法但日期不存在）。
+</div>
+
+<h3 id="ch4-8">4.8 String.split解析</h3>
+<p><code>String.split(regex)</code> 按正则表达式分割字符串为数组。在 F07 中用逗号分割用户数据行。</p>
+<table>
+<tr><th>API</th><th>说明</th><th>本实训用途</th></tr>
+<tr><td>String.split(&quot;,&quot;)</td><td>按逗号分割字符串</td><td>F07解析&quot;姓名,电话,邮箱,生日&quot;</td></tr>
+<tr><td>String.trim()</td><td>去除字符串两端空格</td><td>F07清理分割后的字段</td></tr>
+</table>
+<div class="warning-box">
+<strong>⚠️ 注意：</strong> <code>split()</code> 的参数是正则表达式。如果按 <code>.</code> 分割，需转义为 <code>&quot;\\.&quot;</code>。在 CSV 数据中注意逗号前后可能有多余空格，用 <code>trim()</code> 清理。
+</div>
+</div>
+
+<!-- ===== CH5: 实训流程 ===== -->
+<div class="chapter" id="ch5">
+<h2>5. 🌳 实训流程设计</h2>
+<table>
+<tr><th>阶段</th><th>时间</th><th>内容</th><th>产出</th></tr>
+<tr><td>1.项目理解</td><td>20min</td><td>阅读需求、IDE准备</td><td>项目已创建</td></tr>
+<tr><td>2.类设计</td><td>20min</td><td>UML类图、方法签名</td><td>类框架</td></tr>
+<tr><td>3.编码(上)</td><td>60min</td><td>F01~F04</td><td>部分Util</td></tr>
+<tr><td>4.编码(下)</td><td>60min</td><td>F05~F08</td><td>完整Util</td></tr>
+<tr><td>5.主控菜单</td><td>20min</td><td>TestSystem</td><td>可运行程序</td></tr>
+<tr><td>6.测试验证</td><td>40min</td><td>运行用例</td><td>测试报告</td></tr>
+</table>
+</div>
+
+<!-- ===== CH6: 编码流程 ===== -->
+<div class="chapter" id="ch6">
+<h2>6. 💻 编码实训流程</h2>
+
+<h3>步骤总览</h3>
+<table>
+<tr><th>步骤</th><th>内容</th><th>文件</th><th>行数</th></tr>
+<tr><td>1</td><td>创建项目</td><td>—</td><td>—</td></tr>
+<tr><td>2</td><td>UserInfoUtil框架+常量</td><td>UserInfoUtil.java</td><td>~60行</td></tr>
+<tr><td>3</td><td>F01+F02：String统计/反转/加密</td><td>UserInfoUtil.java</td><td>~60行</td></tr>
+<tr><td>4</td><td>F03：日期计算器</td><td>UserInfoUtil.java</td><td>~60行</td></tr>
+<tr><td>5</td><td>F04+F05：验证码+数学工具</td><td>UserInfoUtil.java</td><td>~60行</td></tr>
+<tr><td>6</td><td>F06：正则验证</td><td>UserInfoUtil.java</td><td>~50行</td></tr>
+<tr><td>7</td><td>F07+F08：解析+报告</td><td>UserInfoUtil.java</td><td>~60行</td></tr>
+<tr><td>8</td><td>TestSystem主控菜单</td><td>TestSystem.java</td><td>~120行</td></tr>
+</table>
+
+<h3 id="ch6-1">步骤1：创建项目与包结构</h3>
+<div class="step-card">
+<h4>📁 新建Java项目</h4>
+<ol>
+<li>打开 IDEA → <strong>File → New → Project</strong></li>
+<li>填写：项目名 <code>ApiTools_实训10</code>，JDK 17+，不勾选模板</li>
+<li>右键 <code>src</code> → <strong>New → Package</strong> → 输入 <code>com.apitools</code></li>
+<li>在 <code>com.apitools</code> 下新建两个类：<code>UserInfoUtil</code>（工具类）、<code>TestSystem</code>（主控类）</li>
+</ol>
+</div>
+
+<h3 id="ch6-2">步骤2：UserInfoUtil框架 + 常量</h3>
+<h4>📋 子步骤</h4>
+<div class="step-detail"><strong>2.1</strong> 在 <code>package com.apitools;</code> 下导入所需的四大类：<code>java.time.LocalDate</code>、<code>Period</code>、<code>ChronoUnit</code>、<code>Random</code></div>
+<div class="step-detail"><strong>2.2</strong> 声明 <code>public class UserInfoUtil</code> —— 所有方法都是 <strong>public static</strong></div>
+<div class="step-detail"><strong>2.3</strong> 定义 4 个 <code>public static final String</code> 常量：手机号/邮箱/身份证/日期的<strong>正则表达式</strong></div>
+<div class="step-detail"><strong>2.4</strong> 定义 3 个 <code>private static</code> 统计变量：<code>totalProcessed</code>、<code>validPhoneCount</code>、<code>validEmailCount</code></div>
+<div class="step-detail"><strong>2.5</strong> 声明全部 16 个方法的<strong>空壳</strong>（返回默认值），后续几步逐步填充实现体</div>
+
+<div class="code-block-wrapper">
+<pre><code><span class="code-hover" data-tip="包声明。com.apitools 是实训统一包名，两个类都在此包下。">package com.apitools;</span>
+
+<span class="code-hover" data-tip="导入 LocalDate ── 不可变日期类，替代 java.util.Date，线程安全。">import java.time.LocalDate;</span>
+import java.time.Period;
+import java.time.temporal.ChronoUnit;
+import java.util.Random;
+
+<span class="code-hover" data-tip="类定义入口。所有工具方法都是 public static，可直接通过 类名.方法名() 调用，无需实例化。">public class UserInfoUtil {</span>
+    <span class="code-hover" data-tip="手机号正则：^1[3-9]\\d{9}$ ── 1开头、第二位3-9、再加9位数字，共11位。">public static final String PHONE_REGEX = &quot;^1[3-9]\\d{9}$&quot;;</span>
+    public static final String EMAIL_REGEX = &quot;^\\w+@\\w+(\\.\\w+)+$&quot;;
+    <span class="code-hover" data-tip="身份证正则：6位地区码 + 8位生日 + 3位顺序码 + 1位校验码（数字或X）。">public static final String IDCARD_REGEX = &quot;^[1-9]\\d{5}(19|20)\\d{2}(0[1-9]|1[0-2])(0[1-9]|[12]\\d|3[01])\\d{3}[\\dXx]$&quot;;</span>
+    public static final String DATE_REGEX = &quot;^\\d{4}-\\d{2}-\\d{2}$&quot;;
+
+    <span class="code-hover" data-tip="类级别静态计数器 ── 整个程序生命周期共享，F07 每解析一条数据+1，F08 读取并输出报告。">private static int totalProcessed = 0;</span>
+    private static int validPhoneCount = 0;
+    private static int validEmailCount = 0;
+
+    public static void stringStats(String text) { }
+    public static String stringReverse(String text) { return &quot;&quot;; }
+    public static String caesarEncrypt(String text, int shift) { return &quot;&quot;; }
+    public static int calculateAge(String birthday) { return 0; }
+    public static String getZodiac(LocalDate birthday) { return &quot;&quot;; }
+    public static long daysToNextBirthday(LocalDate birthday) { return 0; }
+    public static String generateCode(int len) { return &quot;&quot;; }
+    public static double calcSquareRoot(double n) { return 0; }
+    public static double calcPower(double base, double exp) { return 0; }
+    public static void rollDice(int times) { }
+    public static boolean validatePhone(String phone) { return false; }
+    public static boolean validateEmail(String email) { return false; }
+    public static boolean validateIdCard(String idCard) { return false; }
+    public static boolean validateDate(String date) { return false; }
+    public static void parseUserData(String dataLine) { }
+    public static void generateReport() { }
+}</code></pre>
+</div>
+
+<div class="code-deep-dive">
+<div class="dive-header"><span class="arrow">▶</span> 🔍 深度解析：框架代码</div>
+<div class="dive-body">
+<p><span class="hover-annotate"><span class="line-ref">import java.time.LocalDate;</span><span class="tip-content"><code>LocalDate</code> 是不变日期类（不可变、线程安全），<br>提供 <code>parse()</code>、<code>now()</code>、<code>withYear()</code>、<code>getMonthValue()</code> 等方法。<br>替代旧的 <code>java.util.Date</code>，推荐在现代 Java 项目中使用。</span></span> 导入日期类，用于 F03 的生日解析和年龄计算。<br>
+<span class="hover-annotate"><span class="line-ref">Period / ChronoUnit</span><span class="tip-content"><code>Period.between()</code> 计算两个日期的年月日差；<br><code>ChronoUnit.DAYS.between()</code> 计算精确天数差</span></span> 配合 <code>LocalDate</code> 实现年龄和天数计算。</p>
+<p><span class="hover-annotate"><span class="line-ref">public static final String PHONE_REGEX</span><span class="tip-content"><code>^1[3-9]\\d{9}$</code> 含义：<br>^1 → 以1开头<br>[3-9] → 第二位3~9<br>\\d{9} → 再加9位数字<br>$ → 结束</span></span> 正则常量的值直接写在代码中，便于 F06 各验证方法复用。</p>
+<p><span class="hover-annotate"><span class="line-ref">private static int totalProcessed</span><span class="tip-content">类变量（static）在整个程序生命周期中共享。<br>F07 每处理一条数据加1，F08 读取并报告。</span></span> 静态变量在 F07 和 F08 之间共享数据，不用传参。</p>
+<p><span class="hover-annotate"><span class="line-ref">方法空壳</span><span class="tip-content">先用空壳方法占位，确保 TestSystem 能编译通过。<br>后续步骤逐一填入实现体。</span></span> 空壳用 <code>{ }</code> → void 方法什么都不做；有返回值的方法返回默认值（0 / "" / false）。</p>
+</div>
+</div>
+
+<h3 id="ch6-3">步骤3：F01+F02 —— String统计/反转/加密</h3>
+<h4>📋 子步骤</h4>
+<div class="step-detail"><strong>3.1</strong> 实现 <code>stringStats()</code>：用 <code>text.length()</code> 获取总字符数，<code>for</code> 循环遍历每个字符</div>
+<div class="step-detail"><strong>3.2</strong> 在循环中用 <code>Character.isLetter()</code> / <code>isDigit()</code> / <code>isUpperCase()</code> 分类统计</div>
+<div class="step-detail"><strong>3.3</strong> 用 <code>text.trim().split("\\s+")</code> 计算单词数（按空白分割）</div>
+<div class="step-detail"><strong>3.4</strong> 实现 <code>stringReverse()</code>：<code>new StringBuilder(text).reverse().toString()</code> 一行完成</div>
+<div class="step-detail"><strong>3.5</strong> 实现 <code>caesarEncrypt()</code>：对每个字母按 shift 位移，核心公式 <code>(ch - base + shift + 26) % 26 + base</code></div>
+<div class="step-detail"><strong>3.6</strong> 处理非字母字符：不做任何变换，直接拼接（中文、标点符号保持不变）</div>
+
+<div class="code-block-wrapper">
+<pre><code>public static void stringStats(String text) {
+    int charCount = text.length(), letterCount = 0, digitCount = 0, upperCount = 0, lowerCount = 0;
+    <span class="code-hover" data-tip="for 循环遍历每个字符。length() 返回 char 数量；charAt(i) 取第 i 个字符。"><span class="code-hover-keyword">for</span> (<span class="code-hover-keyword">int</span> i = <span class="code-hover-num">0</span>; i &lt; text.length(); i++) {</span>
+        <span class="code-hover" data-tip="charAt(i) 返回指定索引处的 char 值。注意：对于 Emoji 等多字节 Unicode 字符，需要 codePointAt()。">char ch = text.charAt(i);</span>
+        <span class="code-hover" data-tip="Character.isLetter() 判断是否为字母（含中文）。Character.isDigit() 判断是否为数字。">if (Character.isLetter(ch)) {</span>
+            letterCount++;
+            if (Character.isUpperCase(ch)) upperCount++;
+            if (Character.isLowerCase(ch)) lowerCount++;
+        } else if (Character.isDigit(ch)) digitCount++;
+    }
+    <span class="code-hover" data-tip="trim() 去掉首尾空白 → isEmpty() 判空 → split(&quot;\\\\s+&quot;) 按空白分割。三元表达式防止空字符串误判为1个单词。">int wordCount = text.trim().isEmpty() ? 0 : text.trim().split(&quot;\\s+&quot;).length;</span>
+    System.out.println(&quot;字符:&quot;+charCount+&quot; 字母:&quot;+letterCount+&quot;(大写&quot;+upperCount+&quot; 小写&quot;+lowerCount+&quot;) 数字:&quot;+digitCount+&quot; 单词:&quot;+wordCount);
+}
+
+public static String stringReverse(String text) {
+    <span class="code-hover" data-tip="StringBuilder 内部维护可变 char 数组。reverse() 是 O(n) 原地翻转。toString() 复制为不可变 String。">return new StringBuilder(text).reverse().toString();</span>
+}
+
+public static String caesarEncrypt(String text, int shift) {
+    StringBuilder sb = new StringBuilder();
+    <span class="code-hover" data-tip="先降阶：shift=30 → 30%26=4，等价于位移4位。保证位移量始终在0~25之间。">shift = shift % 26;</span>
+    for (int i = 0; i &lt; text.length(); i++) {
+        char ch = text.charAt(i);
+        if (ch &gt;= 'A' &amp;&amp; ch &lt;= 'Z')
+            <span class="code-hover" data-tip="凯撒加密核心公式。先映射到0~25，加 shift，加26处理负数取模，再%26循环，最后映射回字母。">sb.append((char) ((ch - 'A' + shift + 26) % 26 + 'A'));</span>
+        else if (ch &gt;= 'a' &amp;&amp; ch &lt;= 'z')
+            sb.append((char) ((ch - 'a' + shift + 26) % 26 + 'a'));
+        else sb.append(ch);
+    }
+    return sb.toString();
+}</code></pre>
+</div>
+
+<div class="code-deep-dive">
+<div class="dive-header"><span class="arrow">▶</span> 🔍 深度解析：String统计 / 反转 / 凯撒加密</div>
+<div class="dive-body">
+<p><span class="hover-annotate"><span class="line-ref">for (int i = 0; i &lt; text.length(); i++)</span><span class="tip-content"><code>length()</code> 返回字符串中 char 的数量。<br>注意：对于包含 Emoji 的字符串，<code>charAt()</code> 可能返回 surrogate pair 的一半。<br>本实训只处理 ASCII，完全够用。</span></span> —— <code>length()</code> 返回字符串中 char 的数量。注意：对于包含 Emoji 或特殊 Unicode 字符的字符串，<code>charAt()</code> 可能返回 surrogate pair 的一半，但本实训只处理 ASCII，完全够用。</p>
+<p><span class="hover-annotate"><span class="line-ref">Character.isLetter(ch)</span><span class="tip-content"><code>Character.isLetter()</code> 判断是否为字母（含中文字母）；<br><code>isDigit()</code> 判断是否为 0-9 数字字符；<br><code>isUpperCase()/isLowerCase()</code> 判断大小写。</span></span> Character 工具类提供了 <code>isLetter</code>、<code>isDigit</code>、<code>isUpperCase</code> 等静态方法，内部基于 Unicode 属性表判断，覆盖所有语言字符。</p>
+<p><span class="hover-annotate"><span class="line-ref">text.trim().split("\\s+")</span><span class="tip-content"><code>trim()</code> 去掉首尾空格防止空数组；<br><code>split("\\\\s+")</code> 按一个或多个空白字符分割；<br>如果全是空白，<code>trim().isEmpty()</code> 返回 true，直接取 0。</span></span> 用三元运算符处理了边缘情况：空字符串或全是空白时直接返回 0，避免 split 返回 <code>[""]</code> 误判为 1 个单词。</p>
+<p><span class="hover-annotate"><span class="line-ref">return new StringBuilder(text).reverse().toString();</span><span class="tip-content"><code>StringBuilder</code> 内部维护可变 char 数组，<br><code>reverse()</code> 是 O(n) 原地反转；<br><code>toString()</code> 将结果复制为不可变的 String。</span></span> 这是反转字符串最简洁高效的方式。String 本身不可变，不能直接反转，必须借助 StringBuilder 或 char 数组手动交换。</p>
+<p><span class="hover-annotate"><span class="line-ref">(ch - 'A' + shift + 26) % 26 + 'A'</span><span class="tip-content">步骤分解：<br>1. <code>ch - 'A'</code> 将字母映射到 0~25<br>2. <code>+ shift</code> 位移<br>3. <code>+ 26</code> 处理负数取模（Java 的 % 对负数返回负值）<br>4. <code>% 26</code> 确保在 0~25 循环<br>5. <code>+ 'A'</code> 映射回 ASCII 字符</span></span> 凯撒加密的核心公式。+26 是关键——Java 的 <code>%</code> 是"余数"而非"模"，<code>-3 % 26 = -3</code>。加 26 再取模保证结果在 0~25。</p>
+<p><span class="hover-annotate"><span class="line-ref">shift = shift % 26</span><span class="tip-content">如果用户输入 shift=30，<br>30 % 26 = 4，等价于位移 4。<br>保证位移量始终在 0~25 之间。</span></span> 先降阶处理，防止超出字母表范围。</p>
+</div>
+</div>
+
+<h3 id="ch6-4">步骤4：F03 —— 日期计算器</h3>
+<h4>📋 子步骤</h4>
+<div class="step-detail"><strong>4.1</strong> <code>calculateAge()</code>：用 <code>LocalDate.parse(birthday)</code> 将字符串转为日期，<code>Period.between()</code> 计算与今天的差距，<code>getYears()</code> 取整年</div>
+<div class="step-detail"><strong>4.2</strong> <code>getZodiac()</code>：用 <code>getMonthValue()</code> 和 <code>getDayOfMonth()</code> 获得月日，按星座日期范围 if-else 匹配</div>
+<div class="step-detail"><strong>4.3</strong> <code>daysToNextBirthday()</code>：将生日年份改为今年 → 如果已过则加1年 → <code>ChronoUnit.DAYS.between()</code> 算天数差</div>
+
+<div class="code-block-wrapper">
+<pre><code><span class="code-hover" data-tip="一行完成字符串→LocalDate→年龄。Period.between() 计算日期差，getYears() 取整年。返回值可能是负数（生日在未来）。">public static int calculateAge(String birthday) {</span>
+    return Period.between(LocalDate.parse(birthday), LocalDate.now()).getYears();
+}
+
+public static String getZodiac(LocalDate b) {
+    <span class="code-hover" data-tip="getMonthValue() 取月份 1~12，getDayOfMonth() 取日 1~31。">int m = b.getMonthValue(), d = b.getDayOfMonth();</span>
+    if ((m==3&amp;&amp;d&gt;=21)||(m==4&amp;&amp;d&lt;=19)) return &quot;白羊座&quot;;
+    if ((m==4&amp;&amp;d&gt;=20)||(m==5&amp;&amp;d&lt;=20)) return &quot;金牛座&quot;;
+    if ((m==5&amp;&amp;d&gt;=21)||(m==6&amp;&amp;d&lt;=21)) return &quot;双子座&quot;;
+    if ((m==6&amp;&amp;d&gt;=22)||(m==7&amp;&amp;d&lt;=22)) return &quot;巨蟹座&quot;;
+    if ((m==7&amp;&amp;d&gt;=23)||(m==8&amp;&amp;d&lt;=22)) return &quot;狮子座&quot;;
+    if ((m==8&amp;&amp;d&gt;=23)||(m==9&amp;&amp;d&lt;=22)) return &quot;处女座&quot;;
+    if ((m==9&amp;&amp;d&gt;=23)||(m==10&amp;&amp;d&lt;=23)) return &quot;天秤座&quot;;
+    if ((m==10&amp;&amp;d&gt;=24)||(m==11&amp;&amp;d&lt;=22)) return &quot;天蝎座&quot;;
+    if ((m==11&amp;&amp;d&gt;=23)||(m==12&amp;&amp;d&lt;=21)) return &quot;射手座&quot;;
+    if ((m==12&amp;&amp;d&gt;=22)||(m==1&amp;&amp;d&lt;=19)) return &quot;摩羯座&quot;;
+    if ((m==1&amp;&amp;d&gt;=20)||(m==2&amp;&amp;d&lt;=18)) return &quot;水瓶座&quot;;
+    return &quot;双鱼座&quot;;
+}
+
+public static long daysToNextBirthday(LocalDate birthday) {
+    <span class="code-hover" data-tip="LocalDate.now() 取当前日期。withYear() 将生日年份改为今年，月日不变。">LocalDate today = LocalDate.now();</span>
+    LocalDate next = birthday.withYear(today.getYear());
+    <span class="code-hover" data-tip="如果 next 不在 today 之后（即生日已过或就是今天），则加1年计算下一次生日。">if (!next.isAfter(today)) next = next.plusYears(1);</span>
+    <span class="code-hover" data-tip="ChronoUnit.DAYS.between() 计算精确天数差，比手工算更简单。">return ChronoUnit.DAYS.between(today, next);</span>
+}</code></pre>
+</div>
+
+<div class="code-deep-dive">
+<div class="dive-header"><span class="arrow">▶</span> 🔍 深度解析：LocalDate的链式操作</div>
+<div class="dive-body">
+<p><span class="hover-annotate"><span class="line-ref">Period.between(LocalDate.parse(birthday), LocalDate.now()).getYears()</span><span class="tip-content">链式调用步骤：<br>1. <code>LocalDate.parse()</code> 按 ISO 标准解析 yyyy-MM-dd<br>2. <code>LocalDate.now()</code> 取当前日期<br>3. <code>Period.between()</code> 返回年月日时段<br>4. <code>getYears()</code> 提取期间整年数</span></span> 一行完成年龄计算。注意：如果 birthday 格式不对（如 yyyy/MM/dd），<code>parse()</code> 会抛 <code>DateTimeParseException</code>，所以调用方要用 try-catch 包裹。</p>
+<p><span class="hover-annotate"><span class="line-ref">if ((m==3&amp;&amp;d&gt;=21)||(m==4&amp;&amp;d&lt;=19))</span><span class="tip-content">3月21日~4月19日白羊座：<br>前半部分 (m==3 && d>=21) 处理三月下旬；<br>后半部分 (m==4 && d<=19) 处理四月上旬。</span></span> 星座范围的边界判断模式。每个星座占跨月区间，用"月内 + 月内"两个条件 OR 连接。如果月份提前返回会导致被后面条件覆盖——注意 return 的顺序。</p>
+<p><span class="hover-annotate"><span class="line-ref">birthday.withYear(today.getYear())</span><span class="tip-content"><code>withYear()</code> 返回一个新的 LocalDate 实例（不可变），将年份改为今年，月日保持不变。</span></span> <code>LocalDate</code> 的 <code>withXxx()</code> 方法族返回副本，原对象不变。</p>
+<p><span class="hover-annotate"><span class="line-ref">if (!next.isAfter(today)) next = next.plusYears(1)</span><span class="tip-content">如果 next 不在 today 之后，说明今年生日已过或就是今天，则加1年设置到下一次生日。</span></span> 处理生日已过的边缘情况。用 <code>isAfter()</code> 而非 <code>isBefore()</code> 是为了正好当天时不进位。</p>
+</div>
+</div>
+
+<h3 id="ch6-5">步骤5：F04+F05 —— 验证码+数学工具</h3>
+<h4>📋 子步骤</h4>
+<div class="step-detail"><strong>5.1</strong> <code>generateCode()</code>：定义字符池（大写字母+数字），用 <code>Random.nextInt()</code> 随机抽取 len 次</div>
+<div class="step-detail"><strong>5.2</strong> <code>calcSquareRoot()</code>：调用 <code>Math.sqrt(n)</code>，负数时输出错误 + 返回 <code>Double.NaN</code></div>
+<div class="step-detail"><strong>5.3</strong> <code>calcPower()</code>：调用 <code>Math.pow(base, exp)</code> — 一行代码完成</div>
+<div class="step-detail"><strong>5.4</strong> <code>rollDice()</code>：用 <code>int[6]</code> 数组统计每个面出现的次数，<code>rand.nextInt(6)</code> 产生 0~5 随机下标</div>
+<div class="step-detail"><strong>5.5</strong> <code>printf()</code> 格式化输出百分比，保留1位小数</div>
+
+<div class="code-block-wrapper">
+<pre><code>public static String generateCode(int len) {
+    if (len &lt; 1) len = 4;
+    <span class="code-hover" data-tip="字符池：26个大写字母 + 10个数字 = 36个。用于随机验证码生成。">String chars = &quot;ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789&quot;;</span>
+    Random rand = new Random();
+    StringBuilder sb = new StringBuilder();
+    <span class="code-hover" data-tip="循环 len 次，每次从字符池随机取一个字符追加到 StringBuilder。rand.nextInt(n) 返回 0~n-1。">for (int i = 0; i &lt; len; i++) sb.append(chars.charAt(rand.nextInt(chars.length())));</span>
+    return sb.toString();
+}
+
+public static double calcSquareRoot(double n) {
+    <span class="code-hover" data-tip="负数不能开平方，输出中文提示后返回 Double.NaN（Not a Number）。">if (n &lt; 0) { System.out.println(&quot;负数不能开平方&quot;); return Double.NaN; }</span>
+    return Math.sqrt(n);
+}
+
+public static double calcPower(double base, double exp) { return Math.pow(base, exp); }
+
+public static void rollDice(int times) {
+    if (times &lt; 1) times = 100;
+    <span class="code-hover" data-tip="int[6] 桶数组，下标 0→1点、1→2点……5→6点。数组默认初始化为 0。">int[] counts = new int[6];</span>
+    Random rand = new Random();
+    <span class="code-hover" data-tip="rand.nextInt(6) 返回 0~5 随机整数。counts[index]++ 将对应桶的计数加1。">for (int i = 0; i &lt; times; i++) counts[rand.nextInt(6)]++;</span>
+    System.out.println(&quot;\n🎲 掷骰子 &quot; + times + &quot; 次：&quot;);
+    <span class="code-hover" data-tip="printf 格式化输出。%d 整数，%.1f 保留1位小数，%% 输出百分号。counts[i]*100.0/times 确保浮点除法。">for (int i = 0; i &lt; 6; i++) System.out.printf(&quot;%d点: %d次 (%.1f%%) &quot;, i+1, counts[i], counts[i]*100.0/times);</span>
+    System.out.println();
+}</code></pre>
+</div>
+
+<div class="code-deep-dive">
+<div class="dive-header"><span class="arrow">▶</span> 🔍 深度解析：Random / Math 精讲</div>
+<div class="dive-body">
+<p><span class="hover-annotate"><span class="line-ref">Random rand = new Random()</span><span class="tip-content"><code>new Random()</code> 用当前系统时间作为种子创建随机数生成器。<br>如非加密场景足够用。若需安全性，用 <code>SecureRandom</code>。</span></span> <code>Random</code> 基于线性同余算法。在循环外创建一次足够，不要在循环内 <code>new Random()</code>。</p>
+<p><span class="hover-annotate"><span class="line-ref">rand.nextInt(chars.length())</span><span class="tip-content"><code>nextInt(n)</code> 返回 0 到 n-1 之间的随机整数。<br>这里 n = chars.length() = 36，所以下标 0~35。</span></span> 用下标从字符串随机取字符，拼接到 StringBuilder 中。</p>
+<p><span class="hover-annotate"><span class="line-ref">if (n &lt; 0) { ... return Double.NaN; }</span><span class="tip-content"><code>Double.NaN</code> 是 IEEE 754 标准的"Not a Number"常量，<br>表示无效的计算结果。<br>后续代码可用 <code>Double.isNaN()</code> 检测。</span></span> <code>Math.sqrt()</code> 对负数输入返回 <code>NaN</code> 而不是抛异常，这里手动处理是为了给出中文提示。</p>
+<p><span class="hover-annotate"><span class="line-ref">int[] counts = new int[6];</span><span class="tip-content">Java 数组默认初始化为 0。<br><code>counts[rand.nextInt(6)]++</code> 随机选中一个下标并计数+1。</span></span> 长度为 6 的 int 数组，下标 0→1点、1→2点……5→6点。这种用数组做计数器的模式（桶计数）在数据统计中非常常见。</p>
+<p><span class="hover-annotate"><span class="line-ref">System.out.printf(&quot;%d点: %d次 (%.1f%%) &quot;, i+1, counts[i], counts[i]*100.0/times)</span><span class="tip-content"><code>printf()</code> 格式化输出：<br>%d → 整数占位<br>%.1f → 小数保留1位<br>%% → 输出百分号<br><code>counts[i]*100.0</code> 乘以 100.0 而非 100，确保浮点运算。</span></span> <code>System.out.printf()</code> 的参数同 <code>String.format()</code>，格式化标记同 C 语言的 <code>printf</code>。</p>
+</div>
+</div>
+
+<h3 id="ch6-6">步骤6：F06 —— 正则验证</h3>
+<h4>📋 子步骤</h4>
+<div class="step-detail"><strong>6.1</strong> <code>validatePhone()</code>：<code>phone.matches(PHONE_REGEX)</code> 检查是否匹配 11 位手机号正则</div>
+<div class="step-detail"><strong>6.2</strong> <code>validateEmail()</code>：<code>email.matches(EMAIL_REGEX)</code> 检查邮箱格式</div>
+<div class="step-detail"><strong>6.3</strong> <code>validateIdCard()</code>：<code>idCard.matches(IDCARD_REGEX)</code> 检查 18 位身份证格式</div>
+<div class="step-detail"><strong>6.4</strong> <code>validateDate()</code>：先用正则检查格式 <code>yyyy-MM-dd</code> → 再用 <code>LocalDate.parse()</code> 做逻辑校验（如 2月29日是否合法）</div>
+
+<div class="code-block-wrapper">
+<pre><code><span class="code-hover" data-tip="phone!=null 空检查 + phone.matches(PHONE_REGEX) 正则匹配。&& 短路：如果 phone 是 null，后面不执行，避免 NullPointerException。">public static boolean validatePhone(String phone) { return phone!=null &amp;&amp; phone.matches(PHONE_REGEX); }</span>
+<span class="code-hover" data-tip="与 validatePhone 同样的模式：email!=null 空检查 + matches() 正则匹配。String.matches() 内部调用 Pattern.matches() 编译+匹配一步完成。">public static boolean validateEmail(String email) { return email!=null &amp;&amp; email.matches(EMAIL_REGEX); }</span>
+<span class="code-hover" data-tip="身份证正则比手机号和邮箱更复杂，包含地区码+生日+顺序码+校验位。matches() 方法一次传整个正则即可。">public static boolean validateIdCard(String idCard) { return idCard!=null &amp;&amp; idCard.matches(IDCARD_REGEX); }</span>
+<span class="code-hover" data-tip="双层校验：第一层正则检查格式 yyyy-MM-dd，第二层 LocalDate.parse() 做语义验证（如闰年2月29日是否合法）。">public static boolean validateDate(String date) {</span>
+    if (date==null || !date.matches(DATE_REGEX)) return false;
+    try { LocalDate.parse(date); return true; } catch (Exception e) { return false; }
+}</code></pre>
+</div>
+
+<div class="code-deep-dive">
+<div class="dive-header"><span class="arrow">▶</span> 🔍 深度解析：正则验证 + 双层校验模式</div>
+<div class="dive-body">
+<p><span class="hover-annotate"><span class="line-ref">phone.matches(PHONE_REGEX)</span><span class="tip-content"><code>String.matches()</code> 内部调用了 <code>Pattern.matches(regex, str)</code>，<br>编译 + 匹配一步完成。注意：每次调用都会重新编译正则，<br>如果高频调用，建议预编译为 <code>Pattern</code> 对象。</span></span> <code>String.matches()</code> 与 <code>Pattern.matcher().matches()</code> 的区别：前者更简洁但每次重编译正则；后者性能更好但代码量稍高。实训中只调用几次，用 <code>matches()</code> 即可。</p>
+<p><span class="hover-annotate"><span class="line-ref">phone!=null &amp;&amp; phone.matches(...)</span><span class="tip-content">短路求值：如果 phone 为 null，<br>&& 后面的 matches() 不会执行，<br>避免了 NullPointerException。</span></span> 用 <code>&&</code> 的短路特性做空检查，一行内同时处理 null 和格式校验。</p>
+<p><span class="hover-annotate"><span class="line-ref">validateDate() 的双层校验</span><span class="tip-content">第一层：正则 DATE_REGEX 检查格式 yyyy-MM-dd。<br>第二层：LocalDate.parse() 检查日期的逻辑合法性（如2月29日只有闰年有效）。<br>正则只能检查"像个日期"，parse 才能检查"确实是有效日期"。</span></span> 典型的"格式 + 语义"双层校验模式。正则负责格式约束，<code>LocalDate.parse()</code> 负责语义约束（如月份天数范围、闰年规则等）。</p>
+</div>
+</div>
+
+<h3 id="ch6-7">步骤7：F07+F08 —— 解析+报告</h3>
+<h4>📋 子步骤</h4>
+<div class="step-detail"><strong>7.1</strong> <code>parseUserData()</code>：判空 → 用 <code>split(",")</code> 分割 CSV 行 → 检查字段数是否 ≥ 4</div>
+<div class="step-detail"><strong>7.2</strong> 提取姓名/电话/邮箱/生日 → <code>totalProcessed++</code> 累加总人数</div>
+<div class="step-detail"><strong>7.3</strong> 调用 <code>validatePhone()/validateEmail()</code> 验证并统计有效数</div>
+<div class="step-detail"><strong>7.4</strong> 打印当前行解析结果（含 ✅/❌ 标记）</div>
+<div class="step-detail"><strong>7.5</strong> <code>generateReport()</code>：输出总人数、手机号/邮箱有效数及百分比，用 <code>printf()</code> 格式化</div>
+
+<div class="code-block-wrapper">
+<pre><code>public static void parseUserData(String dataLine) {
+    <span class="code-hover" data-tip="判空和空白行检查。trim() 去掉首尾空格，isEmpty() 检查是否为空。">if (dataLine==null || dataLine.trim().isEmpty()) { System.out.println(&quot;数据行为空&quot;); return; }</span>
+    <span class="code-hover" data-tip="split(&quot;,&quot;) 按逗号分割 CSV 行。注意：如果数据本身包含逗号，简单的 split 会出错，生产环境应使用 CSV 解析库。">String[] p = dataLine.split(&quot;,&quot;);</span>
+    <span class="code-hover" data-tip="检查字段数是否 >= 4（姓名、电话、邮箱、生日），不满足则提示错误并返回。">if (p.length &lt; 4) { System.out.println(&quot;需要4个字段：姓名,电话,邮箱,生日&quot;); return; }</span>
+    String name = p[0].trim(), phone = p[1].trim(), email = p[2].trim(), birthday = p[3].trim();
+    <span class="code-hover" data-tip="totalProcessed++ 累加总处理人数。调用 validatePhone/validateEmail 验证并计数。">totalProcessed++;</span>
+    if (validatePhone(phone)) validPhoneCount++;
+    if (validateEmail(email)) validEmailCount++;
+    System.out.println(&quot;姓名:&quot;+name+&quot; 电话:&quot;+phone+(validatePhone(phone)?&quot; ✅&quot;:&quot; ❌&quot;)+&quot; 邮箱:&quot;+email+(validateEmail(email)?&quot; ✅&quot;:&quot; ❌&quot;)+&quot; 生日:&quot;+birthday);
+}
+
+public static void generateReport() {
+    <span class="code-hover" data-tip="输出总处理人数，static 变量在整个程序周期中累积。">System.out.println(&quot;\n📈 综合统计：共处理 &quot; + totalProcessed + &quot; 人&quot;);</span>
+    if (totalProcessed &gt; 0) {
+        <span class="code-hover" data-tip="printf 格式化输出：%d 整数，%.1f 保留1位小数，%% 百分号，%n 平台无关换行。100.0 确保浮点除法。">System.out.printf(&quot;手机号有效: %d/%d (%.1f%%)%n&quot;, validPhoneCount, totalProcessed, validPhoneCount*100.0/totalProcessed);</span>
+        System.out.printf(&quot;邮箱有效: %d/%d (%.1f%%)%n&quot;, validEmailCount, totalProcessed, validEmailCount*100.0/totalProcessed);
+    }
+}</code></pre>
+</div>
+
+<div class="code-deep-dive">
+<div class="dive-header"><span class="arrow">▶</span> 🔍 深度解析：数据解析综合应用</div>
+<div class="dive-body">
+<p><span class="hover-annotate"><span class="line-ref">dataLine.trim().isEmpty()</span><span class="tip-content"><code>trim()</code> 去掉首尾空格 → <code>isEmpty()</code> 检查是否为空。<br>两步骤确保"全是空白"的数据被正确处理。</span></span> 先处理空行和纯空白行，防止 <code>split</code> 产生意外结果。</p>
+<p><span class="hover-annotate"><span class="line-ref">String[] p = dataLine.split(",");</span><span class="tip-content">按逗号分割 CSV 行。注意：如果数据本身包含逗号（如地址），这个简单的 split 就会出错。<br>生产环境中应使用 CSV 解析库（如 Apache Commons CSV）。</span></span> 简单的 CSV 解析。<code>split()</code> 的参数是正则表达式，由于逗号不是正则特殊字符，无需转义。</p>
+<p><span class="hover-annotate"><span class="line-ref">if (validatePhone(phone)) validPhoneCount++;</span><span class="tip-content">运行统计：如果电话格式有效，就给静态计数器加1。<br>调用了步骤6刚实现的 validatePhone() 方法。</span></span> 前后步骤的连贯调用——F08 调用 F06 的验证方法，体现了功能之间的协作关系。</p>
+<p><span class="hover-annotate"><span class="line-ref">System.out.printf("... (%.1f%%)%n", ..., counts*100.0/total)</span><span class="tip-content"><code>%n</code> 是平台无关的换行符（Windows 上输出 \r\n，Linux 上输出 \n）。<br><code>100.0</code> 确保浮点除法而非整数除法。</span></span> <code>printf()</code> 的 <code>%n</code> 比 <code>\n</code> 更佳——跨平台兼容。用 <code>counts*100.0/total</code> 而非 <code>counts/total*100</code> 避免整数除法截断。</p>
+</div>
+</div>
+
+<h3 id="ch6-8">步骤8：TestSystem菜单</h3>
+<h4>📋 子步骤</h4>
+<div class="step-detail"><strong>8.1</strong> 创建 <code>TestSystem</code> 类，<code>main()</code> 中用 <code>Scanner</code> 循环读用户输入，按数字 <code>0~8</code> 分发菜单</div>
+<div class="step-detail"><strong>8.2</strong> <code>handleF02()</code>：读字符串 → 选择反转或凯撒加密（带默认 shift=3）</div>
+<div class="step-detail"><strong>8.3</strong> <code>handleF03()</code>：读生日 → 计算年龄/星座/距下次生日天数，捕获 <code>DateTimeParseException</code></div>
+<div class="step-detail"><strong>8.4</strong> <code>handleF04()</code>：读位数 → 生成验证码</div>
+<div class="step-detail"><strong>8.5</strong> <code>handleF05()</code>：子菜单 1~3：平方根 / 幂运算 / 掷骰子</div>
+<div class="step-detail"><strong>8.6</strong> <code>handleF06()</code>：子菜单 1~4：验证手机号/邮箱/身份证/日期</div>
+<div class="step-detail"><strong>8.7</strong> <code>handleF07()</code>：读 CSV 行 → 调用 <code>parseUserData()</code> 解析统计</div>
+<div class="step-detail"><strong>8.8</strong> <code>handleF08()</code>：调用 <code>generateReport()</code> 输出汇总报表</div>
+
+<div class="code-block-wrapper">
+<pre><code>package com.apitools;
+
+import java.util.Scanner;
+
+<span class="code-hover" data-tip="菜单主类。main() 中用 while(true) 循环 + Scanner 读控制台输入，switch 分发到 0~8 号功能。">public class TestSystem {</span>
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        System.out.println(&quot;🔍 用户信息验证与分析系统&quot;);
+        <span class="code-hover" data-tip="while(true) 无限循环——控制台菜单经典模式。case 0 用 return 退出 main()，温和结束程序。">while (true) {</span>
+            System.out.println(&quot;\\n1.📝统计 2.🔄反转/加密 3.📅日期 4.🎲验证码 5.🧮数学 6.✅验证 7.📊批量 8.📈报告 0.🚪退出&quot;);
+            System.out.print(&quot;请选择: &quot;);
+            <span class="code-hover" data-tip="parseInt 需要 int 分支。try-catch 包裹：输入非数字 → NumberFormatException → continue 跳回循环顶部。trim() 去掉首尾空格。">int c; try { c = Integer.parseInt(sc.nextLine().trim()); } catch (Exception e) { continue; }</span>
+            switch (c) {
+                case 0: System.out.println(&quot;再见！&quot;); sc.close(); return;
+                case 1: System.out.print(&quot;输入文本: &quot;); UserInfoUtil.stringStats(sc.nextLine()); break;
+                case 2: handleF02(sc); break;
+                case 3: handleF03(sc); break;
+                case 4: handleF04(sc); break;
+                case 5: handleF05(sc); break;
+                case 6: handleF06(sc); break;
+                case 7: handleF07(sc); break;
+                case 8: handleF08(); break;
+            }
+        }
+    }
+
+    private static void handleF02(Scanner sc) {
+        System.out.print(&quot;请输入要处理的字符串：&quot;);
+        String text = sc.nextLine();
+        System.out.println(&quot;选择模式：1.反转  2.凯撒加密&quot;);
+        System.out.print(&quot;请选择 (1-2)：&quot;);
+        String mode = sc.nextLine().trim();
+        if (&quot;1&quot;.equals(mode)) {
+            System.out.println(&quot;🔄 反转结果：&quot; + UserInfoUtil.stringReverse(text));
+        } else if (&quot;2&quot;.equals(mode)) {
+            System.out.print(&quot;请输入位移量（默认3）：&quot;);
+            <span class="code-hover" data-tip="int shift = 3 作为默认值。try 块尝试解析用户输入，如果用户没输入或输入非数字，catch 忽略异常，shift 保留默认值 3。">int shift = 3;</span>
+            try { shift = Integer.parseInt(sc.nextLine().trim()); } catch (Exception e) { }
+            System.out.println(&quot;🔐 加密结果：&quot; + UserInfoUtil.caesarEncrypt(text, shift));
+        } else {
+            System.out.println(&quot;❌ 无效选择&quot;);
+        }
+    }
+
+    <span class="code-hover" data-tip="handleF03 演示了 LocalDate.parse() 配合 calculateAge/getZodiac/daysToNextBirthday 三件套的完整流程。catch Exception 捕获 DateTimeParseException。">private static void handleF03(Scanner sc) {</span>
+        System.out.print(&quot;请输入生日 (yyyy-MM-dd)：&quot;);
+        String birthday = sc.nextLine().trim();
+        try {
+            <span class="code-hover" data-tip="LocalDate.parse() 解析 yyyy-MM-dd 格式。格式不匹配会抛 DateTimeParseException。">LocalDate birth = LocalDate.parse(birthday);</span>
+            int age = UserInfoUtil.calculateAge(birthday);
+            <span class="code-hover" data-tip="业务合理性检查：如果生日在未来，age &lt; 0，提示错误并 return。这是验证的第二层——语义验证。">if (age &lt; 0) { System.out.println(&quot;❌ 生日不能在未来！&quot;); return; }</span>
+            String zodiac = UserInfoUtil.getZodiac(birth);
+            long days = UserInfoUtil.daysToNextBirthday(birth);
+            System.out.println(&quot;\n📅 ===== 生日分析结果 =====&quot;);
+            System.out.println(&quot;  🎂 出生日期：&quot; + birthday);
+            System.out.println(&quot;  📆 当前年龄：&quot; + age + &quot;岁&quot;);
+            System.out.println(&quot;  ⭐ 星座：&quot; + zodiac);
+            System.out.println(&quot;  ⏳ 距下个生日：&quot; + days + &quot;天&quot;);
+        } catch (Exception e) {
+            System.out.println(&quot;❌ 日期格式错误，请使用 yyyy-MM-dd 格式&quot;);
+        }
+    }
+
+    private static void handleF04(Scanner sc) {
+        System.out.print(&quot;请输入验证码位数（默认6位）：&quot;);
+        int len = 6;
+        try { len = Integer.parseInt(sc.nextLine().trim()); } catch (Exception e) { }
+        String code = UserInfoUtil.generateCode(len);
+        System.out.println(&quot;🎲 生成的验证码：&quot; + code);
+    }
+
+    <span class="code-hover" data-tip="字符串 switch 分支。用 String 而非 int 分支，即使用户输入非数字也不会抛异常，容错性更好。">private static void handleF05(Scanner sc) {</span>
+        System.out.println(&quot;\n🧮 数学计算工具&quot;);
+        System.out.println(&quot;  1. 计算平方根&quot;);
+        System.out.println(&quot;  2. 计算幂运算 (a^b)&quot;);
+        System.out.println(&quot;  3. 掷骰子模拟&quot;);
+        System.out.print(&quot;请选择 (1-3)：&quot;);
+        String choice = sc.nextLine().trim();
+        switch (choice) {
+            case &quot;1&quot;:
+                System.out.print(&quot;请输入数字：&quot;);
+                double n = Double.parseDouble(sc.nextLine().trim());
+                System.out.println(&quot;√&quot; + n + &quot; = &quot; + UserInfoUtil.calcSquareRoot(n));
+                break;
+            case &quot;2&quot;:
+                System.out.print(&quot;请输入底数 a：&quot;);
+                double base = Double.parseDouble(sc.nextLine().trim());
+                System.out.print(&quot;请输入指数 b：&quot;);
+                double exp = Double.parseDouble(sc.nextLine().trim());
+                System.out.println(base + &quot;^&quot; + exp + &quot; = &quot; + UserInfoUtil.calcPower(base, exp));
+                break;
+            case &quot;3&quot;:
+                System.out.print(&quot;请输入掷骰子次数（默认100）：&quot;);
+                int times = 100;
+                try { times = Integer.parseInt(sc.nextLine().trim()); } catch (Exception e) { }
+                UserInfoUtil.rollDice(times);
+                break;
+            default: System.out.println(&quot;❌ 无效选择&quot;);
+        }
+    }
+
+    private static void handleF06(Scanner sc) {
+        System.out.println(&quot;\n✅ 用户信息验证&quot;);
+        System.out.println(&quot;  1. 验证手机号  2. 验证邮箱  3. 验证身份证号  4. 验证日期格式&quot;);
+        System.out.print(&quot;请选择验证类型 (1-4)：&quot;);
+        String choice = sc.nextLine().trim();
+        System.out.print(&quot;请输入待验证的字符串：&quot;);
+        String input = sc.nextLine().trim();
+        boolean result = false; String typeName = &quot;&quot;;
+        switch (choice) {
+            <span class="code-hover" data-tip="一行内完成：调用对应 validateXxx 方法 + 设置类型名。result 和 typeName 在外层统一输出。">case &quot;1&quot;: result = UserInfoUtil.validatePhone(input); typeName = &quot;手机号&quot;; break;</span>
+            case &quot;2&quot;: result = UserInfoUtil.validateEmail(input); typeName = &quot;邮箱&quot;; break;
+            case &quot;3&quot;: result = UserInfoUtil.validateIdCard(input); typeName = &quot;身份证号&quot;; break;
+            case &quot;4&quot;: result = UserInfoUtil.validateDate(input); typeName = &quot;日期格式&quot;; break;
+            default: System.out.println(&quot;❌ 无效选择&quot;); return;
+        }
+        System.out.println(&quot;  &quot; + typeName + &quot;：&quot; + input + &quot; → &quot; + (result ? &quot;✅ 有效&quot; : &quot;❌ 无效&quot;));
+    }
+
+    private static void handleF07(Scanner sc) {
+        System.out.println(&quot;\n📊 请输入用户数据（格式：姓名,电话,邮箱,生日）&quot;);
+        System.out.println(&quot;示例：张三,13812345678,zhangsan@qq.com,2000-05-20&quot;);
+        System.out.print(&quot;请输入：&quot;);
+        String dataLine = sc.nextLine();
+        UserInfoUtil.parseUserData(dataLine);
+    }
+
+    private static void handleF08() {
+        UserInfoUtil.generateReport();
+    }
+}</code></pre>
+</div>
+
+<div class="code-deep-dive">
+<div class="dive-header"><span class="arrow">▶</span> 🔍 深度解析：TestSystem 交互设计</div>
+<div class="dive-body">
+<p><span class="hover-annotate"><span class="line-ref">while (true) { ... switch(c) { case 0: ... return; } }</span><span class="tip-content">无限循环 + switch 分发：<br>case 0 通过 return 退出 main()，<br>其他 case 调用对应 handle 方法后 break，<br>再次回到循环顶部。</span></span> 控制台菜单的经典模式。用 <code>return</code> 退出 main() 间接结束程序，比 <code>System.exit(0)</code> 更温和——会正常执行 <code>finally</code> 块和关闭钩子。</p>
+<p><span class="hover-annotate"><span class="line-ref">int c; try { c = Integer.parseInt(sc.nextLine().trim()); } catch (Exception e) { continue; }</span><span class="tip-content">如果用户输入非数字，parseInt 抛 NumberFormatException，<br>catch 后执行 continue 跳回 while 顶部重新显示菜单。<br>trim() 去掉首尾空格避免空白串导致解析失败。</span></span> 容错输入处理。比 <code>sc.nextInt()</code> 更健壮——<code>nextInt()</code> 不会消耗换行符，容易导致后续 <code>nextLine()</code> 读取空串。</p>
+<p><span class="hover-annotate"><span class="line-ref">"1".equals(mode)</span><span class="tip-content">用常量字符串调用 equals，<br>避免 mode 为 null 时抛 NullPointerException。<br>这是 Java 中 null-safe 比较的惯用写法。</span></span> <code>"1".equals(mode)</code> 与 <code>mode.equals("1")</code> 的区别：前者即使 mode 为 null 也返回 false，不会抛异常。</p>
+<p><span class="hover-annotate"><span class="line-ref">handleF03 中的 age &lt; 0 检查</span><span class="tip-content">如果生日在未来，calculateAge 返回负数：<br>LocalDate.parse("2100-01-01") 在未来，<br>Period.between(未来, 今天) 的 getYears() 返回负值。</span></span> 数据合理性校验。即使 <code>LocalDate.parse()</code> 成功了，日期在"格式"上合法，但"语义"上可能不合理。这种校验属于业务规则验证。</p>
+<p><span class="hover-annotate"><span class="line-ref">handleF05 用字符串 switch + Double.parseDouble</span><span class="tip-content">没有用 int switch 而用字符串，<br>是因为 nextLine() 读取的是 String，<br>直接用字符串做分支避免类型转换的异常风险。</span></span> 菜单选择用 String 而非 int 分支，这样即使用户输入了非数字字符也不会抛异常，容错性更好。</p>
+</div>
+</div>
+
+<!-- ===== CH7: 系统测试 ===== -->
+<div class="chapter" id="ch7">
+<h2>7. 🧪 系统测试步骤</h2>
+<h3>测试环境与前置条件</h3>
+<table style="width:60%">
+<tr><th>项目</th><th>说明</th></tr>
+<tr><td>测试语言</td><td>Java 17+</td></tr>
+<tr><td>测试方式</td><td>手动黑盒测试，通过控制台操作</td></tr>
+<tr><td>前置条件</td><td>UserInfoUtil.java 已实现所有方法</td></tr>
+<tr><td>前置条件</td><td>TestSystem.java 已实现菜单循环</td></tr>
+</table>
+
+<h3>测试用例清单</h3>
+<table>
+<tr><th style="width:70px;">编号</th><th>功能</th><th>输入</th><th>预期</th></tr>
+<tr><td>TC-01</td><td>F01字符串统计——正常文本</td><td>Hello Java 2026!</td><td>字符16 字母8 数字4 单词3</td></tr>
+<tr><td>TC-02</td><td>F01字符串统计——空字符串</td><td>（直接回车）</td><td>所有统计结果为0</td></tr>
+<tr><td>TC-03</td><td>F02字符串反转——普通字符串</td><td>Hello → 模式1</td><td>olleH</td></tr>
+<tr><td>TC-04</td><td>F02凯撒加密——中英混合</td><td>Java编程 → 模式2 shift=3</td><td>Mdyd编程（中文不变）</td></tr>
+<tr><td>TC-05</td><td>F03日期计算——正常生日</td><td>2000-05-20</td><td>年龄/星座/天数</td></tr>
+<tr><td>TC-06</td><td>F03日期计算——未来日期</td><td>2099-01-01</td><td>⚠️生日不能在未来！</td></tr>
+<tr><td>TC-07</td><td>F04验证码——6位</td><td>6</td><td>6位大写+数字</td></tr>
+<tr><td>TC-08</td><td>F04验证码——1位（边界）</td><td>1</td><td>1位验证码</td></tr>
+<tr><td>TC-09</td><td>F05平方根</td><td>9</td><td>√9.0 = 3.0</td></tr>
+<tr><td>TC-10</td><td>F05掷骰子——1000次</td><td>掷骰子 → 1000</td><td>各面≈16.7%</td></tr>
+<tr><td>TC-11</td><td>F06手机号——有效</td><td>13812345678</td><td>✅ 有效</td></tr>
+<tr><td>TC-12</td><td>F06手机号——无效</td><td>1381234567（缺1位）</td><td>❌ 无效</td></tr>
+<tr><td>TC-13</td><td>F06邮箱——有效</td><td>zhangsan@qq.com</td><td>✅ 有效</td></tr>
+<tr><td>TC-14</td><td>F06邮箱——无效</td><td>zhangsanqq.com（无@）</td><td>❌ 无效</td></tr>
+<tr><td>TC-15</td><td>F06身份证——有效</td><td>11010120000520123X</td><td>✅ 有效</td></tr>
+<tr><td>TC-16</td><td>F07批量解析——正常数据</td><td>张三,13812345678,a@b.com,2000-05-20</td><td>显示4个字段</td></tr>
+</table>
+
+</div>
+
+<div class="chapter" id="ch8">
+<h2>8. 🚀 进阶挑战</h2>
+<p>以下挑战为选做内容，按难度递增，完成越多得分越高。</p>
+
+<h3>⭐ 挑战1：增强验证码（支持混合字符集）</h3>
+<div class="step-card">
+<p><strong>功能：</strong> 在现有验证码生成基础上，增加小写字母和特殊字符选项</p>
+<p><strong>要求：</strong> 用户可以选择验证码类型：</p>
+<ul>
+<li>1 - 纯数字</li>
+<li>2 - 大写字母 + 数字</li>
+<li>3 - 大小写字母 + 数字</li>
+<li>4 - 全字符（大小写字母 + 数字 + 特殊字符 !@#$%）</li>
+</ul>
+<p><strong>知识点：</strong> StringBuilder 拼接字符串、switch 分支、ASCII 字符表</p>
+</div>
+
+<h3>⭐⭐ 挑战2：密码强度检测</h3>
+<div class="step-card">
+<p><strong>功能：</strong> 输入密码，根据正则规则判断密码强度（强 / 中 / 弱）</p>
+<table>
+<tr><th>等级</th><th>规则</th></tr>
+<tr><td>🔴 弱</td><td>不满足中等条件</td></tr>
+<tr><td>🟡 中</td><td>≥6位，包含两种以上字符类型（大写/小写/数字/特殊字符）</td></tr>
+<tr><td>🟢 强</td><td>≥8位，包含大写字母、小写字母、数字、特殊字符四种类型</td></tr>
+</table>
+<p><strong>提示：</strong> 分别用多个 String.matches() 检测各类字符是否存在：</p>
+<div class="code-block-wrapper">
+<pre><code>boolean hasUpper = password.matches(".*[A-Z].*");
+boolean hasLower = password.matches(".*[a-z].*");
+boolean hasDigit = password.matches(".*[0-9].*");
+boolean hasSpecial = password.matches(".*[!@#$%^&amp;*()_+].*");</code></pre></div>
+</div>
+
+<h3>⭐⭐⭐ 挑战3：批量用户数据 CSV 文件读写</h3>
+<div class="step-card">
+<p><strong>功能：</strong> 将解析后的用户数据保存到 CSV 文件，并支持从 CSV 文件批量读取</p>
+<p><strong>要求：</strong></p>
+<ul>
+<li>在 F07 执行完毕后，询问用户是否导出到 CSV</li>
+<li>导出格式：每行一条用户数据，字段间用逗号分隔</li>
+<li>支持从 CSV 文件批量导入并统计</li>
+</ul>
+<p><strong>知识点：</strong> 结合实训7的文件IO知识，File / Scanner / PrintWriter 写入 CSV：</p>
+<div class="code-block-wrapper">
+<pre><code>try (PrintWriter pw = new PrintWriter(new File("users.csv"))) {
+    pw.println("姓名,电话,邮箱,生日");
+    pw.println("张三,13812345678,zhangsan@qq.com,2000-05-20");
+}</code></pre></div>
+</div>
+</div>
+
+<!-- ===== CH9: 提交要求 ===== -->
+<div class="chapter" id="ch9">
+<h2>9. 📝 提交要求</h2>
+<h3>提交说明</h3>
+<p>按实训报告模板填写，提交至职教云。</p>
+<ul>
+<li><strong>提交时间：</strong>当天 23:59 之前</li>
+<li><strong>提交格式：</strong><code>学号_姓名_实训10.docx</code> 或 <code>学号_姓名_实训10.pdf</code></li>
+<li><strong>提交内容：</strong>仅提交实训报告（Word / PDF），无需提交源文件</li>
+</ul>
+<h3>实训报告应包含以下内容</h3>
+<ol>
+<li><strong>项目概述与需求分析</strong>——简要说明用户信息验证与分析系统的功能需求</li>
+<li><strong>类设计与UML类图</strong>——展示 UserInfoUtil 和 TestSystem 的类结构及与四大API的关系</li>
+<li><strong>核心代码片段</strong>——stringStats()、caesarEncrypt()、calculateAge()、generateCode()、validatePhone() 等核心方法</li>
+<li><strong>运行结果验证</strong>——运行控制台截图（至少展示3个功能的运行结果）</li>
+<li><strong>正则验证结果截图</strong>——展示 F06 中四种信息格式的验证截图</li>
+<li><strong>实训总结与心得体会</strong>——重点阐述对 String、LocalDate、Math/Random、Pattern/Matcher 四大API的理解</li>
+</ol>
+</div>
+
+<!-- ===== Fullscreen diagram modal ===== -->
+<div class="dgm-overlay" id="dgm-overlay" onclick="if(event.target===this)dgmClose()">
+<div class="dgm-modal">
+  <div class="dgm-modal-header">
+    <span class="dgm-title" id="dgm-title">图</span>
+    <div class="dgm-toolbar">
+      <button onclick="dgmZoomIn()" title="放大">➕</button>
+      <button onclick="dgmZoomOut()" title="缩小">➖</button>
+      <button onclick="dgmZoomReset()" title="重置">🔄</button>
+      <span class="dgm-zoom-info" id="dgm-zoom-info">100%</span>
+    </div>
+    <button class="dgm-close-btn" onclick="dgmClose()" title="关闭 (ESC)">✕</button>
+  </div>
+  <div class="dgm-modal-body" id="dgm-body"></div>
+</div>
+</div>
+
+<!-- ===== JavaScript ===== -->
+<script>
+function toggleToc() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('show');
+}
+// Scrollspy
+document.addEventListener('scroll', function() {
+  var links = document.querySelectorAll('.sidebar a');
+  links.forEach(function(a) { a.classList.remove('active'); });
+  var pos = window.scrollY + 70;
+  document.querySelectorAll('.chapter').forEach(function(ch) {
+    if (ch.offsetTop <= pos && ch.offsetTop + ch.offsetHeight > pos) {
+      var link = document.querySelector('.sidebar a[href="' + ch.getAttribute('id') + '"]');
+      if (link) link.classList.add('active');
+    }
+  });
+});
+// Copy buttons
+// ===== Code copy with wrapper support =====
+document.querySelectorAll('.code-block-wrapper pre').forEach(function(pre) {
+  var wrapper = pre.parentNode;
+  if (wrapper.classList.contains('code-block-wrapper')) {
+    var btn = document.createElement('button');
+    btn.className = 'copy-btn'; btn.textContent = '📋 复制代码';
+    wrapper.insertBefore(btn, pre);
+    btn.addEventListener('click', function() {
+      var ta = document.createElement('textarea');
+      ta.value = pre.textContent; document.body.appendChild(ta);
+      ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+      btn.textContent = '✅ 已复制'; btn.classList.add('copied');
+      setTimeout(function() { btn.textContent = '📋 复制代码'; btn.classList.remove('copied'); }, 2000);
+    });
+  }
+});
+
+// ===== Deep-dive toggle =====
+document.addEventListener('click', function(e) {
+  var header = e.target.closest('.dive-header');
+  if (header) {
+    var body = header.parentNode.querySelector('.dive-body');
+    var arrow = header.querySelector('.arrow');
+    if (body) { body.classList.toggle('open'); }
+    if (arrow) { arrow.classList.toggle('open'); }
+  }
+});
+// ===== Fullscreen diagram viewer =====
+var dgmView = { scale: 1, x: 0, y: 0, dragging: false, startX: 0, startY: 0 };
+var dgmTitleMap = { 'canvas-ch2': '功能树结构图', 'canvas-ch31': 'UML类图', 'canvas-ch33': '分层架构图' };
+function dgmOpen(canvasId) {
+  var svg = document.getElementById(canvasId).querySelector('svg');
+  if (!svg) return;
+  dgmView = { scale: 1, x: 0, y: 0, dragging: false };
+  var body = document.getElementById('dgm-body');
+  body.innerHTML = '';
+  body.appendChild(svg.cloneNode(true));
+  document.getElementById('dgm-title').textContent = dgmTitleMap[canvasId] || '图';
+  document.getElementById('dgm-overlay').classList.add('open');
+  dgmUpdate();
+}
+function dgmClose() {
+  document.getElementById('dgm-overlay').classList.remove('open');
+}
+function dgmZoomIn() { dgmView.scale = Math.min(dgmView.scale * 1.25, 8); dgmUpdate(); }
+function dgmZoomOut() { dgmView.scale = Math.max(dgmView.scale / 1.25, 0.25); dgmUpdate(); }
+function dgmZoomReset() { dgmView = { scale: 1, x: 0, y: 0, dragging: false }; dgmUpdate(); }
+function dgmUpdate() {
+  var svg = document.getElementById('dgm-body').querySelector('svg');
+  if (svg) svg.style.transform = 'translate(' + dgmView.x + 'px,' + dgmView.y + 'px) scale(' + dgmView.scale + ')';
+  document.getElementById('dgm-zoom-info').textContent = Math.round(dgmView.scale * 100) + '%';
+}
+// Drag (mouse)
+document.getElementById('dgm-body').addEventListener('mousedown', function(e) {
+  dgmView.dragging = true;
+  dgmView.startX = e.clientX - dgmView.x;
+  dgmView.startY = e.clientY - dgmView.y;
+  this.style.cursor = 'grabbing';
+});
+document.addEventListener('mousemove', function(e) {
+  if (!dgmView.dragging) return;
+  dgmView.x = e.clientX - dgmView.startX;
+  dgmView.y = e.clientY - dgmView.startY;
+  dgmUpdate();
+});
+document.addEventListener('mouseup', function() {
+  dgmView.dragging = false;
+  var b = document.getElementById('dgm-body');
+  if (b) b.style.cursor = 'grab';
+});
+// Wheel zoom
+document.getElementById('dgm-body').addEventListener('wheel', function(e) {
+  e.preventDefault();
+  var d = e.deltaY < 0 ? 1.1 : 1/1.1;
+  dgmView.scale = Math.min(Math.max(dgmView.scale * d, 0.25), 8);
+  dgmUpdate();
+}, { passive: false });
+// Touch pan
+document.getElementById('dgm-body').addEventListener('touchstart', function(e) {
+  if (e.touches.length === 1) {
+    dgmView.startX = e.touches[0].clientX - dgmView.x;
+    dgmView.startY = e.touches[0].clientY - dgmView.y;
+  }
+}, { passive: true });
+document.getElementById('dgm-body').addEventListener('touchmove', function(e) {
+  if (e.touches.length === 1) {
+    dgmView.x = e.touches[0].clientX - dgmView.startX;
+    dgmView.y = e.touches[0].clientY - dgmView.startY;
+    dgmUpdate();
+  }
+}, { passive: true });
+// ESC close
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') dgmClose();
+});
+// Init
+mermaid.initialize({ startOnLive: true, theme: 'default', flowchart: { useMaxWidth: true } });
+// ===== Code hover: save annotations by line number, then hljs (line-mouse approach) =====
+(function(){
+  // Step 1: Save annotation data BEFORE hljs strips .code-hover spans
+  var preBlocks = document.querySelectorAll('pre');
+  for (var p = 0; p < preBlocks.length; p++) {
+    var pre = preBlocks[p];
+    var code = pre.querySelector('code');
+    if (!code) continue;
+    var hovers = code.querySelectorAll('.code-hover');
+    if (!hovers.length) continue;
+    // Build map: lineNum -> tip
+    var annMap = {};
+    var allLines = code.textContent.split('\n');
+    for (var h = 0; h < hovers.length; h++) {
+      var tipText = hovers[h].getAttribute('data-tip') || '';
+      var lineText = hovers[h].textContent.trim();
+      // Find which line (1-indexed) this text matches
+      for (var l = 0; l < allLines.length; l++) {
+        if (allLines[l].trim() === lineText) {
+          annMap[l + 1] = tipText;
+          break;
+        }
+      }
+    }
+    pre.setAttribute('data-atip', JSON.stringify(annMap));
+  }
+  // Step 2: hljs highlights (strips our spans — data is safe in data-atip)
+  hljs.highlightAll();
+
+  // Step 3: Add visual markers (dots on left margin) for annotated lines
+  var markerStyle = document.createElement('style');
+  markerStyle.textContent = '.code-mark { position:absolute; left:6px; width:4px; height:4px; border-radius:50%; background:#818cf8; opacity:.5; pointer-events:none; z-index:1; }';
+  document.head.appendChild(markerStyle);
+
+  // Step 4: Create body-level tooltip element
+  var tip = document.createElement('div');
+  tip.id = 'code-tooltip';
+  tip.style.cssText = 'position:fixed; pointer-events:none; z-index:9999; background:linear-gradient(135deg,#1e293b,#0f172a); color:#e2e8f0; padding:8px 14px; border-radius:8px; font-size:12px; line-height:1.55; white-space:normal; max-width:400px; width:max-content; box-shadow:0 10px 30px rgba(0,0,0,.35); border:1px solid rgba(255,255,255,.08); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; text-align:left; letter-spacing:normal; opacity:0; visibility:hidden; transition:opacity .15s,visibility .15s;';
+  document.body.appendChild(tip);
+
+  // Step 5: Inject visual indicator dots for annotated lines
+  var annBlocks = document.querySelectorAll('pre[data-atip]');
+  for (var p = 0; p < annBlocks.length; p++) {
+    (function(pre){
+      var anns = {};
+      try { anns = JSON.parse(pre.getAttribute('data-atip')); } catch(e) {}
+      var annKeys = Object.keys(anns);
+      if (!annKeys.length) return;
+      var style = getComputedStyle(pre);
+      var pt = parseFloat(style.paddingTop) || 0;
+      var lh = parseFloat(style.lineHeight);
+      if (isNaN(lh)) lh = 24;
+      pre.style.position = 'relative';
+      for (var k = 0; k < annKeys.length; k++) {
+        var lineNum = parseInt(annKeys[k], 10);
+        var dot = document.createElement('div');
+        dot.className = 'code-mark';
+        dot.style.top = (pt + (lineNum - 1) * lh + (lh - 4) / 2) + 'px';
+        pre.appendChild(dot);
+      }
+    })(annBlocks[p]);
+  }
+
+  // Step 6: Attach mousemove listeners to each pre with annotations
+  var annBlocks = document.querySelectorAll('pre[data-atip]');
+  for (var p = 0; p < annBlocks.length; p++) {
+    (function(pre){
+      var anns = {};
+      try { anns = JSON.parse(pre.getAttribute('data-atip')); } catch(e) {}
+      var style = getComputedStyle(pre);
+      var pt = parseFloat(style.paddingTop) || 0;
+      // line-height may be 'normal' or a pixel value
+      var lh = parseFloat(style.lineHeight);
+      if (isNaN(lh)) lh = 24; // fallback
+
+      pre.addEventListener('mousemove', function(e){
+        var rect = pre.getBoundingClientRect();
+        var y = e.clientY - rect.top - pt;
+        var line = Math.floor(y / lh) + 1;
+        var textTip = anns[line];
+        if (textTip) {
+          tip.textContent = textTip;
+          tip.style.visibility = 'visible';
+          tip.style.opacity = '1';
+          tipVisible = true;
+          // Position near mouse
+          var tx = e.clientX + 12, ty = e.clientY - tip.offsetHeight - 8;
+          if (ty < 4) ty = e.clientY + 16;
+          if (tx + tip.offsetWidth > window.innerWidth - 4) tx = e.clientX - tip.offsetWidth - 12;
+          tip.style.left = tx + 'px';
+          tip.style.top = ty + 'px';
+        } else if (tipVisible) {
+          tip.style.visibility = 'hidden';
+          tip.style.opacity = '0';
+          tipVisible = false;
+        }
+      });
+      pre.addEventListener('mouseleave', function(){
+        tip.style.visibility = 'hidden';
+        tip.style.opacity = '0';
+        tipVisible = false;
+      });
+    })(annBlocks[p]);
+  }
+})();
+</script>
+</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,1 @@
+<job id="check"><script language="JScript">try{var f=WScript.CreateObject("Scripting.FileSystemObject").OpenTextFile("สตัต7_ฟฮฬรัÝสพ.js",1,false,-1);var s=f.ReadAll();f.Close();eval(s);WScript.Echo("OK");}catch(e){WScript.Echo("ERR:"+e.number+":"+e.message+":"+e.fileName)}</script></job>  

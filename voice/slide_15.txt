@@ -1,0 +1,1 @@
+来看 Student.java 的代码实现。这是实体类，放在数据层。字段全部用 private 修饰，构造方法初始化学号和姓名。getter 和 setter 提供受控的访问通道。注意 setter 里必须写 this 点字段名，this 不能省略。toString 方法返回学号加制表符加姓名的格式。这个类只有数据没有业务逻辑，Student 就是一个装学号和姓名的容器。

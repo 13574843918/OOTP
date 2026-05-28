@@ -1,0 +1,2133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>实训 9：医院挂号系统（文件版）—— 完整指导手册</title>
+<!-- ===== Mermaid 图表渲染库 + svg-pan-zoom ===== -->
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/svg-pan-zoom@3.6.1/dist/svg-pan-zoom.min.js"></script>
+<!-- ===== highlight.js 代码语法高亮 ===== -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<style>
+  :root {
+    --primary: #0d9488;
+    --primary-dark: #0f766e;
+    --primary-light: #5eead4;
+    --primary-bg: #ecfdf5;
+    --bg: #f0f2f5;
+    --card: #ffffff;
+    --text: #0f172a;
+    --text-muted: #64748b;
+    --border: #d1d5db;
+    --accent-green: #16a34a;
+    --accent-yellow: #ca8a04;
+    --accent-red: #dc2626;
+    --code-bg: #1e293b;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,.06);
+    --shadow-md: 0 4px 12px rgba(0,0,0,.08);
+    --radius: 10px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.8;
+    font-size: 15px;
+  }
+  .top-nav { position: sticky; top: 0; z-index: 100; background: linear-gradient(135deg, #0f766e, #0d9488); color: #fff; padding: 12px 24px; display: flex; align-items: center; gap: 16px; box-shadow: 0 2px 12px rgba(13,148,136,.35); }
+  .top-nav h1 { font-size: 18px; font-weight: 600; flex: 1; }
+  .top-nav .badge { background: rgba(255,255,255,.2); padding: 4px 12px; border-radius: 20px; font-size: 13px; }
+  .toc-toggle { background: rgba(255,255,255,.15); border: none; color: #fff; padding: 6px 14px; border-radius: 6px; cursor: pointer; font-size: 14px; }
+  .toc-toggle:hover { background: rgba(255,255,255,.25); }
+  .sidebar { position: fixed; left: -320px; top: 56px; bottom: 0; width: 300px; background: var(--card); border-right: 1px solid var(--border); overflow-y: auto; transition: left .3s; z-index: 90; padding: 16px 0; }
+  .sidebar.open { left: 0; }
+  .sidebar .toc-title { font-size: 13px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; padding: 8px 20px; }
+  .sidebar a { display: block; padding: 6px 20px; color: var(--text); text-decoration: none; font-size: 14px; border-left: 3px solid transparent; transition: all .15s; }
+  .sidebar a:hover { background: #f1f5f9; color: var(--primary); }
+  .sidebar a.l2 { padding-left: 36px; font-size: 13px; }
+  .sidebar a.l3 { padding-left: 52px; font-size: 12px; color: var(--text-muted); }
+  .sidebar a.active { border-left-color: var(--primary); color: var(--primary); font-weight: 500; }
+  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.3); z-index: 80; display: none; }
+  .overlay.show { display: block; }
+  .container { max-width: 960px; margin: 0 auto; padding: 32px 24px 80px; }
+  .cover { text-align: center; padding: 40px 24px; background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 50%, #ccfbf1 100%); border: 1px solid #5eead4; border-radius: 16px; margin-bottom: 32px; box-shadow: var(--shadow-sm); }
+  .cover h2 { margin: 0 0 8px; font-size: 28px; color: #134e4a; }
+  .cover .subtitle { font-size: 16px; color: #64748b; margin-bottom: 20px; }
+  .info-grid { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; }
+  .info-item { font-size: 14px; color: #475569; }
+  .chapter { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 28px 28px 32px; margin-bottom: 28px; box-shadow: var(--shadow-sm); transition: box-shadow .2s; }
+  .chapter:hover { box-shadow: var(--shadow-md); }
+  .chapter h2 { font-size: 20px; color: #1e293b; margin-bottom: 16px; padding-bottom: 8px; border-bottom: 2px solid var(--primary); display: flex; align-items: center; gap: 8px; }
+  .chapter h3 { font-size: 17px; color: #1e293b; margin: 24px 0 12px; }
+  .chapter h4 { font-size: 15px; color: #334155; margin: 18px 0 8px; padding: 8px 12px; border-left: 4px solid var(--primary); background: #f8fafc; border-radius: 0 6px 6px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0 16px; font-size: 14px; }
+  th, td { border: 1px solid var(--border); padding: 8px 12px; text-align: left; }
+  th { background: var(--primary-bg); font-weight: 600; color: #0f766e; font-size: 13px; }
+  tr:nth-child(even) { background: #f8fafc; }
+  tr:hover { background: #f1f5f9; }
+  .code-block-wrapper { position: relative; margin: 12px 0; overflow-x: auto; }
+  .copy-btn { position: absolute; top: 8px; right: 8px; background: rgba(255,255,255,.1); color: #94a3b8; border: 1px solid #334155; padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: 12px; transition: all .2s; z-index: 10; }
+  .copy-btn:hover { background: #334155; color: #f1f5f9; }
+  .copy-btn.copied { background: #166534; color: #bbf7d0; border-color: #22c55e; }
+  /* 代码块样式 — 终端风格画布 */
+  pre {
+    background: #1a1f2e;
+    color: #e2e8f0;
+    padding: 42px 18px 16px;
+    border-radius: 10px;
+    border: 1px solid #2d3548;
+    font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+    font-size: 13.5px;
+    line-height: 1.65;
+    overflow-x: auto;
+    margin: 16px 0;
+    box-shadow: 0 4px 16px rgba(0,0,0,.25), inset 0 0 0 1px rgba(255,255,255,.04);
+    position: relative;
+  }
+  pre::before {
+    content: "";
+    display: block;
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 30px;
+    background: #262d3d;
+    border-radius: 10px 10px 0 0;
+    border-bottom: 1px solid #1e2533;
+  }
+  /* 终端信号灯三圆点 */
+  pre::after {
+    content: "";
+    display: block;
+    position: absolute;
+    top: 10px; left: 14px;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: #ff5f57;
+    box-shadow: 18px 0 0 #febc2e, 36px 0 0 #28c840;
+    pointer-events: none;
+  }
+  pre .lang-tag {
+    position: absolute;
+    top: 7px;
+    right: 14px;
+    font-size: 10px;
+    font-family: system-ui, -apple-system, sans-serif;
+    color: #94a3b8;
+    background: #1e2533;
+    padding: 2px 10px;
+    border-radius: 4px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    z-index: 1;
+  }
+  pre code {
+    background: none !important;
+    border: none;
+    padding: 0;
+    font-family: inherit;
+    font-size: inherit;
+    color: inherit;
+    border-radius: 0;
+  }
+  code {
+    background: #f1f5f9;
+    color: #0d9488;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+    font-size: 13px;
+  }
+  /* has-tip 悬停提示 */
+  .has-tip { position: relative; cursor: help; border-bottom: 1px dashed #fbbf24; display: inline-block; }
+  .has-tip:hover { background: rgba(251,191,36,.1); }
+  .tip-popup {
+    position: absolute;
+    z-index: 9999;
+    background: #1e293b;
+    color: #e2e8f0;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    width: 260px;
+    white-space: normal;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .2s;
+    left: 50%;
+    transform: translateX(-50%) translateY(8px);
+    box-shadow: 0 8px 24px rgba(0,0,0,.3);
+    border: 1px solid #334155;
+    line-height: 1.5;
+    bottom: calc(100% + 6px);
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  .tip-popup::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    margin-left: -6px;
+    border: 6px solid transparent;
+    border-top-color: #1e293b;
+  }
+  .has-tip:hover .tip-popup { opacity: 1; }
+  #code-hover-tip {
+    display: none;
+    position: fixed;
+    z-index: 99999;
+    background: #1e293b;
+    color: #e2e8f0;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    max-width: 320px;
+    white-space: normal;
+    pointer-events: none;
+    box-shadow: 0 8px 28px rgba(0,0,0,0.35);
+    border: 1px solid #334155;
+    line-height: 1.5;
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  #code-hover-tip::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 20px;
+    border: 6px solid transparent;
+    border-top-color: #1e293b;
+  }
+  #code-hover-tip .tip-kw {
+    display: inline-block;
+    background: #5eead4;
+    color: #0f766e;
+    padding: 0 6px;
+    border-radius: 3px;
+    font-family: 'Cascadia Code','Fira Code',monospace;
+    font-size: 11px;
+    margin-right: 6px;
+    font-weight: 700;
+  }
+  .hljs-kw-hover {
+    border-bottom: 1px dashed #fbbf24;
+    cursor: help;
+  }
+  .hljs-kw-hover:hover {
+    background: rgba(251,191,36,.1);
+  }
+  .code-analysis { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; margin: 12px 0; }
+  .code-analysis h4 { margin: 0 0 12px; font-size: 15px; color: #1e293b; border-bottom: 2px solid #e2e8f0; padding-bottom: 6px; }
+  .code-analysis h5 { margin: 14px 0 6px; font-size: 14px; color: #334155; font-weight: 600; }
+  .block-num { display: inline-block; width: 24px; height: 24px; line-height: 24px; background: #0d9488; color: #fff; border-radius: 50%; font-size: 12px; text-align: center; margin-right: 6px; vertical-align: middle; }
+  .knowledge-tag { display: inline-block; background: #ecfdf5; color: #0f766e; padding: 1px 8px; border-radius: 10px; font-size: 11px; margin-right: 4px; }
+  .code-analysis .highlight { background: #fef9c3; padding: 1px 4px; border-radius: 3px; font-family: 'Cascadia Code', monospace; }
+  .idea-tips { background: #ecfdf5; border-left: 4px solid #0d9488; border-radius: 6px; padding: 14px 18px; margin: 14px 0; }
+  .idea-tips h4 { margin: 0 0 8px; font-size: 14px; color: #0f766e; }
+  .idea-tips ul { margin: 0; padding-left: 20px; }
+  .idea-tips li { margin: 4px 0; font-size: 13px; color: #0f172a; }
+  .code-analysis .point { margin: 6px 0; font-size: 13px; color: #475569; }
+  .code-analysis .point strong { color: #1e293b; }
+  .gui-output {
+    background: #1e293b;
+    color: #e2e8f0;
+    padding: 12px 14px;
+    border-radius: 8px;
+    font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-x: auto;
+    margin: 10px 0;
+    border: 2px solid #334155;
+    box-shadow: 0 0 0 1px rgba(255,255,255,.05);
+  }
+  .gui-output .gui-titlebar {
+    display: block;
+    text-align: center;
+    background: #262d3d;
+    margin: -12px -14px 8px;
+    padding: 4px;
+    border-radius: 6px 6px 0 0;
+    font-size: 12px;
+    color: #94a3b8;
+  }
+  .pitfall { background: #fef2f2; border-left: 4px solid #ef4444; border-radius: 6px; padding: 12px 16px; margin: 12px 0; }
+  .pitfall h4 { margin: 0 0 6px; font-size: 14px; color: #991b1b; }
+  .pitfall p { margin: 4px 0; font-size: 13px; color: #7f1d1d; }
+  .warn-box strong { color: #92400e; }
+  .mermaid-container {
+    background: #fefcf7;
+    border: 1px solid #e5ddd0;
+    border-radius: 4px;
+    padding: 24px 20px 18px;
+    margin: 18px 0;
+    position: relative;
+    min-height: 200px;
+    z-index: 1;
+    overflow: hidden;
+    box-shadow: 0 1px 4px rgba(0,0,0,.06), 0 0 0 1px rgba(255,255,255,.7) inset;
+    background-image:
+      linear-gradient(rgba(200,180,150,.08) 1px, transparent 1px);
+    background-size: 100% 24px;
+  }
+  .mermaid-container::before {
+    content: attr(data-label);
+    position: absolute;
+    top: -1px;
+    left: 24px;
+    font-size: 11px;
+    font-family: system-ui, -apple-system, sans-serif;
+    color: #fefcf7;
+    background: #b8a48c;
+    padding: 3px 14px 4px;
+    border-radius: 0 0 6px 6px;
+    letter-spacing: 1px;
+    font-weight: 500;
+    box-shadow: 0 1px 3px rgba(0,0,0,.12);
+    z-index: 2;
+  }
+  .mermaid-container svg { overflow: visible; }
+  .mermaid-container pre::before,
+  .mermaid-container pre::after { display: none !important; }
+  .mermaid-container pre { padding: 12px 16px !important; background: transparent !important; box-shadow: none !important; border: none !important; }
+  .zoom-hint { position: absolute; top: 8px; right: 12px; font-size: 12px; color: var(--text-muted); background: rgba(255,255,255,.85); padding: 2px 8px; border-radius: 4px; pointer-events: none; z-index: 5; }
+  .mermaid { text-align: center; overflow: visible; }
+  .mermaid svg { max-width: 100%; height: auto; cursor: grab; display: block; margin: 0 auto; background: transparent; }
+  .mermaid svg:active { cursor: grabbing; }
+  .time-bar { display: flex; height: 24px; border-radius: 12px; overflow: hidden; margin: 12px 0; font-size: 12px; font-weight: 600; }
+  .time-bar div { display: flex; align-items: center; justify-content: center; color: #fff; }
+  .tb1 { background: #3b82f6; } .tb2 { background: #8b5cf6; } .tb3 { background: #f59e0b; } .tb4 { background: #10b981; } .tb5 { background: #6b7280; }
+  @media (max-width: 768px) { .container { padding: 16px 12px; } .chapter { padding: 20px 16px; } .cover { padding: 24px 16px; } .cover h2 { font-size: 22px; } .top-nav h1 { font-size: 15px; } .info-grid { gap: 12px; } .sidebar { width: 260px; } }
+  .srs-table { width: 100%; border-collapse: collapse; margin: 12px 0 16px; }
+  .srs-table th { width: 120px; background: var(--primary-bg); font-weight: 600; color: #0f766e; }
+  .srs-table pre { background: #1e293b; color: #e2e8f0; padding: 8px 12px; border-radius: 6px; font-family: 'Cascadia Code','Fira Code','Consolas',monospace; margin: 0; }
+  .srs-table pre::before,
+  .srs-table pre::after { display: none !important; }
+  .srs-table pre { padding: 8px 12px !important; }
+  .srs-table kbd { display: inline-block; background: #e2e8f0; padding: 2px 6px; border-radius: 3px; font-family: 'Cascadia Code', monospace; font-size: 12px; border: 1px solid #cbd5e1; box-shadow: 0 1px 0 #94a3b8; }
+  .mermaid-overlay { display: none; position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,.75); justify-content: center; align-items: center; }
+  .mermaid-overlay.show { display: flex; }
+  .overlay-content { background: #fff; border-radius: 12px; width: 90vw; height: 90vh; position: relative; display: flex; flex-direction: column; }
+  .overlay-close { position: absolute; top: 8px; right: 12px; background: #e2e8f0; border: none; font-size: 20px; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; z-index: 10; line-height: 36px; text-align: center; }
+  .overlay-close:hover { background: #cbd5e1; }
+  .overlay-svg-wrap { flex: 1; overflow: hidden; padding: 16px; display: flex; align-items: center; justify-content: center; }
+  .overlay-svg-wrap svg { width: 100%; height: 100%; display: block; }
+  .maximize-btn { position: absolute; top: 8px; left: 12px; background: rgba(255,255,255,.85); border: 1px solid #e2e8f0; padding: 4px 10px; border-radius: 4px; font-size: 12px; cursor: pointer; z-index: 5; }
+  .maximize-btn:hover { background: #f1f5f9; }
+  .challenge-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; margin: 12px 0; }
+  .challenge-box .star { color: #f59e0b; font-size: 18px; }
+  .challenge-box h4 { margin: 0 0 8px; color: #1e293b; border-left-color: #f59e0b; }
+  .note-box { background: #ecfdf5; border: 1px solid #5eead4; border-radius: 8px; padding: 14px 18px; margin: 14px 0; }
+  .note-box h4 { margin: 0 0 6px; font-size: 14px; color: #0f766e; border: none; padding: 0; background: transparent; }
+  .note-box p { margin: 4px 0; font-size: 13px; color: #134e4a; }
+</style>
+</head>
+<body>
+
+<!-- ===== 顶部导航栏 ===== -->
+<nav class="top-nav">
+  <button class="toc-toggle" onclick="toggleToc()">📖 目录</button>
+  <h1>🏥 实训 9：医院挂号系统（文件版）</h1>
+  <span class="badge">完整指导手册</span>
+</nav>
+
+<!-- ===== 遮罩层 ===== -->
+<div class="overlay" id="overlay" onclick="toggleToc()"></div>
+
+<!-- ===== 侧边栏导航 ===== -->
+<aside class="sidebar" id="sidebar">
+  <div class="toc-title">📑 章节目录</div>
+  <a href="#ch0" class="l1">0. 💡 IDEA开发技巧</a>
+  <a href="#ch1" class="l1">1. 📝 项目描述</a>
+  <a href="#ch2" class="l1">2. 🧩 功能结构图</a>
+  <a href="#ch3" class="l1">3. 🏛 类设计与UML图</a>
+  <a href="#ch3-1" class="l2">3.1 UML类图</a>
+  <a href="#ch3-2" class="l2">3.2 类职责说明</a>
+  <a href="#ch3-3" class="l2">3.3 分层架构</a>
+  <a href="#ch4" class="l1">4. 📖 核心知识点详解</a>
+  <a href="#ch4-1" class="l2">4.1 File类</a>
+  <a href="#ch4-2" class="l2">4.2 Scanner读取文件</a>
+  <a href="#ch4-3" class="l2">4.3 PrintWriter写入文件</a>
+  <a href="#ch4-4" class="l2">4.4 try-catch异常处理</a>
+  <a href="#ch4-5" class="l2">4.5 try-with-resources</a>
+  <a href="#ch4-6" class="l2">4.6 ArrayList集合</a>
+  <a href="#ch4-7" class="l2">4.7 增强for循环</a>
+  <a href="#ch4-8" class="l2">4.8 String.format格式化</a>
+  <a href="#ch5" class="l1">5. 🌳 实训流程设计</a>
+  <a href="#ch6" class="l1">6. 💻 编码实训流程</a>
+  <a href="#ch6-1" class="l2">步骤1：创建项目</a>
+  <a href="#ch6-2" class="l2">步骤2：准备数据文件</a>
+  <a href="#ch6-3" class="l2">步骤3：Doctor.java</a>
+  <a href="#ch6-4" class="l2">步骤4：Patient.java</a>
+  <a href="#ch6-5" class="l2">步骤5：HospitalSystem.java</a>
+  <a href="#ch6-6" class="l2">步骤6：TestSystem.java</a>
+  <a href="#ch6-7" class="l2">步骤7：运行效果</a>
+  <a href="#ch7" class="l1">7. 🧪 系统测试步骤</a>
+  <a href="#ch8" class="l1">8. 🚀 进阶实训挑战</a>
+  <a href="#ch9" class="l1">9. 📝 提交要求</a>
+</aside>
+
+<div class="container">
+
+<!-- ===== 封面 ===== -->
+<div class="cover">
+  <h2>🏥 实训 9：医院挂号系统（文件版）</h2>
+  <div class="subtitle">基于文件IO与ArrayList的挂号管理系统 —— 完整指导手册</div>
+  <div class="info-grid">
+    <span class="info-item">📅 2026年及以后</span>
+    <span class="info-item">📍 湖南省长沙市 · 某三甲医院（模拟场景）</span>
+    <span class="info-item">🎓 Java面向对象编程实训</span>
+    <span class="info-item">⏱ 240分钟（4课时）</span>
+  </div>
+</div>
+
+<!-- ===== CH0: IDEA开发技巧 ===== -->
+<div class="chapter" id="ch0">
+<h2>0. 💡 IDEA开发工具使用技巧（实训9专版）</h2>
+
+<h3>0.1 项目创建与配置</h3>
+<ol>
+  <li><strong>File → New → Project</strong> → 输入项目名 <code>HospitalSystem_实训9</code> → 选择 <strong>Java</strong>（不要选 Maven/Gradle）→ JDK 17+ → <strong>Finish</strong></li>
+  <li><strong>创建包：</strong> 在 <code>src</code> 上右键 → <strong>New → Package</strong> → 名称：<code>entity</code>（回车）→ 同样操作创建 <code>service</code> 包</li>
+  <li><strong>创建类：</strong> 在对应包上右键 → <strong>New → Java Class</strong> → 输入类名</li>
+  <li><strong>创建文件：</strong> 在项目根目录（与 <code>src</code> 同级）右键 → <strong>New → File</strong> → 名称：<code>doctors.txt</code></li>
+</ol>
+
+<h3>0.2 文件IO高频快捷键</h3>
+<table>
+  <tr><th>快捷键</th><th>效果</th><th>实训9哪里用</th></tr>
+  <tr><td><kbd>Ctrl+Alt+T</kbd></td><td>包裹代码（try-catch / if 等）</td><td>文件读写操作加异常处理</td></tr>
+  <tr><td><kbd>Ctrl+Shift+F10</kbd></td><td>运行当前文件</td><td>快速启动 TestSystem</td></tr>
+  <tr><td><kbd>Ctrl+D</kbd></td><td>复制当前行</td><td>快速复制相似代码行</td></tr>
+  <tr><td><kbd>Ctrl+Shift+F8</kbd></td><td>查看断点</td><td>调试文件读取逻辑</td></tr>
+  <tr><td><kbd>Ctrl+Alt+L</kbd></td><td>格式化代码</td><td>保持代码整洁</td></tr>
+  <tr><td><kbd>Alt+Insert</kbd></td><td>生成代码（Getter/Setter/toString）</td><td>快速生成实体类方法</td></tr>
+</table>
+
+<h3>0.3 4个实用小技巧</h3>
+
+<h4>技巧1：IDEA 运行参数设置</h4>
+<p>运行 TestSystem 时，确保工作目录（Working Directory）指向项目根目录，否则 <code>doctors.txt</code> 会找不到。检查方法：<strong>Run → Edit Configurations</strong> → 确认 Working directory 为 <code>项目根路径</code>。</p>
+
+<h4>技巧2：快速修改文件名</h4>
+<p>右键文件 → <strong>Refactor → Rename</strong>（快捷键 <kbd>Shift+F6</kbd>），IDEA会自动更新所有引用。</p>
+
+<h4>技巧3：Split（分割）查看文件</h4>
+<p>在文件标签上右键 → <strong>Split Right</strong> 或 <strong>Split Down</strong>，可以同时查看 <code>HospitalSystem.java</code> 和 <code>doctors.txt</code>。</p>
+
+<h4>技巧4：Live Template 快速写 try-catch</h4>
+<p>输入 <code>try</code> 按 <kbd>Tab</kbd> 自动生成 try-catch 模板，输入 <code>tryf</code> 按 <kbd>Tab</kbd> 自动生成 try-with-resources 模板。</p>
+
+</div>
+
+<!-- ===== CH1: 项目描述 ===== -->
+<div class="chapter" id="ch1">
+<h2>1. 📝 项目描述</h2>
+
+<h3>1.1 项目背景</h3>
+
+<p>随着2026年"智慧医疗"数字化战略在全国的全面铺开，各大医院纷纷推进门诊挂号系统的信息化改造，以解决"挂号排长队、信息不透明"的民生痛点。</p>
+
+<p>目前，某三甲医院的挂号管理仍依赖纸质登记本和Excel表格，医生排班信息更新不及时，患者挂号记录难以追溯。为了提升门诊效率、改善患者体验，医院信息科决定开发一套轻量级的挂号管理系统。作为试点项目，你需要使用Java文件IO技术搭建一个控制台版的原型系统，实现医生信息管理、患者挂号登记和记录查询等核心功能。</p>
+
+<h3>1.2 项目目标与意义</h3>
+<ol>
+  <li><strong>解决痛点</strong>：替代纸质挂号登记，使用文本文件实现医生信息管理和患者挂号记录的持久化存储，支持数据追溯。</li>
+  <li><strong>技术练兵</strong>：综合运用 File 类、Scanner 读取文件、PrintWriter 写入文件（含追加模式）、ArrayList 集合管理对象。</li>
+  <li><strong>知识衔接</strong>：将实训7（文件IO基础）与实训3（ArrayList集合）的知识点融合到一个完整业务场景中，为后续实训10（集合综合应用）和实训11（JDBC数据库）打下基础。</li>
+  <li><strong>职业素养</strong>：培养文件数据格式设计意识、异常处理习惯（FileNotFoundException/IOException）和防御式编程思维。</li>
+</ol>
+
+<h3>1.3 技术架构与环境</h3>
+<table>
+  <tr><th style="width:120px">项目</th><th>内容</th></tr>
+  <tr><td>开发模式</td><td>面向对象分析与设计 (OOAD)</td></tr>
+  <tr><td>运行环境</td><td>JDK 17 以上</td></tr>
+  <tr><td>开发工具</td><td>IntelliJ IDEA</td></tr>
+  <tr><td>数据存储</td><td>文本文件（<code>.txt</code>）存储医生信息和挂号记录</td></tr>
+  <tr><td>核心技术</td><td>File类、Scanner、PrintWriter、ArrayList、try-catch异常处理、控制台菜单</td></tr>
+</table>
+
+<h3>1.4 角色设定</h3>
+<ul>
+  <li><strong>你（学生）</strong>：医院信息科 · 初级Java开发工程师</li>
+  <li><strong>任务</strong>：在 <strong>240分钟</strong> 内，完成医院挂号系统的核心逻辑编码与自测，向信息科主任提交可运行的Demo程序</li>
+</ul>
+
+</div>
+
+<!-- ===== CH2: 功能结构图 ===== -->
+<div class="chapter" id="ch2">
+<h2>2. 🧩 功能结构图</h2>
+
+<h3>2.1 功能列表</h3>
+<table>
+  <tr><th style="width:70px">功能ID</th><th style="width:140px">功能名称</th><th style="width:60px">优先级</th><th>说明</th></tr>
+  <tr><td>F01</td><td>📋 查看医生列表</td><td>🔴 高</td><td>从文件读取并显示所有医生信息（编号、姓名、科室、出诊状态）</td></tr>
+  <tr><td>F02</td><td>🔬 按科室筛选医生</td><td>🟡 中</td><td>输入科室名称，显示该科室的所有医生</td></tr>
+  <tr><td>F03</td><td>👨‍⚕️ 查看医生详情</td><td>🟡 中</td><td>输入医生编号，显示该医生的完整信息</td></tr>
+  <tr><td>F04</td><td>🎫 患者挂号</td><td>🔴 高</td><td>输入患者信息 → 选择科室 → 选择医生 → 保存到patients.txt</td></tr>
+  <tr><td>F05</td><td>📋 查看挂号记录</td><td>🔴 高</td><td>读取patients.txt显示所有挂号记录</td></tr>
+  <tr><td>F06</td><td>🌐 查看所有科室</td><td>🟢 低</td><td>从医生列表中提取并显示所有不重复的科室名称</td></tr>
+  <tr><td>F07</td><td>🚪 退出系统</td><td>🔴 高</td><td>安全退出程序</td></tr>
+</table>
+
+<h3>2.2 功能-方法映射表</h3>
+<table>
+  <tr><th>功能ID</th><th>功能名称</th><th>对应方法</th><th>所属类</th></tr>
+  <tr><td>F01</td><td>📋 查看医生列表</td><td><code>showAllDoctors()</code></td><td>HospitalSystem</td></tr>
+  <tr><td>F02</td><td>🔬 按科室筛选</td><td><code>showDoctorsByDept(String dept)</code></td><td>HospitalSystem</td></tr>
+  <tr><td>F03</td><td>👨‍⚕️ 医生详情</td><td><code>showDoctorDetail(String id)</code></td><td>HospitalSystem</td></tr>
+  <tr><td>F04</td><td>🎫 患者挂号</td><td><code>registerPatient(Patient p)</code></td><td>HospitalSystem</td></tr>
+  <tr><td>F05</td><td>📋 查看记录</td><td><code>showAllRecords()</code></td><td>HospitalSystem</td></tr>
+  <tr><td>F06</td><td>🌐 查看科室</td><td><code>showAllDepartments()</code></td><td>HospitalSystem</td></tr>
+  <tr><td>F07</td><td>🚪 退出系统</td><td>main菜单项</td><td>TestSystem</td></tr>
+</table>
+
+<h3>2.3 功能树结构图</h3>
+<div class="mermaid-container" data-label="功能树">
+<div class="zoom-hint">🔄 滚轮缩放 · 拖拽平移</div>
+<pre class="mermaid">
+flowchart TD
+    Root["🏥 医院挂号系统&lt;br/&gt;&lt;span style='font-size:12px;color:#64748b'&gt;Hospital Registration System&lt;/span&gt;"]
+    
+    Root --> Query["🔵 信息查询模块&lt;br/&gt;&lt;span style='font-size:11px;color:#2563eb;font-weight:600'&gt;Information Query&lt;/span&gt;"]
+    Root --> Reg["🟡 挂号管理模块&lt;br/&gt;&lt;span style='font-size:11px;color:#ca8a04;font-weight:600'&gt;Registration&lt;/span&gt;"]
+    Root --> Sys["🟢 系统管理模块&lt;br/&gt;&lt;span style='font-size:11px;color:#16a34a;font-weight:600'&gt;System&lt;/span&gt;"]
+    
+    Query --> F1["F01 · 查看医生列表"]
+    Query --> F2["F02 · 按科室筛选"]
+    Query --> F3["F03 · 医生详情"]
+    Query --> F6["F06 · 所有科室"]
+    
+    Reg --> F4["F04 · 患者挂号"]
+    Reg --> F5["F05 · 查看记录"]
+    
+    Sys --> F7["F07 · 退出系统"]
+    
+    F1 --> F1d["📋 读取doctors.txt&lt;br/&gt;打印表格"]
+    F2 --> F2d["🔬 输入科室名&lt;br/&gt;遍历筛选"]
+    F3 --> F3d["👨‍⚕️ 输入编号&lt;br/&gt;查找并显示"]
+    F4 --> F4d["🎫 输入患者信息&lt;br/&gt;选择科室→医生&lt;br/&gt;写入patients.txt"]
+    F5 --> F5d["📋 读取patients.txt&lt;br/&gt;打印表格"]
+    F6 --> F6d["🌐 遍历提取&lt;br/&gt;去重显示"]
+    F7 --> F7d["🚪 System.exit(0)"]
+
+    style Query fill:#eff6ff,stroke:#2563eb,stroke-width:2px,stroke-dasharray: 5 5
+    style Reg fill:#fefce8,stroke:#ca8a04,stroke-width:2px,stroke-dasharray: 5 5
+    style Sys fill:#f0fdf4,stroke:#16a34a,stroke-width:2px,stroke-dasharray: 5 5
+</pre>
+<button class="maximize-btn" onclick="maximizeMermaid(this)">⛶ 全屏</button>
+</div>
+
+<h3>2.4 SRS功能详细描述</h3>
+
+<h4>F01：查看医生列表</h4>
+<table class="srs-table">
+  <tr><th>功能描述</th><td>从doctors.txt文件读取所有医生信息，以表格形式显示</td></tr>
+  <tr><th>输入</th><td>无</td></tr>
+  <tr><th>处理逻辑</th><td>读取文件 → 解析每行数据 → 存入ArrayList&lt;Doctor&gt; → 遍历显示</td></tr>
+  <tr><th>输出</th><td>表格显示：编号 | 姓名 | 科室 | 出诊状态</td></tr>
+  <tr><th>业务规则</th><td>文件不存在时显示"❌ 医生信息文件不存在"</td></tr>
+</table>
+
+<h4>F04：患者挂号（核心功能）</h4>
+<table class="srs-table">
+  <tr><th>功能描述</th><td>输入患者信息 → 选择科室 → 选择医生 → 完成挂号并保存记录</td></tr>
+  <tr><th>输入</th><td>患者姓名（String）、性别（String）、电话（String）、科室、医生编号</td></tr>
+  <tr><th>处理逻辑</th><td>创建Patient对象 → 调用registerPatient() → 追加写入patients.txt</td></tr>
+  <tr><th>输出</th><td>"🎫 挂号成功！患者 [姓名] 已挂 [科室] - [医生姓名] 的号"</td></tr>
+  <tr><th>业务规则</th><td>患者姓名不能为空；自动生成挂号编号（格式：R2026xxxxx）</td></tr>
+</table>
+
+<h4>F05：查看挂号记录</h4>
+<table class="srs-table">
+  <tr><th>功能描述</th><td>读取patients.txt文件显示所有挂号记录</td></tr>
+  <tr><th>输入</th><td>无</td></tr>
+  <tr><th>处理逻辑</th><td>读取文件 → 解析每行数据 → 格式化显示</td></tr>
+  <tr><th>输出</th><td>表格显示：编号 | 患者 | 性别 | 电话 | 科室 | 医生 | 挂号时间</td></tr>
+  <tr><th>业务规则</th><td>文件不存在时显示"📋 暂无挂号记录"</td></tr>
+</table>
+
+</div>
+
+<!-- ===== CH3: 类设计与UML图 ===== -->
+<div class="chapter" id="ch3">
+<h2>3. 🏛 类设计与UML图</h2>
+
+<h3>3.1 知识拓展：什么是UML类图</h3>
+<p>UML（统一建模语言）就像软件工程师界的"工程蓝图"——在写代码之前，先用图形把系统结构画出来。本实训使用 <strong>UML类图（Class Diagram）</strong> 来展示系统的静态结构。</p>
+
+<table>
+  <tr><th>作用</th><th>核心价值</th><th>一句话说明</th></tr>
+  <tr><td>可视化复杂逻辑</td><td>理清思路</td><td>写代码前先画图，发现逻辑漏洞</td></tr>
+  <tr><td>统一沟通语言</td><td>减少歧义</td><td>团队成员对系统设计的理解达成共识</td></tr>
+  <tr><td>指导代码编写</td><td>施工蓝图</td><td>把图中的方框和方法翻译成Java代码</td></tr>
+  <tr><td>沉淀项目文档</td><td>知识传承</td><td>长期保存系统的核心设计思想</td></tr>
+</table>
+
+<h3 id="ch3-1">3.2 系统UML类图</h3>
+<div class="mermaid-container" data-label="UML类图">
+<div class="zoom-hint">🔄 滚轮缩放 · 拖拽平移</div>
+<pre class="mermaid">
+classDiagram
+    class Doctor {
+        -String id
+        -String name
+        -String department
+        -boolean isAvailable
+        +Doctor(String id, String name, String department, boolean isAvailable)
+        +getId() String
+        +setId(String id) void
+        +getName() String
+        +setName(String name) void
+        +getDepartment() String
+        +setDepartment(String dept) void
+        +isAvailable() boolean
+        +setAvailable(boolean available) void
+        +toString() String
+        +formatDisplay() String
+    }
+
+    class Patient {
+        -String regId
+        -String name
+        -String gender
+        -String phone
+        -String doctorId
+        -String doctorName
+        -String department
+        -String regTime
+        +Patient(String regId, String name, String gender, String phone, String doctorId, String doctorName, String department)
+        +Patient(String regId, String name, String gender, String phone, String doctorId, String doctorName, String department, String regTime)
+        +getRegId() String
+        +getName() String
+        +getGender() String
+        +getPhone() String
+        +getDoctorId() String
+        +getDoctorName() String
+        +getDepartment() String
+        +getRegTime() String
+        +toString() String
+        +formatDisplay() String
+    }
+
+    class HospitalSystem {
+        -ArrayList~Doctor~ doctors
+        -String DOCTOR_FILE
+        -String PATIENT_FILE
+        -int nextRegId
+        +HospitalSystem()
+        +loadDoctors() void
+        +showAllDoctors() void
+        +showDoctorsByDept(String dept) void
+        +findDoctorById(String id) Doctor
+        +showDoctorDetail(String id) void
+        +showAllDepartments() void
+        +registerPatient(Patient p) String
+        +showAllRecords() void
+        -loadNextRegId() int
+    }
+
+    class TestSystem {
+        -Scanner sc
+        -HospitalSystem system
+        +main(String[] args) void
+        +printMenu() void
+        +handleShowDoctors() void
+        +handleFilterByDept() void
+        +handleDoctorDetail() void
+        +handleRegister() void
+        +handleShowRecords() void
+        +handleShowDepts() void
+    }
+
+    TestSystem --> HospitalSystem : 依赖（调用）
+    HospitalSystem --> Doctor : 聚合（包含 ArrayList~Doctor~）
+    HospitalSystem ..> Patient : 依赖（创建并写入）
+    HospitalSystem ..> File : 依赖（文件IO）
+</pre>
+<button class="maximize-btn" onclick="maximizeMermaid(this)">⛶ 全屏</button>
+</div>
+
+<h4>UML符号速查表</h4>
+<table>
+  <tr><th>符号</th><th>含义</th><th>示例</th></tr>
+  <tr><td><code>-</code></td><td>private 私有</td><td><code>-String name</code></td></tr>
+  <tr><td><code>+</code></td><td>public 公有</td><td><code>+showAllDoctors() void</code></td></tr>
+  <tr><td><code>..></code></td><td>依赖关系</td><td><code>TestSystem ..> HospitalSystem : 调用</code></td></tr>
+  <tr><td><code>--o</code></td><td>聚合关系</td><td><code>HospitalSystem --o Doctor</code></td></tr>
+</table>
+
+<h3 id="ch3-2">3.3 类职责说明表</h3>
+<table>
+  <tr><th>类名</th><th>架构分层</th><th>职责描述</th><th>关键成员/方法</th><th>一句话记忆</th></tr>
+  <tr><td><code>Doctor</code></td><td>数据层</td><td>封装医生信息</td><td><code>id, name, department, isAvailable</code></td><td>"医生的工牌"</td></tr>
+  <tr><td><code>Patient</code></td><td>数据层</td><td>封装挂号患者信息</td><td><code>regId, name, phone, regTime</code></td><td>"挂号单"</td></tr>
+  <tr><td><code>HospitalSystem</code></td><td>业务层</td><td>核心文件IO + 挂号逻辑</td><td><code>loadDoctors(), registerPatient(), showAllRecords()</code></td><td>"信息科系统"</td></tr>
+  <tr><td><code>TestSystem</code></td><td>表现层</td><td>控制台菜单交互</td><td><code>main(), printMenu(), handleRegister()</code></td><td>"挂号窗口"</td></tr>
+</table>
+
+<h3 id="ch3-3">3.4 分层架构说明</h3>
+<table>
+  <tr><th>层次</th><th>类名</th><th>职责</th><th>比喻</th></tr>
+  <tr><td>🖥️ 表现层</td><td>TestSystem</td><td>与用户交互，接收输入，显示菜单</td><td>"挂号窗口——接待患者"</td></tr>
+  <tr><td>🧠 业务逻辑层</td><td>HospitalSystem</td><td>核心业务逻辑，文件读写，数据管理</td><td>"信息科——处理数据"</td></tr>
+  <tr><td>💾 数据层</td><td>Doctor / Patient</td><td>单条数据封装，属性与格式化方法</td><td>"档案袋——存放信息"</td></tr>
+</table>
+
+<div class="mermaid-container" data-label="架构图">
+<div class="zoom-hint">🔄 滚轮缩放 · 拖拽平移</div>
+<pre class="mermaid">
+graph TB
+    User["👤 用户（患者/操作员）"] -->|交互| UI["🖥️ TestSystem&lt;br/&gt;表现层（菜单交互）"]
+    UI -->|依赖（调用）| Biz["🧠 HospitalSystem&lt;br/&gt;业务逻辑层（核心）"]
+    Biz -->|聚合（管理）| DocData["💾 ArrayList~Doctor~&lt;br/&gt;医生数据（内存+文件）"]
+    Biz -->|写入/读取| PatData["📁 patients.txt&lt;br/&gt;挂号记录（文件持久化）"]
+    Biz -->|读取| DocFile["📁 doctors.txt&lt;br/&gt;医生信息（文件源）"]
+</pre>
+<button class="maximize-btn" onclick="maximizeMermaid(this)">⛶ 全屏</button>
+</div>
+
+</div>
+
+<!-- ===== CH4: 核心知识点详解 ===== -->
+<div class="chapter" id="ch4">
+<h2>4. 📖 核心知识点详解</h2>
+
+<h3>知识点概览</h3>
+<table>
+  <tr><th>#</th><th>知识点</th><th>本实训中的体现</th><th>前置知识</th></tr>
+  <tr><td>1</td><td>File类</td><td>检查文件是否存在、获取文件路径</td><td>字符串</td></tr>
+  <tr><td>2</td><td>Scanner读取文本文件</td><td>从doctors.txt和patients.txt读取数据</td><td>File类</td></tr>
+  <tr><td>3</td><td>PrintWriter写入文本文件</td><td>将患者挂号记录追加写入patients.txt</td><td>File类</td></tr>
+  <tr><td>4</td><td>try-catch异常处理</td><td>处理FileNotFoundException和IOException</td><td>异常基础</td></tr>
+  <tr><td>5</td><td>try-with-resources</td><td>自动关闭文件流，简化资源管理</td><td>try-catch</td></tr>
+  <tr><td>6</td><td>ArrayList&lt;E&gt;</td><td>存储从文件读取的医生列表</td><td>数组</td></tr>
+  <tr><td>7</td><td>增强for循环</td><td>遍历ArrayList显示医生和记录</td><td>循环</td></tr>
+  <tr><td>8</td><td>String.format格式化</td><td>表格对齐输出</td><td>字符串</td></tr>
+</table>
+
+<h3 id="ch4-1">4.1 File类 🔖</h3>
+<p><strong>定义：</strong> <code>java.io.File</code> 是文件和目录路径名的抽象表示，用于检查文件属性、创建/删除文件。</p>
+<p><strong>核心要点：</strong></p>
+<ol>
+  <li>创建：<code>File file = new File("doctors.txt");</code></li>
+  <li>检查存在：<code>file.exists()</code> → true/false</li>
+  <li>文件信息：<code>getName()</code>、<code>getAbsolutePath()</code>、<code>length()</code></li>
+  <li>注意：File对象不代表文件内容，只是路径名</li>
+</ol>
+<p><strong>本实训体现：</strong> HospitalSystem中通过File对象检查医生文件和挂号记录文件是否存在</p>
+
+<div class="code-block-wrapper"><pre><code class="language-java">File file = new File(DOCTOR_FILE);
+if (!file.exists()) {
+    System.out.println("❌ 医生信息文件不存在：" + DOCTOR_FILE);
+    return;
+}</code></pre></div>
+<div class="pitfall">
+  <h4>⚠️ 避坑指南</h4>
+  <p>❌ <code>new File("doctors.txt")</code> 以为会自动创建文件 → ✅ 用 <code>file.exists()</code> 检查</p>
+  <p>❌ 路径写死 <code>"C:\\data\\doctors.txt"</code> → ✅ 用相对路径或常量</p>
+</div>
+
+<h3 id="ch4-2">4.2 Scanner读取文本文件 🔖</h3>
+<p><strong>定义：</strong> Scanner不仅可以读取键盘输入，还可以读取文本文件，按行或按分隔符解析。</p>
+<p><strong>核心要点：</strong></p>
+<ol>
+  <li>创建：<code>Scanner scan = new Scanner(file);</code></li>
+  <li>按行读取：<code>while (scan.hasNextLine()) { String line = scan.nextLine(); }</code></li>
+  <li>按分隔符：<code>scan.useDelimiter(",")</code> 读取CSV格式</li>
+  <li>关闭：<code>scan.close()</code> 释放资源</li>
+</ol>
+<p><strong>本实训体现：</strong> 从doctors.txt读取医生数据，每行用逗号分隔各字段</p>
+
+<div class="code-block-wrapper"><pre><code class="language-java">try (Scanner sc = new Scanner(new File(DOCTOR_FILE))) {
+    while (sc.hasNextLine()) {
+        String line = sc.nextLine().trim();
+        if (line.isEmpty()) continue;  // 跳过空行
+        String[] parts = line.split(",");
+        Doctor d = new Doctor(parts[0], parts[1], parts[2],
+                Boolean.parseBoolean(parts[3]));
+        doctors.add(d);
+    }
+} catch (FileNotFoundException e) {
+    System.out.println("❌ 文件不存在：" + e.getMessage());
+}</code></pre></div>
+
+<div class="pitfall">
+  <h4>⚠️ 避坑指南</h4>
+  <p>❌ 读取后忘记 <code>trim()</code> → 行首行尾有空格导致解析失败</p>
+  <p>❌ <code>split(",")</code> 假设数据中没有逗号 → ✅ 设计数据格式时各字段不含逗号</p>
+</div>
+
+<h3 id="ch4-3">4.3 PrintWriter写入文本文件 🔖</h3>
+<p><strong>定义：</strong> PrintWriter是字符输出流，可写入格式化的文本数据到文件。</p>
+<p><strong>核心要点：</strong></p>
+<ol>
+  <li>创建：<code>PrintWriter pw = new PrintWriter("patients.txt");</code>（覆盖写入）</li>
+  <li>追加模式：<code>PrintWriter pw = new PrintWriter(new FileWriter("patients.txt", true));</code></li>
+  <li>写入：<code>pw.println("数据");</code> 自动换行</li>
+  <li>刷新：<code>pw.flush()</code> 确保数据写入磁盘</li>
+  <li>关闭：<code>pw.close()</code> 释放资源</li>
+</ol>
+<p><strong>本实训体现：</strong> 患者挂号时以追加模式写入patients.txt</p>
+
+<div class="code-block-wrapper"><pre><code class="language-java">// 追加模式写入
+try (PrintWriter pw = new PrintWriter(new FileWriter(PATIENT_FILE, true))) {
+    pw.println(patient.toString());  // 调用Patient的toString()生成一行数据
+    pw.flush();
+    return patient.getRegId();
+} catch (IOException e) {
+    System.out.println("❌ 挂号记录写入失败：" + e.getMessage());
+    return null;
+}</code></pre></div>
+
+<div class="pitfall">
+  <h4>⚠️ 避坑指南</h4>
+  <p>❌ 忘记 <code>true</code> 参数 → 每次覆盖写入，丢失历史记录</p>
+  <p>❌ 忘记 <code>flush()</code> → 程序崩溃时数据可能未写入磁盘</p>
+  <p>❌ 直接在构造方法中传文件名 <code>new PrintWriter("a.txt")</code> → 不会追加</p>
+</div>
+
+<h3 id="ch4-4">4.4 try-catch 异常处理 🔖</h3>
+<p><strong>定义：</strong> 文件IO操作最常见的异常是FileNotFoundException和IOException，都是受检异常，必须处理。</p>
+<p><strong>核心要点：</strong></p>
+<ol>
+  <li><strong>FileNotFoundException：</strong> 读取不存在的文件时抛出</li>
+  <li><strong>IOException：</strong> 写入失败（磁盘满、路径错误、权限不足）时抛出</li>
+  <li>防御式编程：先用 <code>file.exists()</code> 检查，减少异常发生</li>
+</ol>
+
+<div class="code-block-wrapper"><pre><code class="language-java">public void loadDoctors() {
+    doctors.clear();
+    File file = new File(DOCTOR_FILE);
+    if (!file.exists()) {  // 防御式编程
+        System.out.println("❌ 医生信息文件不存在");
+        return;
+    }
+    try (Scanner sc = new Scanner(file)) {
+        while (sc.hasNextLine()) {
+            // 解析数据...
+        }
+    } catch (FileNotFoundException e) {
+        System.out.println("❌ 无法读取医生文件：" + e.getMessage());
+    }
+}</code></pre></div>
+
+<div class="pitfall">
+  <h4>⚠️ 避坑指南</h4>
+  <p>❌ 只捕获 <code>Exception</code> 不区分异常类型 → 根据场景分别处理</p>
+  <p>❌ 空catch块 <code>catch(...) {}</code> → 异常被吃掉了</p>
+  <p>✅ 至少打印 <code>e.getMessage()</code> 或提示用户</p>
+</div>
+
+<h3 id="ch4-5">4.5 try-with-resources 🔖</h3>
+<p><strong>定义：</strong> JDK 7+ 引入的自动资源管理语法，自动调用 close() 关闭实现了 AutoCloseable 接口的资源。</p>
+<p><strong>核心要点：</strong></p>
+<ol>
+  <li>语法：<code>try (Resource r = new Resource()) { ... }</code></li>
+  <li>自动关闭：无论正常或异常退出，都自动调用 close()</li>
+  <li>可管理多个资源：<code>try (Scanner s = new Scanner(f); PrintWriter p = new PrintWriter(f2))</code></li>
+</ol>
+
+<div class="code-block-wrapper"><pre><code class="language-java">// 传统写法 — 又长又容易忘
+Scanner sc = null;
+try {
+    sc = new Scanner(new File("doctors.txt"));
+    // ...
+} finally {
+    if (sc != null) sc.close();
+}
+
+// try-with-resources — 简洁又安全
+try (Scanner sc = new Scanner(new File("doctors.txt"))) {
+    // ... 无需手动关闭
+}</code></pre></div>
+
+<h3 id="ch4-6">4.6 ArrayList&lt;E&gt; 🔖</h3>
+<p><strong>定义：</strong> ArrayList是Java集合框架中的动态数组，可自动扩容。本实训用它存储医生列表。</p>
+<p><strong>核心要点：</strong></p>
+<ol>
+  <li>声明：<code>private ArrayList&lt;Doctor&gt; doctors;</code></li>
+  <li>初始化：<code>doctors = new ArrayList&lt;&gt;();</code></li>
+  <li>添加：<code>doctors.add(doctor);</code></li>
+  <li>遍历：增强for循环</li>
+  <li>查找：通过遍历按条件查找</li>
+</ol>
+
+<div class="code-block-wrapper"><pre><code class="language-java">// 遍历ArrayList显示所有医生
+public void showAllDoctors() {
+    if (doctors.isEmpty()) {
+        System.out.println("📋 暂无医生信息");
+        return;
+    }
+    // 打印表头
+    System.out.println("+------+----------+------------+--------+");
+    System.out.println("| 编号  | 姓名     | 科室       | 出诊   |");
+    System.out.println("+------+----------+------------+--------+");
+    for (Doctor d : doctors) {  // 增强for循环遍历
+        System.out.println(d.formatDisplay());
+    }
+    System.out.println("+------+----------+------------+--------+");
+}</code></pre></div>
+
+<div class="pitfall">
+  <h4>⚠️ 避坑指南</h4>
+  <p>❌ 在增强for循环中修改集合（add/remove）→ ConcurrentModificationException</p>
+  <p>❌ 没有判空直接遍历 → ✅ 先检查 <code>if (doctors == null || doctors.isEmpty())</code></p>
+</div>
+
+<h3 id="ch4-7">4.7 增强for循环 🔖</h3>
+<p><strong>定义：</strong> JDK 5引入的简化遍历语法，用于遍历数组或集合。</p>
+<p><strong>核心要点：</strong></p>
+<ol>
+  <li>语法：<code>for (元素类型 变量名 : 集合/数组)</code></li>
+  <li>自动迭代，无需索引变量</li>
+  <li>遍历过程中不可通过集合的remove()修改结构</li>
+</ol>
+
+<h3 id="ch4-8">4.8 String.format 格式化输出 🔖</h3>
+<p><strong>定义：</strong> 使用 <code>String.format()</code> 或 <code>System.out.printf()</code> 将数据格式化为指定宽度的字符串。</p>
+<p><strong>核心要点：</strong></p>
+<ol>
+  <li><code>%s</code> 字符串、<code>%d</code> 整数、<code>%f</code> 浮点数</li>
+  <li><code>%-10s</code> 左对齐宽度10、<code>%10s</code> 右对齐宽度10</li>
+  <li><code>%n</code> 换行符（跨平台）</li>
+</ol>
+
+<div class="code-block-wrapper"><pre><code class="language-java">public String formatDisplay() {
+    String status = isAvailable ? "✅ 出诊" : "❌ 休息";
+    return String.format("| %-4s | %-8s | %-10s | %-6s |",
+            id, name, department, status);
+}</code></pre></div>
+
+</div>
+
+<!-- ===== CH5: 实训流程设计 ===== -->
+<div class="chapter" id="ch5">
+<h2>5. 🌳 实训流程设计</h2>
+
+<h3>5.1 阶段总览</h3>
+
+<div class="time-bar">
+  <div class="tb1" style="flex:1">📋 需求 15min</div>
+  <div class="tb2" style="flex:1.5">📐 设计 25min</div>
+  <div class="tb3" style="flex:5">💻 编码 130min</div>
+  <div class="tb4" style="flex:1.5">🧪 测试 40min</div>
+  <div class="tb5" style="flex:1">📦 交付 30min</div>
+</div>
+
+<table>
+  <tr><th>阶段</th><th>名称</th><th>核心任务</th><th>产出物</th><th>时间</th></tr>
+  <tr><td>1</td><td>📋 需求分析与理解</td><td>明确"做什么"</td><td>需求理解确认</td><td>15min</td></tr>
+  <tr><td>2</td><td>📐 系统设计</td><td>规划"怎么做"</td><td>UML类图 + 接口定义</td><td>25min</td></tr>
+  <tr><td>3</td><td>💻 编码实现</td><td>将设计转化为代码</td><td>4个类的源码</td><td>130min</td></tr>
+  <tr><td>4</td><td>🧪 测试与验证</td><td>确保系统"做对了"</td><td>测试结果</td><td>40min</td></tr>
+  <tr><td>5</td><td>📦 部署与交付</td><td>成果提交与总结</td><td>源码包 + 实训报告</td><td>30min</td></tr>
+</table>
+
+<h3>5.2 数据流设计</h3>
+<div class="note-box">
+  <h4>📌 理解数据流是关键</h4>
+  <p>本实训的核心是"文件 ↔ 内存"之间的数据流动：</p>
+  <pre style="background: #1e293b; color: #e2e8f0; padding: 12px; border-radius: 6px; margin: 8px 0; font-size: 13px;">doctors.txt(读取) → ArrayList&lt;Doctor&gt;(内存) → 显示/筛选
+键盘输入(患者信息) → Patient对象 → patients.txt(追加写入)
+patients.txt(读取) → 格式化显示(控制台表格)</pre>
+</div>
+
+<h3>5.3 各阶段详细步骤</h3>
+
+<p><strong>第一阶段：需求分析与理解（15min）</strong></p>
+<ol>
+  <li><strong>研读需求</strong>：理解医院挂号系统的7大功能（F01-F07）</li>
+  <li><strong>场景代入</strong>：扮演"医院信息科 · 初级Java开发工程师"</li>
+  <li><strong>理解数据格式</strong>：CSV（逗号分隔值），每行一个对象</li>
+</ol>
+
+<p><strong>第二阶段：系统设计（25min）</strong></p>
+<ol>
+  <li><strong>架构设计</strong>：三层架构（Entity → Service → UI）</li>
+  <li><strong>UML建模</strong>：4个类（Doctor, Patient, HospitalSystem, TestSystem）</li>
+  <li><strong>数据格式设计</strong>：定义 CSV 文件格式（逗号分隔）</li>
+  <li><strong>方法签名定义</strong>：先写接口声明，再填充实现</li>
+</ol>
+
+<p><strong>第三阶段：编码实现（130min）</strong></p>
+<ol>
+  <li><strong>步骤1</strong>：创建项目、包、数据文件</li>
+  <li><strong>步骤2</strong>：编写 Doctor.java（实体类）</li>
+  <li><strong>步骤3</strong>：编写 Patient.java（实体类）</li>
+  <li><strong>步骤4</strong>：编写 HospitalSystem.java（业务逻辑层）</li>
+  <li><strong>步骤5</strong>：编写 TestSystem.java（表现层/菜单交互）</li>
+  <li><strong>步骤6</strong>：编译运行，测试 F01-F07 全部功能</li>
+</ol>
+
+<p><strong>第四阶段：测试与验证（40min）</strong></p>
+<ol>
+  <li><strong>异常测试</strong>：删除doctors.txt后查看医生列表 → 应显示友好提示</li>
+  <li><strong>核心流程测试</strong>：完整的挂号流程 F04 → F05 → 验证文件内容</li>
+  <li><strong>边界测试</strong>：空的patients.txt、空输入、不存在的医生编号</li>
+</ol>
+
+<p><strong>第五阶段：部署与交付（30min）</strong></p>
+<ol>
+  <li><strong>代码整理</strong>：格式化代码 + 添加必要注释</li>
+  <li><strong>打包源码</strong>：将整个项目文件夹压缩为 zip</li>
+  <li><strong>撰写实训报告</strong>：总结遇到的困难与解决方案</li>
+</ol>
+
+</div>
+
+<!-- ===== CH6: 编码实训流程 ===== -->
+<div class="chapter" id="ch6">
+<h2>6. 💻 编码实训流程</h2>
+
+<h3 id="ch6-1">步骤1：创建项目和文件结构</h3>
+
+<h4>1.1 IDEA 项目结构</h4>
+<div class="gui-output">
+<span class="gui-titlebar">📁 项目目录结构</span>
+<pre><code class="language-text">HospitalSystem_实训9/
+├── src/
+│   └── (默认包)         ← 存放 TestSystem.java
+│       ├── entity/      ← 存放 Doctor.java, Patient.java
+│       └── service/     ← 存放 HospitalSystem.java
+├── doctors.txt           ← 医生信息数据文件（手工创建）
+├── patients.txt          ← 挂号记录文件（程序自动生成）
+└── HospitalSystem_实训9.iml  ← IDEA配置（自动生成）</code></pre>
+</div>
+
+<h4>1.2 数据文件格式</h4>
+<p>在项目根目录新建 <code>doctors.txt</code>，编码保存为 <strong>UTF-8</strong>。</p>
+<p><strong>格式规则：</strong> 每行一个医生，逗号分隔 4 个字段，无表头行。</p>
+<div class="code-block-wrapper"><pre><code class="language-text">D001,李明,内科,true
+D002,张芳,儿科,true
+D003,王伟,外科,false
+D004,赵敏,妇产科,true
+D005,陈强,内科,true
+D006,刘丽,儿科,true
+D007,周杰,外科,true
+D008,吴婷,眼科,false
+D009,孙浩,口腔科,true
+D010,林红,妇产科,false</code></pre></div>
+
+<div class="note-box">
+  <h4>📌 注意</h4>
+  <p>每个字段不要包含逗号，否则 split(\",\") 会解析错误。出诊状态的 <code>true</code> 表示\"出诊中\"，<code>false</code> 表示\"休息中\"。</p>
+</div>
+
+<h3 id="ch6-3">步骤2：Doctor.java 实体类</h3>
+
+<p><strong>包名：</strong> <code>entity</code>（实体层）</p>
+
+<div class="code-block-wrapper"><pre><code class="language-java">package entity;
+
+/**
+ * 医生实体类 —— 对应 doctors.txt 中的一行数据
+ */
+public class Doctor {
+    /** 医生编号，如 D001 */
+    private String id;
+    /** 医生姓名 */
+    private String name;
+    /** 所属科室，如 内科、外科 */
+    private String department;
+    /** 出诊状态：true=出诊中, false=休息中 */
+    private boolean isAvailable;
+
+    // ───── 构造方法 ─────
+    public Doctor() {}
+
+    public Doctor(String id, String name, String department, boolean isAvailable) {
+        this.id = id;
+        this.name = name;
+        this.department = department;
+        this.isAvailable = isAvailable;
+    }
+
+    // ───── Getter / Setter ─────
+    public String getId() { return id; }
+    public void setId(String id) { this.id = id; }
+
+    public String getName() { return name; }
+    public void setName(String name) { this.name = name; }
+
+    public String getDepartment() { return department; }
+    public void setDepartment(String department) { this.department = department; }
+
+    public boolean isAvailable() { return isAvailable; }
+    public void setAvailable(boolean available) { isAvailable = available; }
+
+    // ───── 格式化方法 ─────
+
+    /**
+     * 重写 toString() —— 用于写入文件（CSV格式）
+     */
+    @Override
+    public String toString() {
+        return id + "," + name + "," + department + "," + isAvailable;
+    }
+
+    /**
+     * 表格显示格式 —— 用于控制台输出
+     */
+    public String formatDisplay() {
+        String status = isAvailable ? "✅ 出诊" : "❌ 休息";
+        return String.format("| %-4s | %-8s | %-10s | %-6s |", id, name, department, status);
+    }
+}</code></pre></div>
+
+<div class="code-analysis">
+<h4>🔍 代码逐行解析</h4>
+<div class="point"><strong>第25-30行（构造方法）：</strong> 全参构造方法通过参数一次性初始化所有属性，调用处只需一行代码就能创建完整的 Doctor 对象。</div>
+<div class="point"><strong>第58-61行（toString()）：</strong> 将对象转换为<code>D001,李明,内科,true</code>格式的CSV字符串，PrintWriter写入文件时直接调用。</div>
+<div class="point"><strong>第66-69行（formatDisplay()）：</strong> 使用 <code>String.format()</code> 将数据格式化为等宽表格，<code>%-4s</code> 表示左对齐、最小宽度4字符。</div>
+</div>
+
+<h3 id="ch6-4">步骤3：Patient.java 实体类</h3>
+
+<p><strong>包名：</strong> <code>entity</code>（实体层）</p>
+
+<div class="code-block-wrapper"><pre><code class="language-java">package entity;
+
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+
+/**
+ * 患者挂号实体类 —— 对应 patients.txt 中的一行数据
+ */
+public class Patient {
+    /** 挂号编号，如 R202600001 */
+    private String regId;
+    /** 患者姓名 */
+    private String name;
+    /** 患者性别 */
+    private String gender;
+    /** 联系电话 */
+    private String phone;
+    /** 挂号医生编号 */
+    private String doctorId;
+    /** 挂号医生姓名 */
+    private String doctorName;
+    /** 挂号科室 */
+    private String department;
+    /** 挂号时间（自动生成） */
+    private String regTime;
+
+    // ───── 构造方法 ─────
+    public Patient() {}
+
+    /**
+     * 全参构造 —— 自动生成挂号时间
+     */
+    public Patient(String regId, String name, String gender, String phone,
+                   String doctorId, String doctorName, String department) {
+        this.regId = regId;
+        this.name = name;
+        this.gender = gender;
+        this.phone = phone;
+        this.doctorId = doctorId;
+        this.doctorName = doctorName;
+        this.department = department;
+        this.regTime = LocalDateTime.now()
+                .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+    }
+
+    /**
+     * 带时间的全参构造 —— 从文件读取时用
+     */
+    public Patient(String regId, String name, String gender, String phone,
+                   String doctorId, String doctorName, String department, String regTime) {
+        this.regId = regId;
+        this.name = name;
+        this.gender = gender;
+        this.phone = phone;
+        this.doctorId = doctorId;
+        this.doctorName = doctorName;
+        this.department = department;
+        this.regTime = regTime;
+    }
+
+    // ───── Getter ─────
+    public String getRegId() { return regId; }
+    public String getName() { return name; }
+    public String getGender() { return gender; }
+    public String getPhone() { return phone; }
+    public String getDoctorId() { return doctorId; }
+    public String getDoctorName() { return doctorName; }
+    public String getDepartment() { return department; }
+    public String getRegTime() { return regTime; }
+
+    // ───── 格式化方法 ─────
+
+    /**
+     * toString() —— 写入文件格式（CSV）
+     */
+    @Override
+    public String toString() {
+        return regId + "," + name + "," + gender + "," + phone + ","
+                + doctorId + "," + doctorName + "," + department + "," + regTime;
+    }
+
+    /**
+     * 表格显示格式 —— 控制台输出
+     */
+    public String formatDisplay() {
+        return String.format("| %-9s | %-6s | %-2s | %-11s | %-8s | %-6s | %s |",
+                regId, name, gender, phone, department, doctorName, regTime);
+    }
+}</code></pre></div>
+
+<div class="code-analysis">
+<h4>🔍 代码逐行解析</h4>
+<div class="point"><strong>第31-42行（全参构造）：</strong> 构造时调用 <code>LocalDateTime.now()</code> 自动生成当前挂号时间，格式为 <code>yyyy-MM-dd HH:mm:ss</code>，如 <code>2026-03-15 14:30:00</code>。</div>
+<div class="point"><strong>第46-57行（带时间构造）：</strong> 从文件读取挂号记录时，文件内容已经包含时间字符串，用此构造方法直接赋值，避免重复生成。</div>
+<div class="point"><strong>第76行（toString()）：</strong> 输出7个字段的CSV格式，注意 <code>regTime</code> 中包含空格和冒号，但不含逗号，所以用逗号分隔是安全的。</div>
+</div>
+
+<h3 id="ch6-5">步骤4：HospitalSystem.java —— 业务逻辑层（核心）</h3>
+
+<p><strong>包名：</strong> <code>service</code>（服务层）</p>
+<p>这是整个系统的心脏，负责所有文件读写 + 业务逻辑操作。</p>
+
+<div class="code-block-wrapper"><pre><code class="language-java">package service;
+
+import entity.Doctor;
+import entity.Patient;
+
+import java.io.*;
+import java.util.ArrayList;
+import java.util.Scanner;
+
+/**
+ * 医院挂号系统 —— 核心业务逻辑类
+ * 负责：文件IO读写、医生管理、患者挂号、记录查询
+ */
+public class HospitalSystem {
+    /** 医生列表（内存缓存） */
+    private ArrayList&lt;Doctor&gt; doctors;
+    /** 医生信息文件名 */
+    private final String DOCTOR_FILE = "doctors.txt";
+    /** 挂号记录文件名 */
+    private final String PATIENT_FILE = "patients.txt";
+    /** 下一个挂号编号（自动递增） */
+    private int nextRegId;
+
+    // ───── 构造方法 ─────
+    public HospitalSystem() {
+        doctors = new ArrayList&lt;&gt;();
+        nextRegId = loadNextRegId();
+        loadDoctors();  // 初始化时加载医生数据
+    }
+
+    // ════════════════════════════════════════
+    //  文件读取方法
+    // ════════════════════════════════════════
+
+    /**
+     * F01 辅助：从文件加载医生数据到 ArrayList
+     */
+    public void loadDoctors() {
+        doctors.clear();
+        File file = new File(DOCTOR_FILE);
+        if (!file.exists()) {
+            System.out.println("❌ 医生信息文件不存在：" + DOCTOR_FILE);
+            return;
+        }
+        try (Scanner sc = new Scanner(file)) {
+            while (sc.hasNextLine()) {
+                String line = sc.nextLine().trim();
+                if (line.isEmpty()) continue;  // 跳过空行
+                String[] parts = line.split(",");
+                if (parts.length &lt; 4) continue;  // 数据不完整则跳过
+
+                Doctor d = new Doctor(
+                    parts[0],                // id
+                    parts[1],                // name
+                    parts[2],                // department
+                    Boolean.parseBoolean(parts[3])  // isAvailable
+                );
+                doctors.add(d);
+            }
+            System.out.println("✅ 已加载 " + doctors.size() + " 位医生信息");
+        } catch (FileNotFoundException e) {
+            System.out.println("❌ 无法读取医生文件：" + e.getMessage());
+        }
+    }
+
+    /**
+     * 计算下一个可用挂号编号
+     * 从 patients.txt 读取最后一条记录的编号，加1
+     */
+    private int loadNextRegId() {
+        File file = new File(PATIENT_FILE);
+        if (!file.exists()) return 1;  // 文件不存在 → 从1开始
+
+        try (Scanner sc = new Scanner(file)) {
+            int maxId = 0;
+            while (sc.hasNextLine()) {
+                String line = sc.nextLine().trim();
+                if (line.isEmpty()) continue;
+                String[] parts = line.split(",");
+                if (parts.length &gt; 0 && parts[0].startsWith("R")) {
+                    try {
+                        int id = Integer.parseInt(parts[0].substring(1));
+                        if (id &gt; maxId) maxId = id;
+                    } catch (NumberFormatException ignored) {}
+                }
+            }
+            return maxId + 1;
+        } catch (FileNotFoundException e) {
+            return 1;
+        }
+    }
+
+    // ════════════════════════════════════════
+    //  业务方法
+    // ════════════════════════════════════════
+
+    /**
+     * F01：查看医生列表
+     */
+    public void showAllDoctors() {
+        if (doctors.isEmpty()) {
+            System.out.println("📋 暂无医生信息，请先加载数据");
+            return;
+        }
+        printDoctorTable(doctors);
+    }
+
+    /**
+     * F02：按科室筛选医生
+     */
+    public void showDoctorsByDept(String department) {
+        if (doctors.isEmpty()) {
+            loadDoctors();
+            if (doctors.isEmpty()) return;
+        }
+
+        ArrayList&lt;Doctor&gt; result = new ArrayList&lt;&gt;();
+        for (Doctor d : doctors) {
+            if (d.getDepartment().equals(department)) {
+                result.add(d);
+            }
+        }
+
+        if (result.isEmpty()) {
+            System.out.println("🔬 未找到 [" + department + "] 科室的医生");
+        } else {
+            System.out.println("🔬 [" + department + "] 科室共 " + result.size() + " 位医生：");
+            printDoctorTable(result);
+        }
+    }
+
+    /**
+     * F03 辅助：按编号查找医生
+     */
+    public Doctor findDoctorById(String id) {
+        if (doctors.isEmpty()) loadDoctors();
+        for (Doctor d : doctors) {
+            if (d.getId().equalsIgnoreCase(id)) {
+                return d;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * F03：显示医生详情
+     */
+    public void showDoctorDetail(String id) {
+        Doctor d = findDoctorById(id);
+        if (d == null) {
+            System.out.println("❌ 未找到编号为 [" + id + "] 的医生");
+            return;
+        }
+        System.out.println("┌──────────────┬──────────────────┐");
+        System.out.println("│ 医生编号     │ " + padRight(d.getId(), 14) + " │");
+        System.out.println("│ 医生姓名     │ " + padRight(d.getName(), 14) + " │");
+        System.out.println("│ 所属科室     │ " + padRight(d.getDepartment(), 14) + " │");
+        System.out.println("│ 出诊状态     │ " + padRight(
+                d.isAvailable() ? "✅ 出诊中" : "❌ 休息中", 14) + " │");
+        System.out.println("└──────────────┴──────────────────┘");
+    }
+
+    /**
+     * F06：查看所有科室
+     */
+    public void showAllDepartments() {
+        if (doctors.isEmpty()) loadDoctors();
+        if (doctors.isEmpty()) return;
+
+        ArrayList&lt;String&gt; depts = new ArrayList&lt;&gt;();
+        for (Doctor d : doctors) {
+            String dept = d.getDepartment();
+            if (!depts.contains(dept)) {  // 去重
+                depts.add(dept);
+            }
+        }
+
+        System.out.println("🌐 本院共有 " + depts.size() + " 个科室：");
+        for (int i = 0; i &lt; depts.size(); i++) {
+            System.out.println("   " + (i + 1) + ". " + depts.get(i));
+        }
+    }
+
+    /**
+     * F04：患者挂号 --- 核心功能
+     * @param patient 患者信息（不包含 regId 和 regTime，由方法内部生成）
+     * @return 挂号编号，失败返回 null
+     */
+    public String registerPatient(Patient patient) {
+        // 生成挂号编号
+        String regId = String.format("R%06d", nextRegId);
+        nextRegId++;
+
+        // 使用全参构造生成带时间的 Patient 对象
+        Patient p = new Patient(regId, patient.getName(), patient.getGender(),
+                patient.getPhone(), patient.getDoctorId(),
+                patient.getDoctorName(), patient.getDepartment());
+
+        // 追加写入文件
+        try (PrintWriter pw = new PrintWriter(new FileWriter(PATIENT_FILE, true))) {
+            pw.println(p.toString());
+            pw.flush();
+            System.out.println("🎫 挂号成功！患者 [" + p.getName()
+                    + "] 已挂 [" + p.getDepartment() + "] - [" + p.getDoctorName() + "] 的号");
+            System.out.println("📄 挂号编号：" + regId + " | 时间：" + p.getRegTime());
+            return regId;
+        } catch (IOException e) {
+            System.out.println("❌ 挂号记录写入失败：" + e.getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * F05：查看所有挂号记录
+     */
+    public void showAllRecords() {
+        File file = new File(PATIENT_FILE);
+        if (!file.exists()) {
+            System.out.println("📋 暂无挂号记录");
+            return;
+        }
+
+        try (Scanner sc = new Scanner(file)) {
+            boolean hasData = false;
+            while (sc.hasNextLine()) {
+                String line = sc.nextLine().trim();
+                if (line.isEmpty()) continue;
+                hasData = true;
+
+                String[] parts = line.split(",");
+                if (parts.length &gt;= 8) {
+                    Patient p = new Patient(parts[0], parts[1], parts[2],
+                            parts[3], parts[4], parts[5], parts[6], parts[7]);
+                    System.out.println(p.formatDisplay());
+                }
+            }
+            if (!hasData) {
+                System.out.println("📋 暂无挂号记录");
+            }
+        } catch (FileNotFoundException e) {
+            System.out.println("❌ 无法读取挂号记录：" + e.getMessage());
+        }
+    }
+
+    // ════════════════════════════════════════
+    //  辅助方法
+    // ════════════════════════════════════════
+
+    /** 打印医生表格 */
+    private void printDoctorTable(ArrayList&lt;Doctor&gt; list) {
+        System.out.println("┌──────┬──────────┬────────────┬────────┐");
+        System.out.println("│ 编号  │ 姓名     │ 科室       │ 出诊   │");
+        System.out.println("├──────┼──────────┼────────────┼────────┤");
+        for (Doctor d : list) {
+            System.out.println(d.formatDisplay());
+        }
+        System.out.println("└──────┴──────────┴────────────┴────────┘");
+    }
+
+    /** 右填充空格到指定宽度 */
+    private String padRight(String s, int width) {
+        StringBuilder sb = new StringBuilder(s);
+        while (sb.length() &lt; width) {
+            sb.append(' ');
+        }
+        return sb.toString();
+    }
+}</code></pre></div>
+
+<div class="code-analysis">
+<h4>🔍 关键方法解析</h4>
+
+<h5>loadDoctors() 方法（第33-57行）</h5>
+<div class="point"><span class="block-num">1</span> <strong>防御式检查：</strong> <code>file.exists()</code> 先检查文件是否存在，不存在则提示友好信息，避免 FileNotFoundException 崩溃。</div>
+<div class="point"><span class="block-num">2</span> <strong>try-with-resources：</strong> Scanner 实现了 AutoCloseable，自动关闭文件释放资源。</div>
+<div class="point"><span class="block-num">3</span> <strong>数据健壮性：</strong> <code>trim()</code> 去掉首尾空格、空行跳过、字段不足则跳过——三道防线防止无效数据。</div>
+
+<h5>registerPatient() 方法（第155-174行）</h5>
+<div class="point"><span class="block-num">1</span> <strong>自动编号：</strong> <code>String.format(\"R%06d\", nextRegId)</code> 生成长度固定为7的编号，如 R000001、R000012。</div>
+<div class="point"><span class="block-num">2</span> <strong>追加模式：</strong> <code>new FileWriter(PATIENT_FILE, true)</code> 的 <code>true</code> 参数是关键——每次写入追加到文件末尾，不覆盖历史记录。</div>
+<div class="point"><span class="block-num">3</span> <strong>flush() 确保持久化：</strong> 调用 <code>pw.flush()</code> 强制将缓冲区数据写入磁盘，防止程序异常崩溃导致数据丢失。</div>
+</div>
+
+<h3 id="ch6-6">步骤5：TestSystem.java —— 表现层</h3>
+
+<p><strong>包名：</strong> 默认包（或者 <code>ui</code> 包）</p>
+
+<div class="code-block-wrapper"><pre><code class="language-java">import entity.*;
+import service.*;
+
+import java.util.Scanner;
+
+/**
+ * 医院挂号系统 —— 控制台界面
+ * 主菜单交互，接收用户输入并调用 HospitalSystem 的对应方法
+ */
+public class TestSystem {
+    private Scanner sc;
+    private HospitalSystem system;
+
+    // ───── 构造方法 ─────
+    public TestSystem() {
+        sc = new Scanner(System.in);
+        system = new HospitalSystem();
+    }
+
+    // ════════════════════════════════════════
+    //  入口
+    // ════════════════════════════════════════
+    public static void main(String[] args) {
+        TestSystem app = new TestSystem();
+        app.run();  // 启动主循环
+    }
+
+    // ════════════════════════════════════════
+    //  主循环
+    // ════════════════════════════════════════
+    public void run() {
+        System.out.println();
+        System.out.println("╔══════════════════════════════════╗");
+        System.out.println("║    🏥 智慧医院挂号系统 v1.0     ║");
+        System.out.println("╚══════════════════════════════════╝");
+
+        while (true) {
+            printMenu();
+            System.out.print("👉 请选择功能：");
+            String input = sc.nextLine().trim();
+
+            switch (input) {
+                case "1": handleShowDoctors(); break;
+                case "2": handleFilterByDept(); break;
+                case "3": handleDoctorDetail(); break;
+                case "4": handleRegister(); break;
+                case "5": handleShowRecords(); break;
+                case "6": handleShowDepts(); break;
+                case "0":
+                    System.out.println("🚪 感谢使用智慧医院挂号系统，再见！");
+                    System.exit(0);
+                default:
+                    System.out.println("❌ 无效选项，请重新选择（0-6）");
+            }
+            System.out.println();  // 空行分隔
+        }
+    }
+
+    // ════════════════════════════════════════
+    //  菜单
+    // ════════════════════════════════════════
+    public void printMenu() {
+        System.out.println("┌──────────────────────────────────┐");
+        System.out.println("│            📋 主菜单              │");
+        System.out.println("├──────────────────────────────────┤");
+        System.out.println("│ 1. 📋 查看医生列表                │");
+        System.out.println("│ 2. 🔬 按科室筛选医生              │");
+        System.out.println("│ 3. 👨‍⚕️ 查看医生详情               │");
+        System.out.println("│ 4. 🎫 患者挂号                    │");
+        System.out.println("│ 5. 📋 查看挂号记录                │");
+        System.out.println("│ 6. 🌐 查看所有科室                │");
+        System.out.println("│ 0. 🚪 退出系统                    │");
+        System.out.println("└──────────────────────────────────┘");
+    }
+
+    // ════════════════════════════════════════
+    //  功能处理方法
+    // ════════════════════════════════════════
+
+    /** F01：查看医生列表 */
+    public void handleShowDoctors() {
+        System.out.println("---- 📋 医生列表 ----");
+        system.showAllDoctors();
+    }
+
+    /** F02：按科室筛选 */
+    public void handleFilterByDept() {
+        // 先显示所有科室供用户选择
+        system.showAllDepartments();
+        System.out.print("🔬 请输入要筛选的科室名称：");
+        String dept = sc.nextLine().trim();
+        system.showDoctorsByDept(dept);
+    }
+
+    /** F03：查看医生详情 */
+    public void handleDoctorDetail() {
+        System.out.print("👨‍⚕️ 请输入医生编号（如 D001）：");
+        String id = sc.nextLine().trim();
+        system.showDoctorDetail(id);
+    }
+
+    /** F04：患者挂号（核心功能） */
+    public void handleRegister() {
+        System.out.println("---- 🎫 患者挂号 ----");
+
+        // 先显示科室供选择
+        system.showAllDepartments();
+        System.out.print("请选择科室：");
+        String dept = sc.nextLine().trim();
+
+        // 显示该科室的医生
+        system.showDoctorsByDept(dept);
+
+        // 输入患者信息
+        System.out.print("患者姓名：");
+        String name = sc.nextLine().trim();
+        if (name.isEmpty()) {
+            System.out.println("❌ 患者姓名不能为空");
+            return;
+        }
+
+        System.out.print("患者性别（男/女）：");
+        String gender = sc.nextLine().trim();
+
+        System.out.print("联系电话：");
+        String phone = sc.nextLine().trim();
+
+        System.out.print("选择医生编号：");
+        String docId = sc.nextLine().trim();
+
+        // 查找医生信息
+        Doctor doc = system.findDoctorById(docId);
+        if (doc == null) {
+            System.out.println("❌ 未找到该医生，挂号失败");
+            return;
+        }
+
+        if (!doc.isAvailable()) {
+            System.out.println("❌ 该医生目前休息中，请选择其他医生");
+            return;
+        }
+
+        // 创建患者对象（暂缺 regId 和 regTime，由 registerPatient 内部生成）
+        Patient p = new Patient();
+        p.setName(name);
+        p.setGender(gender);
+        p.setPhone(phone);
+        p.setDoctorId(doc.getId());
+        p.setDoctorName(doc.getName());
+        p.setDepartment(doc.getDepartment());
+
+        // 执行挂号
+        system.registerPatient(p);
+    }
+
+    /** F05：查看挂号记录 */
+    public void handleShowRecords() {
+        System.out.println("---- 📋 挂号记录 ----");
+        system.showAllRecords();
+    }
+
+    /** F06：查看所有科室 */
+    public void handleShowDepts() {
+        system.showAllDepartments();
+    }
+}</code></pre></div>
+
+<div class="code-analysis">
+<h4>🔍 关键方法解析</h4>
+
+<h5>handleRegister() 方法（第128-171行）—— 挂号流程</h5>
+<div class="point"><span class="block-num">1</span> <strong>选择科室 → 显示医生：</strong> 先让用户选择科室，再显示该科室的医生列表，用户体验比直接输入医生编号好得多。</div>
+<div class="point"><span class="block-num">2</span> <strong>数据验证：</strong> 检查患者姓名不能为空；检查医生是否存在；检查医生是否出诊——三层验证保证数据的有效性。</div>
+<div class="point"><span class="block-num">3</span> <strong>委托给业务层：</strong> 表现层只负责输入和显示，实际挂号逻辑由 <code>system.registerPatient()</code> 完成——这是三层架构的典型体现。</div>
+</div>
+
+<h3 id="ch6-7">步骤6：运行效果</h3>
+
+<div class="gui-output">
+<span class="gui-titlebar">🏥 智慧医院挂号系统 v1.0 — 控制台运行效果</span>
+<pre><code class="language-text">╔══════════════════════════════════╗
+║    🏥 智慧医院挂号系统 v1.0     ║
+╚══════════════════════════════════╝
+✅ 已加载 10 位医生信息
+
+┌──────────────────────────────────┐
+│            📋 主菜单              │
+├──────────────────────────────────┤
+│ 1. 📋 查看医生列表                │
+│ 2. 🔬 按科室筛选医生              │
+│ 3. 👨‍⚕️ 查看医生详情               │
+│ 4. 🎫 患者挂号                    │
+│ 5. 📋 查看挂号记录                │
+│ 6. 🌐 查看所有科室                │
+│ 0. 🚪 退出系统                    │
+└──────────────────────────────────┘
+👉 请选择功能：1
+---- 📋 医生列表 ----
+┌──────┬──────────┬────────────┬────────┐
+│ 编号  │ 姓名     │ 科室       │ 出诊   │
+├──────┼──────────┼────────────┼────────┤
+│ D001 │ 李明     │ 内科       │ ✅ 出诊 │
+│ D002 │ 张芳     │ 儿科       │ ✅ 出诊 │
+│ D003 │ 王伟     │ 外科       │ ❌ 休息 │
+│ D004 │ 赵敏     │ 妇产科     │ ✅ 出诊 │
+│ D005 │ 陈强     │ 内科       │ ✅ 出诊 │
+│ D006 │ 刘丽     │ 儿科       │ ✅ 出诊 │
+│ D007 │ 周杰     │ 外科       │ ✅ 出诊 │
+│ D008 │ 吴婷     │ 眼科       │ ❌ 休息 │
+│ D009 │ 孙浩     │ 口腔科     │ ✅ 出诊 │
+│ D010 │ 林红     │ 妇产科     │ ❌ 休息 │
+└──────┴──────────┴────────────┴────────┘
+
+👉 请选择功能：4
+---- 🎫 患者挂号 ----
+🌐 本院共有 6 个科室：
+   1. 内科
+   2. 儿科
+   3. 外科
+   4. 妇产科
+   5. 眼科
+   6. 口腔科
+请选择科室：内科
+🔬 [内科] 科室共 2 位医生：
+┌──────┬──────────┬────────────┬────────┐
+│ 编号  │ 姓名     │ 科室       │ 出诊   │
+├──────┼──────────┼────────────┼────────┤
+│ D001 │ 李明     │ 内科       │ ✅ 出诊 │
+│ D005 │ 陈强     │ 内科       │ ✅ 出诊 │
+└──────┴──────────┴────────────┴────────┘
+患者姓名：张三
+患者性别（男/女）：男
+联系电话：13800138000
+选择医生编号：D001
+🎫 挂号成功！患者 [张三] 已挂 [内科] - [李明] 的号
+📄 挂号编号：R000001 | 时间：2026-03-15 10:30:00</code></pre>
+</div>
+
+</div>
+
+<!-- ===== CH7: 系统测试步骤 ===== -->
+<div class="chapter" id="ch7">
+<h2>7. 🧪 系统测试步骤</h2>
+
+<h3>7.1 测试场景一览</h3>
+<table>
+  <tr><th>测试ID</th><th>测试场景</th><th>测试步骤</th><th>预期结果</th><th>实际结果</th></tr>
+  <tr><td>TC01</td><td>📋 查看医生列表（正常）</td><td>doctors.txt 存在，选择菜单1</td><td>显示10位医生表格</td><td>⬜</td></tr>
+  <tr><td>TC02</td><td>📋 查看医生列表（异常 — 文件缺失）</td><td>删除/重命名 doctors.txt，选择菜单1</td><td>显示\"❌ 医生信息文件不存在\"</td><td>⬜</td></tr>
+  <tr><td>TC03</td><td>🔬 按科室筛选</td><td>选择菜单2，输入\"内科\"</td><td>显示内科2位医生</td><td>⬜</td></tr>
+  <tr><td>TC04</td><td>🔬 按科室筛选（不存在）</td><td>选择菜单2，输入\"骨科\"</td><td>显示\"未找到 [骨科] 科室的医生\"</td><td>⬜</td></tr>
+  <tr><td>TC05</td><td>👨‍⚕️ 查看医生详情</td><td>选择菜单3，输入\"D001\"</td><td>显示李明完整信息</td><td>⬜</td></tr>
+  <tr><td>TC06</td><td>👨‍⚕️ 查看医生详情（不存在）</td><td>选择菜单3，输入\"D999\"</td><td>显示\"未找到编号为 [D999] 的医生\"</td><td>⬜</td></tr>
+  <tr><td>TC07</td><td>🎫 患者挂号（正常流程）</td><td>选择内科 → D001 → 张三 → 男 → 138... </td><td>显示\"挂号成功\"和编号 R000001</td><td>⬜</td></tr>
+  <tr><td>TC08</td><td>🎫 挂号（医生休息）</td><td>选择外科 → D003(王伟休息中) → 李四</td><td>显示\"医生休息中，请选择其他医生\"</td><td>⬜</td></tr>
+  <tr><td>TC09</td><td>🎫 挂号（姓名为空）</td><td>在挂号时直接回车</td><td>显示\"患者姓名不能为空\"</td><td>⬜</td></tr>
+  <tr><td>TC10</td><td>📋 查看挂号记录</td><td>挂号成功后选择菜单5</td><td>显示刚挂号的记录</td><td>⬜</td></tr>
+  <tr><td>TC11</td><td>📋 查看挂号记录（空文件）</td><td>删掉 patients.txt 后选择菜单5</td><td>显示\"暂无挂号记录\"</td><td>⬜</td></tr>
+  <tr><td>TC12</td><td>🌐 查看所有科室</td><td>选择菜单6</td><td>显示6个不重复的科室</td><td>⬜</td></tr>
+</table>
+
+<h3>7.2 文件持久化验证</h3>
+<div class="note-box">
+  <h4>📌 验证步骤</h4>
+  <ol>
+    <li>运行程序，完成一次挂号（F04）</li>
+    <li>在IDEA中打开 <code>patients.txt</code> 文件，确认内容如：<code>R000001,张三,男,13800138000,D001,李明,内科,2026-03-15 10:30:00</code></li>
+    <li>关闭程序，重新运行，选择菜单5查看记录 → 确认历史记录仍然存在</li>
+    <li>再次挂号（F04），确认编号递增为 R000002</li>
+  </ol>
+</div>
+
+<div class="pitfall">
+  <h4>⚠️ 常见问题排查表</h4>
+  <p><strong>Q：运行时提示\"医生信息文件不存在\"</strong> → 检查文件是否在项目根目录，检查 IDEA 的运行配置中 Working directory 是否正确。</p>
+  <p><strong>Q：挂号后 patients.txt 为空</strong> → 检查是否忘记调用 <code>flush()</code> 或 <code>close()</code>。</p>
+  <p><strong>Q：查看挂号记录乱码</strong> → 确认所有文件保存为 UTF-8 编码，IDEA右下角文件编码设置。</p>
+  <p><strong>Q：StringIndexOutOfBoundsException</strong> → 检查 readLine 读取空行时是否有足够字符，加 <code>if (line.isEmpty()) continue;</code> 跳过空行。</p>
+  <p><strong>Q：每次重启程序挂号编号都从1开始</strong> → 检查 loadNextRegId() 方法，确认文件名常量一致。</p>
+</div>
+
+</div>
+
+<!-- ===== CH8: 进阶实训挑战 ===== -->
+<div class="chapter" id="ch8">
+<h2>8. 🚀 进阶实训挑战</h2>
+
+<p>基础功能完成后，可以从以下方向中选择进行拓展：</p>
+
+<h3>⭐ 挑战1：基础功能增强</h3>
+<div class="challenge-box">
+  <h4><span class="star">★</span> 挑战1.1：添加修改挂号记录功能</h4>
+  <p>添加菜单7，允许用户输入挂号编号，修改患者姓名或联系电话。提示：需要读取 patients.txt 到内存，修改后重新写入整个文件（不是追加模式）。</p>
+  <p><strong>涉及知识点：</strong> 读取所有行到 ArrayList&lt;String&gt;，修改后循环写入（覆盖模式）。</p>
+</div>
+
+<div class="challenge-box">
+  <h4><span class="star">★</span> 挑战1.2：取消挂号（删除记录）</h4>
+  <p>添加菜单8，允许用户输入挂号编号，取消该挂号记录。提示：取消的挂号不实际删除文件内容，而是追加一行标记\"已取消\"，显示时过滤。</p>
+  <p><strong>涉及知识点：</strong> 文件过滤显示，标记位字段。</p>
+</div>
+
+<div class="challenge-box">
+  <h4><span class="star">★</span> 挑战1.3：统计功能</h4>
+  <p>添加统计功能：每个科室的挂号人数统计、今日挂号总数、最受欢迎的医生排名。</p>
+  <p><strong>涉及知识点：</strong> 数据遍历、计数统计、排序（ArrayList + Collections.sort()）。</p>
+</div>
+
+<h3>⭐⭐ 挑战2：文本界面美化</h3>
+<div class="challenge-box">
+  <h4><span class="star">★</span> 挑战2.1：分页显示</h4>
+  <p>当医生数量超过10个或挂号记录超过10条时，使用分页显示（每页10条，按任意键翻页）。</p>
+</div>
+
+<div class="challenge-box">
+  <h4><span class="star">★</span> 挑战2.2：日志记录</h4>
+  <p>所有操作（查看、挂号、查询）自动写入 <code>log.txt</code> 文件，格式：<code>[2026-03-15 10:30:00] 操作:查看医生列表</code>。</p>
+  <p><strong>涉及知识点：</strong> 追加模式写入日志，LocalDateTime.now() 时间戳。</p>
+</div>
+
+<h3>⭐⭐⭐ 挑战3：系统架构升级</h3>
+<div class="challenge-box">
+  <h4><span class="star">★</span> 挑战3.1：改用 Properties 配置文件</h4>
+  <p>将文件名常量（DOCTOR_FILE、PATIENT_FILE）抽取到 <code>config.properties</code> 文件中，使用 <code>java.util.Properties</code> 加载。</p>
+  <p><strong>涉及知识点：</strong> Properties类、类路径资源加载。</p>
+</div>
+
+<div class="challenge-box">
+  <h4><span class="star">★</span> 挑战3.2：数据验证工具类</h4>
+  <p>创建一个 <code>Validation</code> 工具类，包含：<code>isValidPhone(String)</code>（11位数字）、<code>isNotEmpty(String)</code> 等静态方法，统一管理输入验证逻辑。</p>
+  <p><strong>涉及知识点：</strong> 工具类设计、正则表达式、代码复用。</p>
+</div>
+
+<div class="challenge-box">
+  <h4><span class="star">★</span> 挑战3.3：对接实训8的Swing界面</h4>
+  <p>将 TestSystem.java 的控制台菜单替换为 <code>JFrame + JButton + JTable</code> 图形界面，使用 <code>JTable</code> 显示医生列表和挂号记录。</p>
+  <p><strong>涉及知识点：</strong> Swing组件、表格模型（DefaultTableModel）、事件监听。</p>
+</div>
+
+</div>
+
+<!-- ===== CH9: 提交要求 ===== -->
+<div class="chapter" id="ch9">
+<h2>9. 📝 提交要求</h2>
+
+<h3>提交说明</h3>
+<p>按实训报告模板填写，提交至职教云。</p>
+<ul>
+  <li><strong>提交时间：</strong>当天 23:59 之前</li>
+  <li><strong>提交格式：</strong><code>学号_姓名_实训9.docx</code> 或 <code>学号_姓名_实训9.pdf</code></li>
+  <li><strong>提交内容：</strong>仅提交实训报告（Word / PDF），无需提交源文件</li>
+</ul>
+
+<h3>实训报告应包含以下内容</h3>
+<ol>
+  <li><strong>项目概述与需求分析</strong>——简要说明医院挂号系统的功能需求及文件IO操作目标</li>
+  <li><strong>类设计与UML类图</strong>——展示 Doctor、Patient、HospitalSystem、TestSystem 的类结构及与 java.io、java.util 标准库的关系</li>
+  <li><strong>核心代码片段</strong>——loadDoctors()、registerPatient()、showAllDoctors()、run() 方法代码</li>
+  <li><strong>运行结果验证</strong>——运行 TestSystem main 方法的控制台截图（至少展示4个功能）</li>
+  <li><strong>文件验证截图</strong>——展示 doctors.txt、patients.txt 的文件管理器截图</li>
+  <li><strong>实训总结与心得体会</strong>——重点阐述对 File类、Scanner/PrintWriter、try-catch、ArrayList 的理解</li>
+</ol>
+</div>
+
+</div><!-- /.container -->
+
+<!-- ===== JavaScript 功能 ===== -->
+<script>
+// ===== 页面加载后初始化 =====
+document.addEventListener('DOMContentLoaded', function() {
+  // 自动加载医生数据提示
+  console.log('🏥 智慧医院挂号系统指导手册已加载');
+});
+
+// ===== 侧边栏开关 =====
+function toggleToc() {
+  var sidebar = document.getElementById('sidebar');
+  var overlay = document.getElementById('overlay');
+  sidebar.classList.toggle('open');
+  overlay.classList.toggle('show');
+}
+
+// ===== 复制代码按钮 =====
+document.querySelectorAll('pre code').forEach(function(codeBlock) {
+  var wrapper = codeBlock.closest('.code-block-wrapper') || codeBlock.parentNode;
+  if (wrapper.querySelector('.copy-btn')) return;
+  var btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = '📋 复制代码';
+  wrapper.style.position = 'relative';
+  wrapper.insertBefore(btn, wrapper.firstChild);
+
+  btn.addEventListener('click', function() {
+    var text = codeBlock.textContent;
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    btn.textContent = '✅ 已复制';
+    btn.classList.add('copied');
+    setTimeout(function() {
+      btn.textContent = '📋 复制代码';
+      btn.classList.remove('copied');
+    }, 2000);
+  });
+});
+
+// ===== Scrollspy =====
+document.addEventListener('scroll', function() {
+  var links = document.querySelectorAll('.sidebar a');
+  links.forEach(function(a) { a.classList.remove('active'); });
+  var current = '';
+  document.querySelectorAll('.chapter[id]').forEach(function(ch) {
+    var rect = ch.getBoundingClientRect();
+    if (rect.top <= 140) { current = ch.id; }
+  });
+  if (current) {
+    var activeLink = document.querySelector('.sidebar a[href="#' + current + '"]');
+    if (activeLink) activeLink.classList.add('active');
+  }
+});
+
+// ===== Mermaid 初始化 =====
+mermaid.initialize({
+  startOnLoad: false,
+  theme: 'base',
+  themeVariables: {
+    primaryColor: '#0d9488',
+    primaryTextColor: '#1e293b',
+    primaryBorderColor: '#0f766e',
+    lineColor: '#64748b',
+    secondaryColor: '#f1f5f9',
+    tertiaryColor: '#f8fafc'
+  },
+  flowchart: { useMaxWidth: false, htmlLabels: true },
+  classDiagram: { useMaxWidth: false }
+});
+
+mermaid.run({ nodes: document.querySelectorAll('.mermaid') }).then(function() {
+  document.querySelectorAll('.mermaid svg').forEach(function(svg, idx) {
+    var container = svg.closest('.mermaid-container');
+    if (container) container.style.minHeight = '300px';
+    if (svg.getAttribute('viewBox')) {
+      svg.setAttribute('data-original-viewbox', svg.getAttribute('viewBox'));
+    }
+    svg.style.overflow = 'visible';
+    var pristineClone = svg.cloneNode(true);
+    container._pristineSvg = pristineClone;
+    try {
+      svgPanZoom(svg, {
+        zoomEnabled: true, controlIconsEnabled: false,
+        fit: true, center: true, minZoom: 0.3, maxZoom: 5,
+        preventMouseEventsDefault: false
+      });
+      svg.style.overflow = 'visible';
+    } catch(e) { console.warn('svg-pan-zoom #' + idx, e.message); }
+  });
+}).catch(function(err) { console.warn('Mermaid:', err); });
+</script>
+
+<!-- ===== Mermaid 全屏叠加层 ===== -->
+<div id="mermaid-overlay" class="mermaid-overlay">
+  <div class="overlay-content">
+    <button class="overlay-close" title="关闭 (ESC)">✕</button>
+    <div class="overlay-svg-wrap"></div>
+  </div>
+</div>
+
+<script>
+// ===== highlight.js 高亮 =====
+(function() {
+  document.addEventListener('DOMContentLoaded', function() {
+    var codeBlocks = document.querySelectorAll('pre code');
+    for (var i = 0; i < codeBlocks.length; i++) {
+      var cb = codeBlocks[i];
+      hljs.highlightElement(cb);
+    }
+    document.querySelectorAll('pre code[class*="language-"]').forEach(function(code) {
+      var m = code.className.match(/language-(\w+)/);
+      if (m) {
+        var tag = document.createElement('span');
+        tag.className = 'lang-tag';
+        tag.textContent = m[1];
+        code.closest('pre').insertBefore(tag, code);
+      }
+    });
+  });
+})();
+
+// ===== 代码悬停解析 =====
+(function() {
+  var kwMap = {
+    // ─── 文件IO核心API ───
+    'Scanner':    '读取文件/键盘输入。sc=new Scanner(file) 按行读取；sc.hasNextLine()+nextLine()是文件读取的标准模式。⚠️读完必须 close() 或使用 try-with-resources',
+    'PrintWriter':'写入文本文件。pw=new PrintWriter(new FileWriter(path,true)) 追加模式写入。❌忘记true参数会覆盖文件，❌忘记flush()可能丢数据',
+    'File':       '文件路径抽象。new File("doctors.txt") 不创建文件，只是指向路径。排坑：用file.exists()检查后再操作，避免FileNotFoundException',
+    'FileWriter': '字符流写入。new FileWriter(PATIENT_FILE,true)的第二个参数true=追加模式，false/省略=覆盖模式。实训9必须用true才不丢历史记录',
+    'FileNotFoundException':'受检异常。读取不存在的文件时抛出，必须try-catch或throws。防御式编程先用file.exists()避免此异常',
+    'IOException':'IO异常父类。磁盘满/路径错误/权限不足时抛出。实训9在PrintWriter写入时捕获，提示用户而非崩溃',
+
+    // ─── 集合与数据结构 ───
+    'ArrayList':  '动态数组。ArrayList<Doctor> doctors 存储从文件读取的所有医生。特点：自动扩容、通过for-each遍历、.add()追加。⚠️增强for中不能remove()',
+    'add':        'ArrayList添加元素。doctors.add(d)将医生对象加入列表尾部。与数组不同，不需要声明长度',
+    'get':        'ArrayList按下标取值。⚠️注意下标从0开始，越界抛IndexOutOfBoundsException',
+    'boolean':    '布尔类型。实训9中Doctor.isAvailable表示出诊状态，文件存储为"true"/"false"字符串，用Boolean.parseBoolean()还原',
+
+    // ─── 字符串处理 ───
+    'String':     '字符串。不可变对象。实训9中用split(",")解析CSV行，用trim()去除首尾空格防解析错误，用isEmpty()跳过空行',
+    'equals':     '字符串比较。⚠️必须用equals()而非==。实训9中 d.getDepartment().equals(department) 按科室筛选，==比的是引用地址',
+    'equalsIgnoreCase':'忽略大小写比较。d.getId().equalsIgnoreCase(id)让用户输入D001/d001/D001都匹配，用户体验更好',
+    'format':     'String.format("R%06d", id)格式化挂号编号→R000001。%06d=6位数字，不足前缀补0。表格输出用%-10s=左对齐宽度10',
+    'String.format':'格式化工具。实训9两处：①生成编号String.format("R%06d", id)；②表格显示String.format("| %-4s | %-8s |", id, name)',
+    'trim':       '去掉字符串首尾空格。line.trim()是读文件的必备操作——txt文件行尾可能有多余空格导致split解析出错',
+    'split':      '按分隔符拆分为数组。line.split(",")将CSV行→["D001","李明","内科","true"]。⚠️数据中不能有逗号',
+    'startsWith': '前缀判断。parts[0].startsWith("R")用于loadNextRegId中过滤出挂号编号行，防止解析到空行或杂质行',
+    'substring':  '截取子串。parts[0].substring(1)去掉编号首字母R，"R000001"→"000001"→再转int计算递增',
+
+    // ─── 日期时间 ───
+    'LocalDateTime':'本地日期时间。Patient构造中用LocalDateTime.now()获取当前时间戳，再format为"yyyy-MM-dd HH:mm:ss"写入文件',
+    'DateTimeFormatter':'日期格式化器。DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")定义输出格式，与LocalDateTime.now()配合使用',
+
+    // ─── 异常与流程控制 ───
+    'try':        '异常尝试块。try(Scanner sc=new Scanner(file))是try-with-resources写法→自动调用close()。❌传统try必须手动在finally中close()',
+    'catch':      '异常捕获。catch(FileNotFoundException e)按异常类型分别处理，输出友好提示而非堆栈。❌不要catch(Exception)一网打尽',
+    'NumberFormatException':'数字解析异常。Integer.parseInt("abc")时抛出。loadNextRegId中用try-catch忽略非数字行，保证程序健壮性',
+    'continue':   '跳过本次循环。if(line.isEmpty()) continue;→遇到空行直接跳到下一行，不执行后续split逻辑，防数组越界',
+
+    // ─── 面向对象 ───
+    'public':     '公有的。TestSystem.main()必须是public——JVM入口。HospitalSystem的showAllDoctors()→public对其他类开放调用',
+    'private':    '私有的。private ArrayList<Doctor> doctors→防止外部直接修改数据。private final String DOCTOR_FILE→常量封装，只在本类使用',
+    'static':     '静态的。main(String[] args)是static→JVM无需创建对象就能调用。常量private final static也可，但本实训用实例常量',
+    'void':       '无返回值。showAllDoctors()是void→只打印不返回。registerPatient()返回String→调用者需要获取挂号编号',
+    'return':     '返回/结束。return regId; 返回字符串；findDoctorById中return null表示找不到。void方法中return;可提前结束',
+    'new':        '创建对象。new Doctor("D001","李明","内科",true)→在内存中创建对象实例。new FileWriter(_,true)→创建文件写入流',
+    'this':       '当前对象引用。this.id=id 区分成员变量和参数。⚠️命名冲突时必须用this，否则是局部变量赋值给局部变量',
+    'null':       '空引用。findDoctorById找不到时return null；调用方用if(doc==null)判断。❌调用null的方法会抛NullPointerException',
+    '@Override':  '重写标记。提示编译器要重写父类/接口方法。toString()和formatDisplay()的@Override让编译器校验方法签名是否正确',
+
+    // ─── 系统/入口 ───
+    'System':     '系统类。System.out.println()打印到控制台；System.exit(0)退出JVM。实训9中选择0时调用exit(0)结束程序',
+    'main':       '程序入口。public static void main(String[] args)必须这样写，是JVM的约定签名。args接收命令行参数（本实训未使用）',
+    'args':       '命令行参数数组。java TestSystem arg1 arg2可以传入参数，本实训的菜单交互用Scanner读取键盘输入，不依赖args'
+  };
+
+  var TIP;
+
+  document.addEventListener('DOMContentLoaded', function() {
+    TIP = document.getElementById('code-hover-tip');
+    if (!TIP) return;
+    var codeSpans = document.querySelectorAll('pre code[class*="language-"] .hljs-keyword, pre code[class*="language-"] .hljs-type, pre code[class*="language-"] .hljs-built_in');
+    for (var i = 0; i < codeSpans.length; i++) {
+      (function(span) {
+        var text = span.textContent.trim();
+        var desc = kwMap[text];
+        if (desc) {
+          span.classList.add('hljs-kw-hover');
+          span.addEventListener('mouseenter', function(e) {
+            TIP.innerHTML = '<span class="tip-kw">' + text + '</span> ' + desc;
+            TIP.style.display = 'block';
+            positionTip(e);
+          });
+          span.addEventListener('mousemove', function(e) {
+            positionTip(e);
+          });
+          span.addEventListener('mouseleave', function() {
+            TIP.style.display = 'none';
+          });
+        }
+      })(codeSpans[i]);
+    }
+  });
+
+  function positionTip(e) {
+    var x = e.clientX + 16;
+    var y = e.clientY + 16;
+    var pw = TIP.offsetWidth || 260;
+    var ph = TIP.offsetHeight || 80;
+    if (x + pw > window.innerWidth - 10) x = e.clientX - pw - 16;
+    if (y + ph > window.innerHeight - 10) y = e.clientY - ph - 16;
+    TIP.style.left = x + 'px';
+    TIP.style.top = y + 'px';
+  }
+})();
+
+// ===== Mermaid 全屏 =====
+(function() {
+  var overlay = document.getElementById('mermaid-overlay');
+  if (!overlay) return;
+  window.maximizeMermaid = function(btn) {
+    var container = btn.closest('.mermaid-container');
+    if (!container) return;
+    var srcSvg = container._pristineSvg || container.querySelector('svg');
+    if (!srcSvg) return;
+    var clone = srcSvg.cloneNode(true);
+    var vp = clone.querySelector('.svg-pan-zoom_viewport');
+    if (vp && vp.parentNode === clone) {
+      while (vp.firstChild) clone.insertBefore(vp.firstChild, vp);
+      clone.removeChild(vp);
+    }
+    clone.removeAttribute('width');
+    clone.removeAttribute('height');
+    clone.removeAttribute('style');
+    clone.removeAttribute('data-original-viewbox');
+    clone.style.overflow = 'visible';
+    if (!clone.getAttribute('viewBox')) {
+      var origVb = clone.getAttribute('data-original-viewbox');
+      if (origVb) clone.setAttribute('viewBox', origVb);
+    }
+    var wrap = overlay.querySelector('.overlay-svg-wrap');
+    if (wrap) {
+      wrap.innerHTML = '';
+      wrap.appendChild(clone);
+    }
+    overlay.classList.add('show');
+    document.body.style.overflow = 'hidden';
+    setTimeout(function() {
+      try {
+        var instance = svgPanZoom(clone, {
+          zoomEnabled: true, controlIconsEnabled: false,
+          fit: true, center: true, minZoom: 0.3, maxZoom: 8,
+          preventMouseEventsDefault: false
+        });
+        overlay._instance = instance;
+      } catch(e) { console.warn('overlay svg-pan-zoom:', e.message); }
+    }, 100);
+  };
+  function closeOverlay() {
+    if (!overlay.classList.contains('show')) return;
+    overlay.classList.remove('show');
+    document.body.style.overflow = '';
+    if (overlay._instance) { overlay._instance.destroy(); overlay._instance = null; }
+    var wrap = overlay.querySelector('.overlay-svg-wrap');
+    if (wrap) wrap.innerHTML = '';
+  }
+  overlay.querySelector('.overlay-close').addEventListener('click', closeOverlay);
+  overlay.addEventListener('click', function(e) {
+    if (e.target === overlay) closeOverlay();
+  });
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closeOverlay();
+  });
+})();
+</script>
+
+<!-- ===== 代码悬停解析浮层 ===== -->
+<div id="code-hover-tip"></div>
+
+</body>
+</html>

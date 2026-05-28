@@ -1,0 +1,822 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>瀹炶3锛氳喘鐗╄溅绠＄悊绯荤粺 鈥斺€?璇惧爞璁茶ВPPT</title>
+<style>
+/* ===== 鍏ㄥ眬閲嶇疆 ===== */
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100vh;overflow:hidden;background:#000}
+body{font-family:'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif;display:flex;flex-direction:column;align-items:center;background:#000}
+
+/* ===== 骞荤伅鐗囧鍣紙鍥哄畾瀹介珮锛?===== */
+.slides{width:100%;flex:1;display:flex;align-items:center;justify-content:center;position:relative;min-height:0}
+.slide{position:absolute;width:100%;height:100%;display:none;padding:18px 44px 20px;background:linear-gradient(160deg,#14142a 0%,#0a0a1e 50%,#0f0a22 100%);color:#e0e0ee;overflow:hidden}
+.slide.active{display:flex;flex-direction:column;z-index:5}
+
+/* ===== 鍏夋檿鏁堟灉 ===== */
+.slide::before{content:'';position:absolute;width:500px;height:500px;background:radial-gradient(circle,rgba(124,58,237,.07) 0%,transparent 60%);top:-20%;right:-10%;pointer-events:none;animation:g1 12s ease-in-out infinite alternate}
+.slide::after{content:'';position:absolute;width:400px;height:400px;background:radial-gradient(circle,rgba(59,130,246,.05) 0%,transparent 60%);bottom:-25%;left:-8%;pointer-events:none;animation:g2 15s ease-in-out infinite alternate}
+@keyframes g1{0%{transform:translate(0,0)scale(1);opacity:.6}50%{transform:translate(-30px,20px)scale(1.1);opacity:.8}100%{transform:translate(20px,-20px)scale(.95);opacity:.5}}
+@keyframes g2{0%{transform:translate(0,0)scale(1);opacity:.5}50%{transform:translate(25px,-15px)scale(1.15);opacity:.7}100%{transform:translate(-20px,10px)scale(.9);opacity:.4}}
+
+/* ===== 绮掑瓙鏁堟灉锛?涓矑瀛愶紝涓嶅悓浣嶇疆/澶у皬/閫熷害锛?===== */
+.particles{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.p{position:absolute;border-radius:50%;background:rgba(124,58,237,.1);animation:fp linear infinite}
+.p:nth-child(1){width:4px;height:4px;left:10%;top:20%;animation-duration:18s}
+.p:nth-child(2){width:6px;height:6px;left:30%;top:60%;animation-duration:22s;animation-delay:2s;background:rgba(59,130,246,.08)}
+.p:nth-child(3){width:3px;height:3px;left:55%;top:30%;animation-duration:16s;animation-delay:4s}
+.p:nth-child(4){width:5px;height:5px;left:75%;top:70%;animation-duration:20s;animation-delay:1s;background:rgba(167,139,250,.07)}
+.p:nth-child(5){width:4px;height:4px;left:85%;top:15%;animation-duration:24s;animation-delay:3s}
+.p:nth-child(6){width:7px;height:7px;left:20%;top:85%;animation-duration:19s;animation-delay:5s;background:rgba(59,130,246,.06)}
+.p:nth-child(7){width:3px;height:3px;left:65%;top:10%;animation-duration:21s;animation-delay:6s}
+.p:nth-child(8){width:5px;height:5px;left:45%;top:45%;animation-duration:17s;animation-delay:2.5s;background:rgba(167,139,250,.07)}
+@keyframes fp{0%{transform:translateY(0)translateX(0);opacity:.3}25%{transform:translateY(-30px)translateX(15px);opacity:.6}50%{transform:translateY(-15px)translateX(-8px);opacity:.4}75%{transform:translateY(-40px)translateX(12px);opacity:.7}100%{transform:translateY(0)translateX(0);opacity:.3}}
+
+/* ===== 鏍囬鏍?===== */
+.slide-header{display:flex;align-items:center;gap:10px;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid rgba(124,58,237,.18);flex-shrink:0;position:relative;z-index:1}
+.slide-num{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;background:linear-gradient(135deg,#7c3aed,#a78bfa);color:#fff;border-radius:50%;font-size:20px;font-weight:700;box-shadow:0 0 8px rgba(124,58,237,.25)}
+.slide-title{font-size:20px;font-weight:700;color:#eeeef8;letter-spacing:.3px}
+.slide-subtitle{font-size:20px;color:rgba(255,255,255,.25);margin-left:auto}
+
+/* ===== 涓讳綋 ===== */
+.slide-body{flex:1;font-size:20px;line-height:1.55;color:#c8c8dc;position:relative;z-index:1;display:flex;flex-direction:column;justify-content:center;overflow-y:auto}
+.slide-body h3{font-size:22px;color:#ddddf8;margin:4px 0 5px;border-left:3px solid #7c3aed;padding-left:12px}
+.slide-body h4{font-size:20px;color:#c8c8ee;margin:5px 0 4px}
+.slide-body p{margin:3px 0}
+.slide-body ul{padding-left:24px;margin:3px 0}
+.slide-body li{margin:2px 0;line-height:1.55}
+.slide-body li::marker{color:#a78bfa}
+.slide-body table{width:100%;border-collapse:collapse;margin:6px 0;font-size:20px}
+.slide-body th,.slide-body td{border:1px solid rgba(255,255,255,.08);padding:5px 10px;text-align:left}
+.slide-body th{background:rgba(124,58,237,.12);font-weight:600;color:#e0d0ff}
+.slide-body tr:nth-child(even){background:rgba(255,255,255,.015)}
+
+/* ===== 浠ｇ爜鍧?===== */
+[data-hl="code-block"]{background:#0a0a1a;border-radius:6px;padding:8px 6px;margin:4px 0;border:1px solid rgba(255,255,255,.04);overflow-x:auto;font-size:20px;line-height:1.5;font-family:'Cascadia Code','Fira Code','Consolas',monospace}
+[data-hl="cl"]{display:flex;white-space:pre}
+[data-hl="cl"] [data-hl="ln"]{display:inline-block;width:36px;flex-shrink:0;color:#546e7a;text-align:right;padding-right:14px;user-select:none;font-size:18px}
+[data-hl="cl"] [data-hl="lc"]{flex:1;white-space:pre}
+[data-hl="code-block"] [data-hl="kw"]{color:#c792ea;font-weight:600}
+[data-hl="code-block"] [data-hl="tp"]{color:#ffcb8b}
+[data-hl="code-block"] [data-hl="str"]{color:#c3e88d}
+[data-hl="code-block"] [data-hl="cm"]{color:#546e7a;font-style:italic}
+[data-hl="code-block"] [data-hl="fn"]{color:#82aaff}
+[data-hl="code-block"] [data-hl="op"]{color:#89ddff}
+[data-hl="code-block"] [data-hl="num"]{color:#f78c6c}
+
+/* ===== 搴曢儴瀵艰埅鏍?===== */
+.slide-footer{display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-top:1px solid rgba(255,255,255,.04);flex-shrink:0;position:relative;z-index:1;min-height:40px}
+.page-indicator{font-size:18px;color:rgba(255,255,255,.2);font-family:'Cascadia Code',monospace}
+.footer-nav{display:flex;gap:8px}
+.footer-nav button{padding:4px 14px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.02);border-radius:6px;cursor:pointer;font-size:18px;color:rgba(255,255,255,.45);transition:all .15s}
+.footer-nav button:hover{background:rgba(124,58,237,.2);color:#c8c8ee;border-color:rgba(124,58,237,.3)}
+.footer-nav button:disabled{opacity:.25;cursor:not-allowed}
+
+/* ===== 灏侀潰 ===== */
+.slide-cover{justify-content:center;align-items:center;text-align:center;background:linear-gradient(135deg,#0f0a22 0%,#1a0a30 50%,#0a0a1e 100%)}
+.slide-cover .slide-title{font-size:36px;color:#eeeef8;margin-bottom:8px;position:relative;z-index:1}
+.slide-cover .slide-sub{font-size:22px;color:rgba(255,255,255,.55);margin-bottom:20px;position:relative;z-index:1}
+.slide-cover .slide-meta{font-size:18px;color:rgba(255,255,255,.25);position:relative;z-index:1;letter-spacing:2px}
+.slide-cover .slide-tagline{margin-top:30px;font-size:16px;color:rgba(167,139,250,.45);font-style:italic;position:relative;z-index:1}
+.cover-badge{display:inline-block;padding:4px 18px;border-radius:20px;background:rgba(124,58,237,.15);border:1px solid rgba(124,58,237,.25);color:#a78bfa;font-size:18px;margin-bottom:16px;position:relative;z-index:1}
+
+/* ===== 楂樹寒/璀﹀憡/鎻愮ず/璇存槑妗?===== */
+.highlight-box{background:rgba(34,197,94,.06);border-left:3px solid #22c55e;padding:8px 14px;border-radius:0 5px 5px 0;margin:4px 0;font-size:20px;color:#86efac}
+.warn-box{background:rgba(234,179,8,.06);border-left:3px solid #eab308;padding:8px 14px;border-radius:0 5px 5px 0;margin:4px 0;font-size:20px;color:#fde68a}
+.tip-box{background:rgba(59,130,246,.06);border-left:3px solid #3b82f6;padding:8px 14px;border-radius:0 5px 5px 0;margin:4px 0;font-size:20px;color:#93c5fd}
+.desc-box{background:rgba(124,58,237,.05);border:1px solid rgba(124,58,237,.1);border-left:3px solid #7c3aed;padding:8px 14px;border-radius:0 5px 5px 0;margin:4px 0;font-size:20px;color:rgba(255,255,255,.55)}
+
+/* ===== 鍔熻兘鏍?===== */
+.d-tree{display:flex;flex-direction:column;align-items:center;gap:10px;padding:4px 0}
+.d-tree .root{padding:10px 30px;background:linear-gradient(135deg,#7c3aed,#a78bfa);border-radius:10px;color:#fff;font-size:24px;font-weight:700;box-shadow:0 0 24px rgba(124,58,237,.35);position:relative}
+.d-tree .root::after{content:'鈻?;position:absolute;bottom:-16px;left:50%;transform:translateX(-50%);color:rgba(124,58,237,.3);font-size:18px}
+.d-tree .branches{display:flex;gap:10px;position:relative;padding-top:16px;width:100%}
+.d-tree .branches::before{content:'';position:absolute;top:0;left:4%;right:4%;height:2px;background:linear-gradient(90deg,transparent,rgba(124,58,237,.3),transparent)}
+.d-tree .branch{display:flex;flex-direction:column;align-items:center;gap:4px;position:relative;flex:1}
+.d-tree .branch::before{content:'';position:absolute;top:-16px;width:1px;height:16px;background:rgba(124,58,237,.2)}
+.d-tree .node{padding:8px 10px;border-radius:8px;font-size:20px;text-align:center;line-height:1.4;width:100%;border:2px solid rgba(255,255,255,.06);background:rgba(255,255,255,.02);transition:all .2s}
+.d-tree .node:hover{transform:translateY(-2px) scale(1.04);box-shadow:0 4px 16px rgba(0,0,0,.15)}
+.d-tree .node .fn{font-weight:700;display:block;font-size:20px}
+.d-tree .node .fp{font-size:20px;color:rgba(255,255,255,.45);margin-top:2px}
+.d-tree .node.rd{border-color:rgba(239,68,68,.3);background:rgba(239,68,68,.05)}
+.d-tree .node.rd .fc{color:#fca5a5}
+.d-tree .node.yw{border-color:rgba(234,179,8,.25);background:rgba(234,179,8,.04)}
+.d-tree .node.yw .fc{color:#fde68a}
+.d-tree .node.gr{border-color:rgba(34,197,94,.22);background:rgba(34,197,94,.04)}
+.d-tree .node.gr .fc{color:#86efac}
+
+/* ===== UML 绫诲浘 ===== */
+.d-uml{display:flex;align-items:center;justify-content:center;gap:8px;padding:4px 0;flex:1}
+.d-uml .u-box{width:260px;border-radius:8px;overflow:hidden;border:2px solid rgba(255,255,255,.12);background:rgba(10,10,30,.6);flex-shrink:0}
+.d-uml .u-box .u-name{padding:5px 8px;font-size:20px;font-weight:700;text-align:center;border-bottom:2px solid rgba(255,255,255,.12);background:rgba(124,58,237,.12);color:#e0d0ff}
+.d-uml .u-box .u-sec{padding:4px 8px;font-size:20px;font-family:'Cascadia Code','Consolas',monospace;line-height:1.5;border-bottom:1px solid rgba(255,255,255,.06);color:rgba(255,255,255,.55)}
+.d-uml .u-box .u-sec:last-child{border-bottom:none}
+.d-uml .u-box .u-sec.u-fields{color:#fca5a5}
+.d-uml .u-box .u-sec.u-methods{color:#93c5fd}
+.d-uml .u-box.u-k{border-color:rgba(239,68,68,.25)}
+.d-uml .u-box.u-k .u-name{background:rgba(239,68,68,.12);color:#fca5a5}
+.d-uml .u-box.u-l{border-color:rgba(59,130,246,.25)}
+.d-uml .u-box.u-l .u-name{background:rgba(59,130,246,.12);color:#93c5fd}
+.d-uml .u-box.u-t{border-color:rgba(34,197,94,.25)}
+.d-uml .u-box.u-t .u-name{background:rgba(34,197,94,.12);color:#86efac}
+.d-uml .u-arrow{display:flex;flex-direction:column;align-items:center;color:rgba(255,255,255,.25);font-size:20px;line-height:1}
+.d-uml .u-arrow .u-label{font-size:16px;color:rgba(255,255,255,.2)}
+.d-uml .u-arrow .u-rel{font-size:16px;color:rgba(255,255,255,.15)}
+
+/* ===== 璇︾粏鍔熻兘鍒楄〃锛堟爲鍥句笅鏂圭殑璇︾粏鎻忚堪锛?===== */
+.features{display:flex;flex-direction:column;gap:3px;margin-top:6px}
+.features .f-item{display:flex;align-items:baseline;gap:6px;padding:4px 8px;background:rgba(255,255,255,.02);border-radius:4px;border:1px solid rgba(255,255,255,.04);font-size:20px;line-height:1.35}
+.features .f-name{font-weight:700;white-space:nowrap;color:#d8d8f0}
+.features .f-desc{color:rgba(255,255,255,.55)}
+
+/* ===== 鍒嗘鍒楄〃 ===== */
+.steps{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0}
+.steps li{counter-increment:step;padding:8px 12px 8px 40px;position:relative;border:1px solid rgba(255,255,255,.06);border-radius:8px;background:rgba(255,255,255,.015)}
+.steps li::before{content:counter(step);position:absolute;left:-1px;top:-1px;width:28px;height:28px;background:linear-gradient(135deg,#7c3aed,#a78bfa);color:#fff;border-radius:8px 0 8px 0;font-size:20px;text-align:center;line-height:28px;font-weight:700}
+.steps li strong{color:#e0d0ff;font-size:20px}
+.steps li{color:rgba(255,255,255,.55);font-size:20px}
+
+/* ===== 鍏ュ満鍔ㄧ敾锛堝厓绱犻€愪釜娣″叆涓婄Щ锛?===== */
+@keyframes fu{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.slide.active .slide-body>*{animation:fu .25s ease-out forwards;opacity:0}
+.slide.active .slide-body>:nth-child(1){animation-delay:.02s}
+.slide.active .slide-body>:nth-child(2){animation-delay:.04s}
+.slide.active .slide-body>:nth-child(3){animation-delay:.06s}
+.slide.active .slide-body>:nth-child(4){animation-delay:.08s}
+.slide.active .slide-body>:nth-child(5){animation-delay:.10s}
+.slide.active .slide-body>:nth-child(6){animation-delay:.12s}
+
+/* ===== 椤堕儴杩涘害鏉?===== */
+.progress-bar{position:absolute;top:0;left:0;height:2px;background:linear-gradient(90deg,#667eea,#764ba2,#a78bfa);transition:width .3s ease;z-index:10}
+
+/* ===== 鍝嶅簲寮?===== */
+@media(max-width:900px){
+  .slide{padding:12px 16px 16px}
+  .slide-cover .slide-title{font-size:24px}
+  .slide-cover .slide-sub{font-size:20px}
+  .two-col{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr}
+  .d-uml{flex-direction:column}
+}
+
+/* ===== 瀛楀箷瀹瑰櫒 ===== */
+.subtitle-container{position:absolute;bottom:0;left:0;right:0;padding:60px 40px 30px;background:linear-gradient(transparent,rgba(0,0,0,.85) 40%);text-align:center;pointer-events:none;z-index:20}
+.subtitle-text{font-size:22px;font-weight:500;line-height:1.5;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.9),0 0 4px rgba(0,0,0,.8);min-height:3em;font-family:'Microsoft YaHei','PingFang SC',system-ui,sans-serif}
+.subtitle-text .sub-line{display:block;opacity:0;transform:translateY(8px);animation:subFadeIn .25s ease forwards}
+.subtitle-text .sub-line+.sub-line{margin-top:4px}
+@keyframes subFadeIn{to{opacity:1;transform:translateY(0)}}
+
+/* ===== 璇煶鎺у埗鏍?===== */
+.voice-controls{position:fixed;bottom:8px;right:20px;display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.06);border-radius:10px;padding:6px 14px;z-index:100}
+.voice-controls button{padding:4px 12px;border:1px solid rgba(255,255,255,.1);background:rgba(124,58,237,.15);border-radius:6px;cursor:pointer;font-size:14px;color:#c8c8ee;transition:all .15s}
+.voice-controls button:hover{background:rgba(124,58,237,.3)}
+.voice-controls label{display:flex;align-items:center;gap:4px;font-size:13px;color:rgba(255,255,255,.5)}
+.voice-controls input[type=range]{width:70px;height:4px;accent-color:#7c3aed;cursor:pointer}
+.voice-controls .sp{font-size:13px;color:rgba(255,255,255,.4);min-width:30px;text-align:center}
+</style>
+<script src="voice3/slide_subtitles.js"></script>
+</head>
+<body>
+<div class="slides" id="slides"></div>
+
+<div class="voice-controls">
+  <button id="playBtn" onclick="togglePlay()">鈻?鎾斁</button>
+  <label>
+    璇€?    <input type="range" id="rateSlider" min="0.5" max="2.0" step="0.1" value="1.0"
+           oninput="updateSpeed(this.value)">
+  </label>
+  <span class="sp" id="speedLabel">1.0x</span>
+</div>
+
+<script>
+// ============================================================
+//  骞荤伅鐗囨暟鎹紙閬靛惊鎶€鑳?瑙勮寖锛氱煡璇嗙偣鍦ㄦ妧鏈爤鍚庛€佸姛鑳界粨鏋勫墠锛?// ============================================================
+const slides = [
+  // ======== 绗?椤碉細灏侀潰 ========
+  {
+    title: '瀹炶3锛氳喘鐗╄溅绠＄悊绯荤粺',
+    subtitle: '鍩轰簬ArrayList涓庢硾鍨嬬殑璐墿杞︾鐞?,
+    meta: '2026骞?\u00b7 楂樻牎璁＄畻鏈哄疄楠屽 \u00b7 Java闈㈠悜瀵硅薄缂栫▼ \u00b7 180鍒嗛挓',
+    tagline: '\uD83E\uDFFE \u201C鐢ㄥ姩鎬侀泦鍚?绠″ソ浣犵殑璐墿杞u201D',
+    badge: '\uD83D\uDED2 闆嗗悎妗嗘灦瀹炴垬',
+    type: 'cover'
+  },
+
+  // ======== 绗?椤碉細璇剧▼鐩爣 ========
+  {
+    title: '\uD83C\uDFAF 鏈璇?浣犲皢瀛︿細',
+    items: [
+      '\u2705 鎺屾彙 ArrayList 鐨勫垱寤恒€佹坊鍔犮€佸垹闄ゃ€侀亶鍘嗘搷浣?(CRUD)',
+      '\u2705 鐞嗚В 娉涘瀷 鐨勬蹇?鑳藉湪闆嗗悎澹版槑涓纭娇鐢?<Item>',
+      '\u2705 鐔熺粌浣跨敤 澧炲己for寰幆 閬嶅巻闆嗗悎',
+      '\u2705 鎺屾彙 杩唬鍣?(Iterator) 瀹夊叏鍒犻櫎鍏冪礌',
+      '\u2705 瀛︿細浣跨敤 Collections.sort() 缁欓泦鍚堟帓搴?,
+      '\u2705 鐞嗚В 鏂规硶閲嶅啓 (toString) 鍜?灏佽 (getter/setter)',
+      '\u2705 鍩瑰吇 杈圭晫鏉′欢 澶勭悊鎰忚瘑(绌鸿溅銆佽礋鏁版暟閲忋€佷笉瀛樺湪ID)'
+    ],
+    highlight: '\uD83D\uDCA1 鏈疄璁仛鐒﹂泦鍚堟鏋朵笌娉涘瀷瀹炴垬,涓哄悗缁暟鎹簱鐗堣喘鐗╄溅鎵撳熀纭€'
+  },
+
+  // ======== 绗?椤碉細椤圭洰鑳屾櫙 ========
+  {
+    title: '\uD83D\uDCD6 椤圭洰鑳屾櫙',
+    text: '\uD83C\uDFED 2026骞?鏅烘収闆跺敭"鏁板瓧鍖栨垬鐣ュ叏闈㈡帹杩?闀挎矙甯傛斂搴滃嚭鍙般€婃暟瀛椾紒涓氱ず鑼冨尯寤鸿鏂规銆?澶у姏鎺ㄥ姩浼犵粺闆跺敭鍚戞櫤鎱ч浂鍞浆鍨嬨€傜嚎涓婅喘鐗╁凡鎴愪负涓绘祦娑堣垂鏂瑰紡,娑堣垂鑰呭鍟嗗搧鏌ヨ銆佽喘鐗╄溅绠＄悊銆佽鍗曠粨绠楃殑瀹炴椂鎬ц姹傝秺鏉ヨ秺楂?鍚勫ぇ鐢靛晢骞冲彴绾风悍鎶曞叆璧勬簮浼樺寲鍚庣搴撳瓨涓庤鍗曠鐞嗙郴缁熴€?,
+    text2: '\uD83D\uDCCB 鏌愬垵鍒涚數鍟嗗钩鍙?鏋侀€熻喘"鎴愮珛浜?024骞?涓昏惀3C鏁扮爜浜у搧銆傜洰鍓嶅叾璐墿杞︽ā鍧椾粛閲囩敤闈欐€佹暟缁?Item[])绠＄悊,瀛樺湪瀹归噺鍥哄畾(鏈€澶?0浠?銆佸鍒犳搷浣滈渶瑕佹墜鍔ㄧ淮鎶や笅鏍囥€侀亶鍘嗘煡鎵句綆鏁堢瓑绐佸嚭闂銆傞殢鐫€鐢ㄦ埛閲忓拰SKU鐨勫揩閫熷闀?闈欐€佹柟妗堢殑鐡堕鏃ョ泭鏄剧幇鈥斺€斾笂鍛?18澶т績鏈熼棿灏卞彂鐢熶簡3娆¤喘鐗╄溅婧㈠嚭瀵艰嚧鐨勮鍗曚涪澶卞璇夈€?,
+    text3: '\uD83D\uDCA5 鍏徃CTO鍦ㄥ鐩樹細涓婃槑纭姹?绔嬪嵆鏇挎崲闈欐€佹暟缁?鏂版柟妗堝繀椤绘敮鎸佸姩鎬佹墿瀹广€侀珮鏁堢殑澧炲垹鏀规煡,骞朵笖浠ｇ爜缁撴瀯瑕佹竻鏅?渚夸簬鍚庣画鍗囩骇涓烘暟鎹簱鐗堛€傛妧鏈鍛樹細鏈€缁堥€夊畾 Java ArrayList + 娉涘瀷鏂规,浣滀负V2.0璐墿杞︾郴缁熺殑鏍稿績鎶€鏈爤銆?,
+    text4: '\uD83C\uDFAF 浣犱綔涓虹數鍟嗙爺鍙戜腑蹇冨垵绾ava寮€鍙戝伐绋嬪笀,琚垎鍒颁簡"璐墿杞2.0"鏀诲潥缁勩€傞渶瑕佸湪180鍒嗛挓鍐?鐙珛瀹屾垚涓€涓熀浜嶢rrayList鍔ㄦ€侀泦鍚堢殑鎺у埗鍙扮増璐墿杞︾鐞嗗師鍨嬬郴缁?娑电洊鍟嗗搧娣诲姞銆佸垹闄ゃ€佷慨鏀规暟閲忋€佹寜浠锋牸鎺掑簭銆佽绠楁€讳环绛?涓牳蹇冨姛鑳姐€?,
+    highlight: '\uD83C\uDF1F 鏇夸唬闈欐€佹暟缁?\u2192 ArrayList鍔ㄦ€佺鐞?鏈潵鍙崌绾т负鏁版嵁搴撶増(DAO灞?鈥斺€旇繖鏄綘鐨勭涓€涓紒涓氱骇閲嶆瀯浠诲姟!'
+  },
+
+  // ======== 绗?椤碉細鎶€鏈爤鎬昏 ========
+  {
+    title: '\uD83D\uDEE0 鎶€鏈爤涓€瑙?,
+    table: {
+      headers: ['椤圭洰', '鍐呭'],
+      rows: [
+        ['寮€鍙戞ā寮?, '闈㈠悜瀵硅薄鍒嗘瀽涓庤璁?(OOAD)'],
+        ['杩愯鐜', 'JDK 17+'],
+        ['寮€鍙戝伐鍏?, 'IntelliJ IDEA'],
+        ['鏁版嵁瀛樺偍', 'ArrayList<Item>(鍐呭瓨鍔ㄦ€侀泦鍚?'],
+        ['鏍稿績鎶€鏈?, 'ArrayList \u00b7 娉涘瀷 \u00b7 澧炲己for \u00b7 杩唬鍣?\u00b7 Collections.sort()'],
+        ['鍒嗗眰鏋舵瀯', 'Entity(Item) \u2192 Service(ShoppingCart) \u2192 UI(TestSystem)']
+      ]
+    },
+    warn: '\u26A0\uFE0F 鏍稿績鎶€鏈槸鏈疄璁€冩牳閲嶇偣,鍔″繀閫愪釜鎺屾彙!'
+  },
+
+  // ======== 绗?椤碉細鐭ヨ瘑鐐? - ArrayList ========
+  {
+    title: '\uD83D\uDCD6 鐭ヨ瘑鐐筡u2460 : ArrayList',
+    h3: 'Java闆嗗悎妗嗘灦涓殑鍔ㄦ€佹暟缁?鑷姩鎵╁',
+    text: '\u2022 鍒涘缓: ArrayList<Item> items = new ArrayList<>();\n\u2022 娣诲姞: items.add(item) 鑷姩杩藉姞鏈熬\n\u2022 鍒犻櫎: items.remove(index) 鎸夌储寮曞垹闄n\u2022 閬嶅巻: 涓夌鏂瑰紡(for-each / Iterator / 鏅€歠or)',
+    code: '// 鍒涘缓ArrayList\nArrayList<String> list = new ArrayList<>();\n\n// 娣诲姞鍏冪礌\nlist.add("Apple");\nlist.add("Banana");\n\n// 鑾峰彇鍏冪礌\nString fruit = list.get(0);  // "Apple"\n\n// 鍒犻櫎鍏冪礌(鎸夌储寮?\nlist.remove(1);\n\n// 鑾峰彇澶у皬\nint size = list.size();  // 1',
+    warn: '\u26A0\uFE0F items.remove(id) 涓嶅彲鐢? \u2192 鍏坒indIndex鍐峳emove(index); 閬嶅巻涓洿鎺emove \u2192 ConcurrentModificationException',
+    desc: '\uD83D\uDCA1 ArrayList搴曞眰鏄疧bject[]鏁扮粍,鍒濆瀹归噺10,鎵╁1.5鍊?
+  },
+
+  // ======== 绗?椤碉細鐭ヨ瘑鐐? - 娉涘瀷 ========
+  {
+    title: '\uD83D\uDCD6 鐭ヨ瘑鐐筡u2461 : 娉涘瀷',
+    h3: '鍙傛暟鍖栫被鍨?缂栬瘧鏃剁被鍨嬫鏌?,
+    code: '// \u2714 姝ｇ‘锛氱被鍨嬪畨鍏╘nArrayList<Item> items = new ArrayList<>();\n\n// \u2716 閿欒锛氫笉鍐欐硾鍨?\u2192 缂栬瘧璀﹀憡\nArrayList list = new ArrayList();\n\n// \u2716 閿欒锛氬熀鏈被鍨媆nArrayList<int> numbers;  // \u2716\nArrayList<Integer> nums; // \u2714\n\n// 鏂规硶杩斿洖鍊间篃鍙互鐢ㄦ硾鍨媆npublic <T> T getItem(T input) {\n    return input;\n}',
+    text: '\u2022 璇硶: ArrayList<Item> 琛ㄧず闆嗗悎涓彧鑳藉瓨鏀綢tem绫诲瀷\n\u2022 鑿卞舰璇硶: new ArrayList<>() 鍙渷鐣ョ被鍨嬪弬鏁?Java 7+)',
+    warn: '\u26A0\uFE0F 涓嶅啓娉涘瀷 \u2192 缂栬瘧璀﹀憡(Raw绫诲瀷); ArrayList<int> \u2192 \u2714 ArrayList<Integer>(鍖呰绫?',
+    desc: '\uD83D\uDCA1 娉涘瀷鍙湪缂栬瘧鏈熸湁鏁?杩愯鏈熶細琚摝闄?绫诲瀷鎿﹂櫎)'
+  },
+
+  // ======== 绗?椤碉細鐭ヨ瘑鐐? - 澧炲己for寰幆 ========
+  {
+    title: '\uD83D\uDCD6 鐭ヨ瘑鐐筡u2462 : 澧炲己for寰幆',
+    h3: '鑷姩閬嶅巻,鏃犻渶绱㈠紩,鍙鎿嶄綔',
+    code: '// \u2714 姝ｇ‘锛歠or-each 閬嶅巻\nfor (Item item : items) {\n    System.out.println(item);\n}\n\n// \u2716 閿欒锛氶亶鍘嗕腑鍒犻櫎\nfor (Item item : items) {\n    if (item.getId().equals("001")) {\n        items.remove(item); // \u2716\u2716\u2716\n        // ConcurrentModificationException!\n    }\n}\n\n// \u2714 瀹夊叏鍒犻櫎鏂瑰紡锛氫娇鐢↖terator\n// ( 瑙佷笅涓€椤?)',
+    text: '\u2022 璇硶: for(Item item : items) { ... }\n\u2022 鍦烘櫙: showCart()/calculateTotal()涓亶鍘唅tems\n\u2022 鐗圭偣: 绠€娲侀珮鏁?浣嗕笉鑳戒慨鏀归泦鍚堢粨鏋?,
+    warn: '\u26A0\uFE0F \u2716\u2716\u2716 澧炲己for閬嶅巻涓洿鎺emove() \u2192 ConcurrentModificationException!',
+    desc: '\uD83D\uDCA1 闇€瑕佸畨鍏ㄥ垹闄ゆ椂,鐢↖terator浠ｆ浛澧炲己for寰幆'
+  },
+
+  // ======== 绗?椤碉細鐭ヨ瘑鐐? - 杩唬鍣?========
+  {
+    title: '\uD83D\uDCD6 鐭ヨ瘑鐐筡u2463 : 杩唬鍣?,
+    h3: 'Iterator \u2014 闆嗗悎閬嶅巻涓庡畨鍏ㄥ垹闄ょ殑鏍囧噯鏂瑰紡',
+    code: '// 鑾峰彇杩唬鍣╘nIterator<Item> it = items.iterator();\n\n// 瀹夊叏閬嶅巻 + 鍒犻櫎\nwhile (it.hasNext()) {\n    Item item = it.next();\n    if (item.getId().equalsIgnoreCase("001")) {\n        it.remove();  // \u2714 瀹夊叏鍒犻櫎\n    }\n}\n\n// 涓嶈兘杩欐牱锛歕nit.next();\nit.remove(); // \u2714 绗竴娆℃纭甛nit.remove(); // \u2716 IllegalStateException!\n// 姣忔remove()鍓嶅繀椤诲厛璋冪敤next()',
+    text: '\u2022 鑾峰彇: Iterator<Item> it = items.iterator();\n\u2022 閬嶅巻: while(it.hasNext()) { Item item = it.next(); }\n\u2022 鍦烘櫙: removeItem()涓寜ID閬嶅巻鍒犻櫎',
+    warn: '\u26A0\uFE0F 涓€娆ext()鍚庡彧鑳絩emove()涓€娆? 澶氭remove() \u2192 IllegalStateException',
+    desc: '\uD83D\uDCA1 Iterator.remove() 鏄亶鍘嗕腑淇敼闆嗗悎鐨勫敮涓€瀹夊叏鏂瑰紡'
+  },
+
+  // ======== 绗?椤碉細鐭ヨ瘑鐐?~7 - 鎺掑簭/閲嶅啓/灏佽 ========
+  {
+    title: '\uD83D\uDCD6 鐭ヨ瘑鐐筡u2464~\u2466 : 鎺掑簭/閲嶅啓/灏佽',
+    h3: '\u2464 鎺掑簭 \u2014 Collections.sort() + Lambda',
+    text: '\u2022 Collections.sort(list, comparator) 鎸夎嚜瀹氫箟瑙勫垯鎺掑簭\n\u2022 Lambda鍙傛暟 (i1, i2) -> Double.compare(...) \u2014 鍗囧簭\n\u2022 闄嶅簭: 璋冩崲 i1/i2 椤哄簭鍗冲彲',
+    code: '// F06: 鎸変环鏍兼帓搴?鍗囧簭)\npublic void sortByPrice() {\n    Collections.sort(items, (i1, i2) ->\n        Double.compare(i1.getPrice(), i2.getPrice()));\n    showCart();\n}\n\n// 绛変环鍐欐硶 \u2014 鏂规硶寮曠敤\n// items.sort(Comparator.comparingDouble(Item::getPrice));',
+    h4: '\u2465 鏂规硶閲嶅啓 \u2014 @Override 杩愯鏃跺鎬?,
+    text2: '\u2022 @Override 娉ㄨВ \u2014 鍛婅瘔缂栬瘧鍣ㄨ繖鏄噸鍐欑埗绫绘柟娉昞n\u2022 toString() 杩斿洖鏍煎紡鍖栫殑鍟嗗搧淇℃伅,涓嶇洿鎺ユ墦鍗?,
+    code2: '// Item.java \u2014 閲嶅啓 toString()\n@Override\npublic String toString() {\n    return String.format(\n        "| %-4s | %-10s | \\u00a5%6.2f | x%d | \\u00a5%6.2f |",\n        id, name, price, quantity, price * quantity);\n}',
+    text3: '\u2466 灏佽 \u2014 private灞炴€?+ getter/setter',
+    text4: '\u2022 private 灞炴€? 绂佹澶栭儴鐩存帴璁块棶瀛楁\n\u2022 setter 鏍￠獙: quantity >= 0, price > 0\n\u2022 getter 鍙: 澶栭儴鍙兘鑾峰彇鍊?涓嶈兘淇敼',
+    warn: '\u26A0\uFE0F 鎺掑簭鐢?Double.compare()/Integer.compare() 澶勭悊娴偣绮剧‘姣旇緝,鍒敤鍑忓彿! setter蹇呴』鍐?this.xxx = xxx',
+    desc: '\uD83D\uDCA1 鎺掑簭 + 閲嶅啓 + 灏佽 = Java闈㈠悜瀵硅薄涓夊ぇ鍩烘湰鍔?缂轰竴涓嶅彲'
+  },
+
+  // ======== 绗?0椤碉細鍔熻兘缁撴瀯涓€瑙?========
+  {
+    title: '\uD83D\uDCCB 绯荤粺鍔熻兘缁撴瀯',
+    text: '鏈郴缁熷寘鍚?8 涓牳蹇冨姛鑳?鎸夋ā鍧楀垝鍒嗕负涓夊ぇ瀛愮郴缁?',
+    diagram: 'tree',
+    treeData: {
+      name: '\uD83D\uDED2 璐墿杞︾鐞嗙郴缁?,
+      children: [
+        { name: '\uD83D\uDD35 鏍稿績绠＄悊', desc: 'F01\u2192F02\u2192F03\u2192F07', priority: 'high' },
+        { name: '\uD83D\uDFE1 鏌ヨ缁熻', desc: 'F04\u2192F05\u2192F06', priority: 'mid' },
+        { name: '\uD83D\uDFE2 绯荤粺绠＄悊', desc: 'F08 閫€鍑?, priority: 'green' }
+      ]
+    },
+    features: [
+      { name: '\u2776 F01 娣诲姞鍟嗗搧', desc: '杈撳叆ID/鍚嶇О/鍗曚环/鏁伴噺 \u2192 addItem()', priority: 'high' },
+      { name: '\u2777 F02 鍒犻櫎鍟嗗搧', desc: '鎸夊晢鍝両D绉婚櫎 \u2192 杩唬鍣ㄥ畨鍏ㄥ垹闄?removeItem()', priority: 'high' },
+      { name: '\u2778 F03 淇敼鏁伴噺', desc: '鏍￠獙涓嶈兘涓鸿礋鏁?\u2192 updateQuantity()', priority: 'mid' },
+      { name: '\u2779 F04 鏄剧ず璐墿杞?, desc: '閬嶅巻ArrayList鏄剧ず琛ㄦ牸 \u2192 showCart()', priority: 'high' },
+      { name: '\u277A F05 璁＄畻鎬讳环', desc: '绱姞鍗曚环\u00d7鏁伴噺 \u2192 calculateTotal()', priority: 'high' },
+      { name: '\u277B F06 鎸変环鏍兼帓搴?, desc: 'Collections.sort() Lambda鎺掑簭 \u2192 sortByPrice()', priority: 'green' },
+      { name: '\u277C F07 娓呯┖璐墿杞?, desc: '鍏ㄩ儴娓呯┖ \u2192 clearCart()', priority: 'mid' },
+      { name: '\u277D F08 閫€鍑虹郴缁?, desc: '瀹夊叏閫€鍑?\u2192 main鑿滃崟椤?, priority: 'high' }
+    ],
+    highlight: '\uD83D\uDD34 绾㈣壊=楂樹紭鍏堢骇蹇呴』瀹屾垚, \uD83D\uDFE1 榛勮壊=涓瓑, \uD83D\uDFE2 缁胯壊=杩涢樁'
+  },
+
+  // ======== 绗?1椤碉細UML绫诲浘鎬昏 ========
+  {
+    title: '\uD83D\uDCD0 绫昏璁?涓? \u2014 UML 绫诲浘',
+    diagram: 'uml',
+    umlData: {
+      classes: [
+        { name: 'Item', type: 'entity',
+          fields: ['- String id','- String name','- double price','- int quantity'],
+          methods: ['+ Item(...)','+ getId(): String','+ setId(String): void','+ toString(): String'] },
+        { name: 'ShoppingCart', type: 'business',
+          fields: ['- ArrayList<Item> items'],
+          methods: ['+ addItem(Item): void','+ removeItem(String): boolean','+ updateQuantity(...): boolean','+ showCart(): void','+ calculateTotal(): double','+ sortByPrice(): void','+ clearCart(): void','+ findItemById(String): Item'] },
+        { name: 'TestSystem', type: 'client',
+          fields: ['- Scanner sc','- ShoppingCart cart'],
+          methods: ['+ main(String[]): void','+ printMenu(): void','+ handleAddItem(): void','+ handleRemoveItem(): void'] }
+      ]
+    },
+    desc: 'TestSystem \u2192 ShoppingCart(渚濊禆) , ShoppingCart \u2192 Item(鑱氬悎:缁存姢ArrayList<Item>闆嗗悎)'
+  },
+
+  // ======== 绗?2椤碉細涓夊眰鏋舵瀯 ========
+  {
+    title: '\uD83D\uDCD0 涓夊眰鏋舵瀯',
+    table: {
+      headers: ['灞?, '绫?, '鑱岃矗'],
+      rows: [
+        ['\uD83D\uDFE2 鏁版嵁灞?Entity)', 'Item', '灏佽鍟嗗搧淇℃伅(4涓睘鎬?getter/setter+toString)'],
+        ['\uD83D\uDD35 涓氬姟灞?Service)', 'ShoppingCart', 'CRUD涓氬姟閫昏緫(ArrayList绠＄悊+鎺掑簭+缁熻)'],
+        ['\uD83D\uDFE1 琛ㄧ幇灞?UI)', 'TestSystem', '鎺у埗鍙颁氦浜掕彍鍗?Scanner+switch寰幆)']
+      ]
+    },
+    text: '\uD83D\uDD17 绫诲叧绯?',
+    text2: '\u2022 TestSystem \u2192 ShoppingCart : 渚濊禆(鍒涘缓骞惰皟鐢ㄦ柟娉?',
+    text3: '\u2022 ShoppingCart \u2192 Item : 鑱氬悎(缁存姢ArrayList<Item>闆嗗悎)',
+    desc: '\uD83D\uDD18 涓婂眰璋冪敤涓嬪眰,涓嬪眰涓嶄緷璧栦笂灞?\u2014 涓夊眰鏋舵瀯鏍稿績鍘熷垯'
+  },
+
+  // ======== 绗?3椤碉細Item绫昏瑙?========
+  {
+    title: '\uD83D\uDCD0 Item绫昏瑙?,
+    table: {
+      headers: ['椤圭洰', '璇存槑'],
+      rows: [
+        ['鍖呭悕', 'entity'],
+        ['鍙鎬?, 'public'],
+        ['璇存槑', '浠ｈ〃璐墿杞︿腑鐨勫崟涓晢鍝?]
+      ]
+    },
+    text: '\uD83D\uDCCD 灞炴€?4涓?鍏ㄩ儴private):',
+    text2: '| String id | 鍟嗗搧ID\n| String name | 鍟嗗搧鍚嶇О\n| double price | 鍗曚环\n| int quantity | 鏁伴噺',
+    h3: '鏂规硶: 4涓猤etter + 4涓猻etter(鍚牎楠? + toString()',
+    code: 'public class Item {\n    private String id;\n    private String name;\n    private double price;\n    private int quantity;\n\n    public Item(String id, String name,\n                double price, int quantity) {\n        this.id = id;\n        this.name = name;\n        this.price = price;\n        this.quantity = quantity;\n    }\n    // getter/setter ...\n\n    @Override\n    public String toString() {\n        return String.format(\n          "| %-4s | %-10s | \\u00a5%6.2f | x%d | \\u00a5%6.2f |",\n          id, name, price, quantity, price * quantity);\n    }\n}',
+    warn: '\u26A0\uFE0F setter閲屽繀椤诲啓 this.xxx = xxx(this涓嶈兘鐪?) , quantity鏍￠獙>=0, price>0'
+  },
+
+  // ======== 绗?4椤碉細ShoppingCart绫昏瑙?========
+  {
+    title: '\uD83D\uDCD0 ShoppingCart绫昏瑙?,
+    text: '\uD83D\uDCCD 鍖呭悕: service | 璇存槑: 璐墿杞︽牳蹇冧笟鍔￠€昏緫',
+    h3: '\uD83D\uDCC2 灞炴€? private ArrayList<Item> items',
+    table: {
+      headers: ['鏂规硶', '璇存槑'],
+      rows: [
+        ['addItem(Item)', '娣诲姞鍟嗗搧'],
+        ['removeItem(String)', '鎸塈D鍒犻櫎(杩唬鍣ㄥ畨鍏?'],
+        ['updateQuantity(String,int)', '淇敼鏁伴噺(鏍￠獙>=0)'],
+        ['showCart()', '鏄剧ず琛ㄦ牸'],
+        ['calculateTotal()', '璁＄畻鎬讳环'],
+        ['sortByPrice()', '鎸変环鏍兼帓搴?Lambda)'],
+        ['clearCart()', '娓呯┖璐墿杞?],
+        ['findItemById(String)', '鎸塈D鏌ユ壘'],
+        ['isEmpty()', '鍒ゆ柇鏄惁涓虹┖'],
+        ['getItemCount()', '鑾峰彇绉嶇被鏁?]
+      ]
+    },
+    highlight: '\uD83D\uDCA1 10涓柟娉曚腑,鍓?涓?F01\u007EF07)鏄牳蹇僀RUD,蹇呴』瀹炵幇'
+  },
+
+  // ======== 绗?5椤碉細缂栫爜姝ラ鎬昏 ========
+  {
+    title: '\uD83D\uDDFA 缂栫爜瀹為獙姝ラ(鍏?姝?',
+    steps: [
+      { title: '鏂板缓椤圭洰', desc: 'File\u2192New\u2192Project, 鍒涘缓shop椤圭洰 + com.shop鍖? },
+      { title: '鍒涘缓Item绫?, desc: 'entity鍖? 4涓猵rivate灞炴€?+ 鏋勯€?+ getter/setter + toString()' },
+      { title: '鍒涘缓ShoppingCart绫?, desc: 'service鍖? ArrayList<Item> + 8涓狢RUD鏂规硶 + 2涓緟鍔╂柟娉? },
+      { title: '鍒涘缓TestSystem绫?, desc: 'ui鍖? Scanner + 鑿滃崟寰幆 + switch鍒嗘敮 + try-catch淇濇姢' },
+      { title: '杩愯涓庢祴璇?, desc: '缂栬瘧杩愯,鎸?5涓敤渚嬮獙璇佸叏閮ㄥ姛鑳?鎴浘鐣欏瓨' },
+      { title: '杩涢樁鎸戞垬(閫夊仛)', desc: '鍟嗗搧鏌ラ噸/鎶樻墸绯荤粺/澶氬瓧娈垫帓搴?鏂囦欢IO鎸佷箙鍖? }
+    ],
+    highlight: '\uD83D\uDCA1 缂栫爜闃舵鏈夊簭杩涜,涓嶈璺虫! 姣忓畬鎴愪竴涓楠ゅ悗缂栬瘧楠岃瘉'
+  },
+
+  // ======== 绗?6椤碉細Item.java鏍稿績浠ｇ爜 ========
+  {
+    title: '\uD83D\uDD27 Item.java \u2014 瀹炰綋绫?鏁版嵁灞?',
+    h3: '4涓睘鎬?+ 鏋勯€?+ getter/setter + toString()',
+    code: 'public class Item {\n    private String id;\n    private String name;\n    private double price;\n    private int quantity;\n\n    public Item(String id, String name,\n                double price, int quantity) {\n        this.id = id;\n        this.name = name;\n        this.price = price;\n        this.quantity = quantity;\n    }\n    // getter/setter ...\n\n    @Override\n    public String toString() {\n        return String.format(\n          "| %-4s | %-10s | \\u00a5%6.2f | x%d | \\u00a5%6.2f |",\n          id, name, price, quantity, price * quantity);\n    }\n}',
+    desc: '\uD83D\uDCA1 瀹炰綋绫诲彧鍏虫敞鏁版嵁瀛樺偍,涓嶅寘鍚笟鍔￠€昏緫 \u2014 鍗曚竴鑱岃矗鍘熷垯'
+  },
+
+  // ======== 绗?7椤碉細ShoppingCart.java鏍稿績浠ｇ爜 ========
+  {
+    title: '\uD83D\uDD27 ShoppingCart.java \u2014 鍏抽敭鏂规硶(涓氬姟灞?',
+    h3: 'CRUD鎿嶄綔 + 杩唬鍣ㄥ畨鍏ㄥ垹闄?+ Lambda鎺掑簭',
+    code: 'public class ShoppingCart {\n    private ArrayList<Item> items = new ArrayList<>();\n\n    // F02: 鍒犻櫎鍟嗗搧(杩唬鍣ㄥ畨鍏ㄥ垹闄?\n    public boolean removeItem(String id) {\n        Iterator<Item> it = items.iterator();\n        while (it.hasNext()) {\n            Item item = it.next();\n            if (item.getId().equalsIgnoreCase(id)) {\n                it.remove();\n                return true;\n            }\n        }\n        return false;\n    }\n\n    // F06: 鎸変环鏍兼帓搴?Lambda)\n    public void sortByPrice() {\n        Collections.sort(items, (i1, i2) ->\n            Double.compare(i1.getPrice(), i2.getPrice()));\n        showCart();\n    }\n}',
+    warn: '\u26A0\uFE0F equalsIgnoreCase() 蹇界暐澶у皬鍐欐瘮杈僆D,鎻愰珮鐢ㄦ埛浣撻獙; Iterator.remove() 鏄亶鍘嗕腑鍒犻櫎鐨勫敮涓€瀹夊叏鏂瑰紡'
+  },
+
+  // ======== 绗?8椤碉細娴嬭瘯瑕佹眰 ========
+  {
+    title: '\uD83E\uDDEA 娴嬭瘯瑕佹眰涓庣敤渚?15涓?',
+    table: {
+      headers: ['ID', '鍚嶇О', '绫诲瀷', '浼樺厛绾?],
+      rows: [
+        ['TC-01', '绯荤粺鍚姩涓庤彍鍗曟樉绀?, '\uD83D\uDD35鍩虹', '\uD83D\uDD34楂?],
+        ['TC-02A', '娣诲姞鍟嗗搧\u2014\u2014姝ｅ父', '\uD83D\uDD35鍩虹', '\uD83D\uDD34楂?],
+        ['TC-02B', '娣诲姞鍟嗗搧\u2014\u2014鍗曚环涓?', '\uD83D\uDFE1杈圭晫', '\uD83D\uDFE1涓?],
+        ['TC-03', '鏄剧ず璐墿杞u2014\u2014鏈夊晢鍝?, '\uD83D\uDD35鍩虹', '\uD83D\uDD34楂?],
+        ['TC-04A', '璁＄畻鎬讳环\u2014\u2014姝ｅ父', '\uD83D\uDD35鍩虹', '\uD83D\uDD34楂?],
+        ['TC-04B', '璁＄畻鎬讳环\u2014\u2014绌鸿溅', '\uD83D\uDFE1杈圭晫', '\uD83D\uDFE1涓?],
+        ['TC-05A', '鍒犻櫎\u2014\u2014ID瀛樺湪', '\uD83D\uDD35鍩虹', '\uD83D\uDD34楂?],
+        ['TC-05B', '鍒犻櫎\u2014\u2014ID涓嶅瓨鍦?, '\uD83D\uDFE1杈圭晫', '\uD83D\uDFE1涓?],
+        ['TC-06A', '淇敼鏁伴噺\u2014\u2014姝ｅ父', '\uD83D\uDD35鍩虹', '\uD83D\uDD34楂?],
+        ['TC-06B', '淇敼鏁伴噺\u2014\u2014璐熸暟', '\uD83D\uDFE1杈圭晫', '\uD83D\uDFE1涓?],
+        ['TC-07', '鎸変环鏍兼帓搴?, '\uD83D\uDD35鍩虹', '\uD83D\uDFE2浣?],
+        ['TC-08', '娓呯┖璐墿杞?, '\uD83D\uDFE2闆嗘垚', '\uD83D\uDFE1涓?],
+        ['TC-09', '绌鸿喘鐗╄溅鏄剧ず', '\uD83D\uDFE1杈圭晫', '\uD83D\uDFE1涓?],
+        ['TC-10A', '瀹屾暣璐墿娴佺▼', '\uD83D\uDFE2闆嗘垚', '\uD83D\uDD34楂?],
+        ['TC-10B', '绯荤粺閫€鍑?, '\uD83D\uDD35鍩虹', '\uD83D\uDD34楂?]
+      ]
+    },
+    warn: '\u26A0\uFE0F 寮傚父鐢ㄤ緥鏈€鍏抽敭! 姣忎釜杈撳叆鐐规鏌ヨ竟鐣屾潯浠?绌鸿溅/璐熸暟/涓嶅瓨鍦↖D)'
+  },
+
+  // ======== 绗?9椤碉細鎻愪氦瑕佹眰 ========
+  {
+    title: '\uD83D\uDCDD 鎻愪氦瑕佹眰 + 杩涢樁鎸戞垬',
+    items: [
+      '\uD83D\uDCC5 鎴鏃堕棿: 褰撳ぉ 23:59',
+      '\uD83D\uDCC1 鎻愪氦鏍煎紡: \u5B66\u53F7_\u59D3\u540D_\u5B9E\u8BAD3.docx \u6216 .pdf',
+      '\uD83D\uDCC4 鎻愪氦鍐呭: \u4EC5\u63D0\u4EA4\u5B9E\u8BAD\u62A5\u544A(\u4E0D\u7528\u63D0\u4EA4\u6E90\u6587\u4EF6)',
+      '',
+      '\uD83D\uDCCB \u62A5\u544A\u5E94\u5305\u542B:',
+      '  \u2460 \u9879\u76EE\u6982\u8FF0\u4E0E\u9700\u6C42\u5206\u6790',
+      '  \u2461 \u7C7B\u8BBE\u8BA1\u4E0E\u96C6\u5408\u4F53\u7CFB\u8BF4\u660E(\u9644UML\u7C7B\u56FE)',
+      '  \u2462 \u6838\u5FC3\u4EE3\u7801\u7247\u6BB5(Item\u3001ShoppingCart\u7684CRUD\u3001\u6392\u5E8F)',
+      '  \u2463 \u7CFB\u7EDF\u6D4B\u8BD5\u7ED3\u679C(\u6D4B\u8BD5\u7528\u4F8B\u8868 + \u8FD0\u884C\u622A\u56FE)',
+      '  \u2464 \u8FD0\u884C\u7ED3\u679C\u622A\u56FE(\u83DC\u5355\u3001\u6DFB\u52A0\u3001\u663E\u793A\u3001\u6392\u5E8F\u5404\u81F3\u5C11\u4E00\u5F20)',
+      '  \u2465 \u5B9E\u8BAD\u603B\u7ED3\u4E0E\u5FC3\u5F97\u4F53\u4F1A',
+      '',
+      '\uD83C\uDFC6 \u8FDB\u9636\u6311\u6218(\u9009\u505A,\u6BCF\u5B8C\u6210\u4E00\u4E2A\u52A05\u5206):',
+      '  \uD83D\uDD25 \u6311\u62181: \u5546\u54C1\u67E5\u91CD(contains + equals\u91CD\u5199)',
+      '  \uD83D\uDD25 \u6311\u62182: \u6298\u6263\u7CFB\u7EDF(\u904D\u5386 + \u6298\u6263\u7B56\u7565)',
+      '  \uD83D\uDD25 \u6311\u62183: \u6309\u6570\u91CF\u6392\u5E8F(\u591A\u5B57\u6BB5\u6392\u5E8F)',
+      '  \uD83D\uDD25 \u6311\u62184: \u8D2D\u7269\u8F66\u6301\u4E45\u5316(\u6587\u4EF6IO\u5B58\u50A8)'
+    ],
+    highlight: '\uD83D\uDCA1 \u8FDB\u9636\u6311\u6218\u9009\u505A,\u6BCF\u5B8C\u6210\u4E00\u4E2A\u52A05\u5206,\u6700\u591A\u52A020\u5206'
+  }
+];
+
+// ============================================================
+//  浠ｇ爜楂樹寒寮曟搸
+// ============================================================
+function escapeHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function highlightCode(code) {
+  const lines = code.split('\n');
+  const htmlLines = lines.map((line) => {
+    const safe = line;
+    const n = safe.length;
+    const types = new Array(n).fill(null);
+    
+    for (let i = 0; i < n - 1; i++) {
+      if (safe[i] === '/' && safe[i + 1] === '/') {
+        for (let j = i; j < n; j++) types[j] = 'cm';
+        break;
+      }
+    }
+    
+    let inStr = false, strStart = 0;
+    for (let i = 0; i < n; i++) {
+      if (types[i] === 'cm') break;
+      if (safe[i] === '"' && (i === 0 || safe[i-1] !== '\\')) {
+        if (!inStr) { inStr = true; strStart = i; }
+        else { for (let j = strStart; j <= i; j++) if (!types[j]) types[j] = 'str'; inStr = false; }
+      }
+    }
+    inStr = false;
+    for (let i = 0; i < n; i++) {
+      if (types[i] === 'cm') break;
+      if (safe[i] === "'" && (i === 0 || safe[i-1] !== '\\')) {
+        if (!inStr) { inStr = true; strStart = i; }
+        else { for (let j = strStart; j <= i; j++) if (!types[j]) types[j] = 'str'; inStr = false; }
+      }
+    }
+    
+    const tokens = [];
+    let cur = '';
+    for (let i = 0; i < n; i++) {
+      if (types[i]) {
+        if (cur) { tokens.push({t:'w',v:cur}); cur = ''; }
+        tokens.push({t:'h',v:safe[i],tp:types[i]});
+        continue;
+      }
+      const ch = safe[i];
+      if (/[a-zA-Z0-9_]/.test(ch)) {
+        cur += ch;
+      } else {
+        if (cur) { tokens.push({t:'w',v:cur}); cur = ''; }
+        if (/[{}()\[\];,.=+\-*\/<>!&|?:]/.test(ch)) {
+          if (/\d/.test(ch)) {
+            tokens.push({t:'num',v:ch});
+          } else if (/[+\-*\/=<>!&|]/.test(ch)) {
+            tokens.push({t:'op',v:ch});
+          } else {
+            tokens.push({t:'w',v:ch});
+          }
+        } else {
+          tokens.push({t:'w',v:ch});
+        }
+      }
+    }
+    if (cur) tokens.push({t:'w',v:cur});
+    
+    const keywords = new Set(['public','private','protected','class','interface','enum','static','final','void','int','double','String','boolean','long','float','char','byte','short','new','return','if','else','for','while','do','switch','case','break','continue','this','super','import','package','throws','throw','try','catch','finally','extends','implements','true','false','null','override','Override','instanceof','List','ArrayList','Iterator','Collection','Collections']);
+
+    const result = [];
+    for (const tok of tokens) {
+      if (tok.t === 'h') {
+        result.push(`<span data-hl="${tok.tp}">${escapeHtml(tok.v)}</span>`);
+      } else if (tok.t === 'num') {
+        result.push(`<span data-hl="num">${escapeHtml(tok.v)}</span>`);
+      } else if (tok.t === 'op') {
+        result.push(`<span data-hl="op">${escapeHtml(tok.v)}</span>`);
+      } else {
+        const word = tok.v;
+        if (keywords.has(word)) {
+          const type = word === 'String' || word === 'int' || word === 'double' || word === 'boolean' || word === 'void' || word === 'long' || word === 'float' || word === 'char' || word === 'byte' || word === 'short' || word === 'List' || word === 'ArrayList' || word === 'Iterator' || word === 'Collection' || word === 'Collections' ? 'tp' : 'kw';
+          result.push(`<span data-hl="${type}">${escapeHtml(word)}</span>`);
+        } else {
+          result.push(escapeHtml(word));
+        }
+      }
+    }
+    return result.join('');
+  });
+  
+  const numbered = htmlLines.map((lineContent, i) =>
+    `<div data-hl="cl"><span data-hl="ln">${String(i + 1).padStart(2)}</span><span data-hl="lc">${lineContent}</span></div>`
+  ).join('\n');
+  return `<div data-hl="code-block">${numbered}</div>`;
+}
+
+// ============================================================
+//  鍥捐〃鏋勫缓
+// ============================================================
+function buildTree(data) {
+  let html = '<div class="d-tree">';
+  html += `<div class="root">${escapeHtml(data.name)}</div><div class="branches">`;
+  for (const child of data.children) {
+    const p = child.priority === 'high' ? 'rd' : child.priority === 'mid' ? 'yw' : 'gr';
+    const icon = child.priority === 'high' ? '馃敶' : child.priority === 'mid' ? '馃煛' : '馃煝';
+    html += `<div class="branch"><div class="node ${p}"><span class="fn ${p === 'rd' ? 'fc' : p === 'yw' ? 'fc' : 'fc'}">${icon} ${escapeHtml(child.name)}</span><span class="fp">${escapeHtml(child.desc || '')}</span></div></div>`;
+  }
+  html += '</div></div>';
+  return html;
+}
+
+function buildUML(data) {
+  let html = '<div class="d-uml">';
+  for (let i = 0; i < data.classes.length; i++) {
+    const cls = data.classes[i];
+    const t = cls.type || 'entity';
+    const clsName = t === 'entity' ? 'u-box u-k' : t === 'business' ? 'u-box u-l' : 'u-box u-t';
+    html += `<div class="${clsName}"><div class="u-name">${escapeHtml(cls.name)}</div>`;
+    html += '<div class="u-sec u-fields">';
+    for (const f of cls.fields) html += escapeHtml(f) + '<br>';
+    html += '</div><div class="u-sec u-methods">';
+    for (const m of cls.methods) html += escapeHtml(m) + '<br>';
+    html += '</div></div>';
+    if (i < data.classes.length - 1) {
+      const label = i === 0 ? '鑱氬悎 鈫? : '渚濊禆 鈫?;
+      html += `<div class="u-arrow"><span class="u-rel">鈼?/span><span class="u-label">${label}</span></div>`;
+    }
+  }
+  html += '</div>';
+  return html;
+}
+
+// ============================================================
+//  娓叉煋寮曟搸
+// ============================================================
+let current = 0;
+const container = document.getElementById('slides');
+
+function renderSlide(idx) {
+  const s = slides[idx];
+  if (!s) return;
+
+  let slideHtml = '';
+  const particles = '<div class="particles">' +
+    '<div class="p"></div><div class="p"></div><div class="p"></div><div class="p"></div>' +
+    '<div class="p"></div><div class="p"></div><div class="p"></div><div class="p"></div></div>';
+
+  if (s.type === 'cover') {
+    const pagination = `<div class="slide-footer" style="border-top-color:rgba(255,255,255,.06);background:transparent">
+      <span class="page-indicator" style="color:rgba(255,255,255,.2)">${idx + 1} / ${slides.length}</span>
+      <div class="footer-nav">
+        <button id="prevBtn" ${idx === 0 ? 'disabled' : ''}>鈼€ 涓婁竴椤?/button>
+        <button id="nextBtn" ${idx === slides.length - 1 ? 'disabled' : ''}>涓嬩竴椤?鈻?/button>
+      </div>
+    </div>`;
+    slideHtml = `<div class="slide slide-cover active" id="slide-${idx}">
+      ${particles}
+      <div class="progress-bar" style="width:${((idx + 1) / slides.length * 100).toFixed(1)}%"></div>
+      <div class="cover-badge">${escapeHtml(s.badge || '')}</div>
+      <div class="slide-title">${escapeHtml(s.title)}</div>
+      <div class="slide-sub">${escapeHtml(s.subtitle)}</div>
+      <div class="slide-meta">${escapeHtml(s.meta || '')}</div>
+      ${s.tagline ? `<div class="slide-tagline">${escapeHtml(s.tagline)}</div>` : ''}
+      <div class="subtitle-container"><div id="subtitleDisplay" class="subtitle-text"></div></div>
+      ${pagination}
+    </div>`;
+  } else {
+    let body = '';
+
+    if (s.h3) body += `<h3>${escapeHtml(s.h3)}</h3>`;
+    if (s.text) body += s.text.split('\n').map(t => `<p>${escapeHtml(t)}</p>`).join('');
+    if (s.items) body += '<ul>' + s.items.map(i => `<li>${escapeHtml(i)}</li>`).join('') + '</ul>';
+
+    if (s.code) body += highlightCode(s.code);
+    if (s.h4) body += `<h4>${escapeHtml(s.h4)}</h4>`;
+    if (s.text2) body += s.text2.split('\n').map(t => `<p>${escapeHtml(t)}</p>`).join('');
+    if (s.code2) body += highlightCode(s.code2);
+    if (s.text3) body += s.text3.split('\n').map(t => `<p>${escapeHtml(t)}</p>`).join('');
+    if (s.text4) body += s.text4.split('\n').map(t => `<p>${escapeHtml(t)}</p>`).join('');
+
+    if (s.table) {
+      let tbl = '<table><tr>' + s.table.headers.map(h => `<th>${escapeHtml(h)}</th>`).join('') + '</tr>';
+      s.table.rows.forEach(r => { tbl += '<tr>' + r.map(c => `<td>${escapeHtml(c)}</td>`).join('') + '</tr>'; });
+      tbl += '</table>';
+      body += tbl;
+    }
+
+    if (s.highlight) body += `<div class="highlight-box">${escapeHtml(s.highlight)}</div>`;
+    if (s.warn) body += `<div class="warn-box">${escapeHtml(s.warn)}</div>`;
+    if (s.tip) body += `<div class="tip-box">${escapeHtml(s.tip)}</div>`;
+    if (s.desc) body += `<div class="desc-box">${escapeHtml(s.desc)}</div>`;
+
+    if (s.steps) {
+      body += '<ol class="steps">';
+      s.steps.forEach(st => { body += `<li><strong>${escapeHtml(st.title)}</strong>锛?{escapeHtml(st.desc)}</li>`; });
+      body += '</ol>';
+    }
+
+    if (s.features) {
+      body += '<div class="features">';
+      s.features.forEach(f => {
+        const icon = f.priority === 'high' ? '馃敶' : f.priority === 'mid' ? '馃煛' : '馃煝';
+        body += `<div class="f-item"><span class="f-name">${icon} ${escapeHtml(f.name)}</span><span class="f-desc">${escapeHtml(f.desc)}</span></div>`;
+      });
+      body += '</div>';
+    }
+
+    if (s.diagram === 'tree' && s.treeData) body = buildTree(s.treeData) + body;
+    if (s.diagram === 'uml' && s.umlData) body = buildUML(s.umlData) + body;
+
+    slideHtml = `<div class="slide active" id="slide-${idx}">
+      ${particles}
+      <div class="progress-bar" style="width:${((idx + 1) / slides.length * 100).toFixed(1)}%"></div>
+      <div class="slide-header">
+        <span class="slide-num">${idx + 1}</span>
+        <span class="slide-title">${escapeHtml(s.title)}</span>
+        <span class="slide-subtitle">${escapeHtml(s.subtitle || '')}</span>
+      </div>
+      <div class="slide-body">${body}</div>
+      <div class="subtitle-container"><div id="subtitleDisplay" class="subtitle-text"></div></div>
+      <div class="slide-footer">
+        <span class="page-indicator">${idx + 1} / ${slides.length}</span>
+        <div class="footer-nav">
+          <button id="prevBtn" ${idx === 0 ? 'disabled' : ''}>鈼€ 涓婁竴椤?/button>
+          <button id="nextBtn" ${idx === slides.length - 1 ? 'disabled' : ''}>涓嬩竴椤?鈻?/button>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  container.innerHTML = slideHtml;
+
+  document.getElementById('prevBtn')?.addEventListener('click', () => goTo(current - 1));
+  document.getElementById('nextBtn')?.addEventListener('click', () => goTo(current + 1));
+}
+
+function goTo(idx) {
+  if (idx < 0 || idx >= slides.length) return;
+  current = idx;
+  renderSlide(current);
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'ArrowDown') {
+    e.preventDefault();
+    goTo(current + 1);
+  } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    goTo(current - 1);
+  } else if (e.key === 'Home') {
+    e.preventDefault();
+    goTo(0);
+  } else if (e.key === 'End') {
+    e.preventDefault();
+    goTo(slides.length - 1);
+  }
+});
+
+// ========== 瀛楀箷涓庤闊虫挱鏀剧郴缁?(鎶€鑳?) 鈥?鍙橀噺澹版槑蹇呴』鍏堜簬璋冪敤 ==========
+let audioEl = null;
+let subtitles = [];
+let rafSubIdx = 0;
+let isPlaying = false;
+let currentSpeed = 1.0;
+
+renderSlide(0);
+loadSlideAudio(1);
+
+function loadSlideAudio(pageNum) {
+  if (audioEl) { audioEl.pause(); audioEl = null; }
+  rafSubIdx = -1;
+  subtitles = (typeof slideSubtitles !== 'undefined' && slideSubtitles[pageNum - 1]) || [];
+  audioEl = new Audio(`voice3/slide_${String(pageNum).padStart(2,'0')}.mp3`);
+  audioEl.preload = 'metadata';
+  audioEl.playbackRate = currentSpeed;
+  const display = document.getElementById('subtitleDisplay');
+  if (display) display.innerHTML = '';
+  const btn = document.getElementById('playBtn');
+  if (btn) btn.textContent = '鈻?鎾斁';
+  isPlaying = false;
+}
+
+function subLoop() {
+  if (!audioEl || audioEl.paused) return;
+  const t = audioEl.currentTime;
+  const subs = subtitles;
+  let idx = rafSubIdx;
+  for (let i = subs.length - 1; i >= 0; i--) {
+    if (t >= subs[i].start) { idx = i; break; }
+  }
+  while (idx + 1 < subs.length && t >= subs[idx + 1].start) idx++;
+  if (idx !== rafSubIdx) {
+    rafSubIdx = idx;
+    const sub = subs[rafSubIdx];
+    const display = document.getElementById('subtitleDisplay');
+    if (sub && display) {
+      display.innerHTML = sub.lines.map(l => `<span class="sub-line">${l}</span>`).join('');
+    }
+  }
+  requestAnimationFrame(subLoop);
+}
+
+function togglePlay() {
+  if (!audioEl) return;
+  if (audioEl.paused) {
+    audioEl.play().then(() => {
+      isPlaying = true;
+      document.getElementById('playBtn').textContent = '鈴?鏆傚仠';
+      requestAnimationFrame(subLoop);
+    }).catch(e => console.warn('鎾斁澶辫触:', e));
+  } else {
+    audioEl.pause();
+    isPlaying = false;
+    document.getElementById('playBtn').textContent = '鈻?鎾斁';
+  }
+}
+
+function updateSpeed(val) {
+  currentSpeed = parseFloat(val);
+  document.getElementById('speedLabel').textContent = currentSpeed.toFixed(1) + 'x';
+  if (audioEl) audioEl.playbackRate = currentSpeed;
+}
+
+// 淇敼 goTo 浠ユ敮鎸佽闊?const originalGoTo = goTo;
+goTo = function(idx) {
+  if (idx < 0 || idx >= slides.length) return;
+  current = idx;
+  renderSlide(current);
+  loadSlideAudio(current + 1);
+};
+</script>
+</body>
+</html>
+

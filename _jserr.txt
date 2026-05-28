@@ -1,0 +1,4 @@
+ERROR at line ?: »±…Ÿ ';'
+Total JS lines: 339
+First half: FAIL at line ?: »±…Ÿ ';'
+Second half: FAIL at line ?: »±…Ÿ ';'

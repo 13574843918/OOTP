@@ -1,0 +1,13 @@
+接下来看类的设计，UML类图。
+这是整个系统的类结构。
+核心类BankAccount，有四个私有字段。
+accountId账户编号，ownerName持有人，balance当前余额，log日志记录器。
+八个公有方法，包括构造方法、getter方法、deposit、withdraw、transfer等。
+两个异常类，InsufficientBalanceException是受检异常，携带三个业务字段。
+InvalidAccountException是运行时异常，采用轻量双构造器模式。
+还有一个辅助类Logger，就是SLF4J的Logger接口。
+注意它们之间的关系。
+BankAccount使用了Logger记录日志。
+BankAccount的withdraw方法抛出InsufficientBalanceException。
+BankAccount的transfer方法在参数为空时抛出InvalidAccountException。
+这是一个典型的异常处理架构设计。

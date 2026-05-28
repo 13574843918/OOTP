@@ -1,0 +1,13 @@
+第二个知识点：自定义异常类。
+自定义异常的核心就是选择合适的父类。
+业务可恢复的异常继承Exception，变成受检异常。
+编程错误类的异常继承RuntimeException。
+关键是要携带业务上下文信息，比如账户ID、当前余额。
+错误信息要用String.format格式化为人类可读的描述。
+看这个InsufficientBalanceException的代码。
+它继承了Exception，带了三个业务字段。
+构造方法里用String.format生成了详细的错误信息。
+再看InvalidAccountException，它继承RuntimeException。
+用了轻量级的双构造器模式。
+易错点要注意：异常信息不要硬编码，每个实例的消息应该不同。
+还有不要在异常类中加入业务逻辑，违反单一职责原则。

@@ -1,0 +1,3 @@
+首先来看知识点一：ArrayList。
+ArrayList是Java集合框架中的动态数组，它可以自动扩容。创建方式很简单，用ArrayList尖括号Item，后面跟上new ArrayList就可以。添加元素用add方法，会自动追加到末尾。删除的时候需要注意，items点remove传入索引，而不是直接传入对象。
+ArrayList底层是一个Object数组，初始容量是十，扩容时会增长为原来的一点五倍。

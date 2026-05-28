@@ -1,0 +1,11 @@
+继续看类的职责说明。
+BankAccount是核心业务类，职责包括账户创建、余额管理、存款取款和转账。
+它还要做参数合法性校验，记录业务日志。
+InsufficientBalanceException是受检异常，在余额不足时抛出。
+它携带accountId、currentBalance和attemptedAmount三个字段。
+InvalidAccountException是运行时异常，在账户参数无效时抛出。
+采用双构造器，支持消息和异常链。
+Logger是SLF4J的日志接口，不是本实训自己写的类。
+注意BankAccount和两个异常类之间是依赖关系。
+BankAccount在特定条件下抛出这些异常。
+这是异常处理的标准设计模式。

@@ -1,0 +1,4 @@
+来看知识点三：增强for循环。
+增强for循环可以自动遍历集合，不需要手动维护索引，但是它是只读操作，不能在循环中直接删除元素。
+语法是for括号里写Item item冒号items，然后就可以直接使用item了。这种写法比较简洁，但是一定要注意，如果尝试在增强for里调用items点remove，会抛出ConcurrentModificationException并发修改异常。
+需要安全删除的时候，请使用迭代器来代替增强for。

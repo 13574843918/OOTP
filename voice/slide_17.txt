@@ -1,0 +1,1 @@
+来看 TestSystem.java 表现层代码。main 方法是程序入口，启动时创建 Scanner 和 GradeManager。printMenu 方法显示八个功能选项。主循环用 while true 加 switch 分支来路由用户选择。所有输入用 nextLine 读取并 trim 去空格。关键方法 handler 接受用户输入，调用业务层方法，然后根据返回值显示成功或失败信息。特别注意：Scanner 必须只创建一次，全局共享同一个对象，否则会丢失输入。表现层不包含任何业务逻辑，只负责接收输入、调业务方法、显示结果，这就是分层架构的核心原则。

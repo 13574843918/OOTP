@@ -1,0 +1,4 @@
+EVAL FAILED: »±…Ÿ ';'
+File length: 82501
+JS lines: 339
+Lines 0-50: »±…Ÿ ';'

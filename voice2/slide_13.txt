@@ -1,0 +1,1 @@
+继续看类职责表。Employee 在数据层，负责封装员工全部信息。SalaryCalculator 在业务层，是薪资计算的核心逻辑，包含 ArrayList 管理和增删查改。Main 在表现层，负责控制台菜单交互。注意：SalaryCalculator 持有 ArrayList，这是核心数据容器。

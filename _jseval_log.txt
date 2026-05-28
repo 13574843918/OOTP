@@ -1,0 +1,16 @@
+DATA EVAL FAIL: È±ÉÙ ';'
+Code snippet around error: ...
+Line 6: Óï·¨´íÎó
+Content: <title>çŸ¥è¯†ç‚¹é€ŸæŸ¥ Â· OOP å®è®­å¸®åŠ©æ–‡æ¡£</title>
+Line 7: Óï·¨´íÎó
+Content: <style>
+Line 8: Óï·¨´íÎó
+Content: *{margin:0;padding:0;box-sizing:border-box}
+Line 9: Óï·¨´íÎó
+Content: :root{--bg:#0b0719;--card:rgba(28,18,60,0.5);--border:rgba(139,92,246,0.1);--purple:#a855f7;--blue:#3b82f6;--blue-l:#60a5fa;--cyan:#06b6d4;--text:#f1f0ff;--dim:#b0b3d1;--muted:#595e7a;--radius:10px;--
+Line 10: È±ÉÙ ';'
+Content: html{scroll-behavior:smooth}
+Line 11: È±ÉÙ ';'
+Content: body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:1.7;display:flex;flex-direction:column;min-height:100vh}
+Line 12: È±ÉÙ ';'
+Content: body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 60% 40% at 20% 20%,rgba(124,58,237,0.06) 0%,transparent 70%),radial-gradient(ellipse 40% 30% at 80% 80%,rgba(59,130,24

@@ -1,0 +1,9 @@
+来看实验步骤总览。
+整个实训分为五个步骤。
+步骤一，新建项目和包结构。
+步骤二，实现自定义异常类，InsufficientBalanceException和InvalidAccountException。
+步骤三，实现核心类BankAccount，包含参数校验、异常抛出和日志记录。
+步骤四，配置log4j2.xml。
+步骤五，编写BankAccountDemo验证。
+最后还要用JUnit5编写测试用例。
+注意每步都有前置条件，要按顺序进行。

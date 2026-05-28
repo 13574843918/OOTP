@@ -1,0 +1,20 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Test</title><style>body{background:#000;color:#fff;font-family:sans-serif}.slides{width:100%}.slide{padding:20px;display:none}.slide.active{display:block}.slide-footer{padding:10px;border-top:1px solid #333;margin-top:10px}</style></head><body>
+<div class="slides" id="slides"></div>
+<script>
+window.addEventListener('error', function(e) {
+  document.body.innerHTML = '<h2 style="color:#f00">Error</h2><pre>' + e.message + '</pre>';
+});
+window.onerror = function(msg, url, line, col, err) {
+  document.body.innerHTML = '<h2 style="color:#f00">onerror</h2><p>Line '+line+':'+col+'</p><pre>'+(err?err.stack:msg)+'</pre>';
+};
+// 看门狗
+setTimeout(function(){
+  if(typeof window._slidesReady==='undefined'){
+    document.body.innerHTML='<h2 style="color:#f00">看门狗触发：脚本未加载</h2>';
+  }else{
+    document.body.innerHTML='<h2 style="color:#0f0">✅ 脚本加载成功</h2>';
+  }
+},3000);
+</script>
+<script src="实训7_test.js"></script>
+</body></html>

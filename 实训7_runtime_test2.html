@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>实训7 运行时错误捕获 v2</title></head>
+<body>
+<div id="slides" class="slides"></div>
+<div id="subtitle-container"><div id="subtitle-text"></div></div>
+<pre id="log" style="background:#000;color:#0f0;padding:10px;font:14px monospace;white-space:pre-wrap;position:fixed;top:0;left:0;right:0;bottom:0;overflow:auto;z-index:9999"></pre>
+<script>
+var logEl = document.getElementById('log');
+function L(s){ logEl.textContent += s + '\n'; }
+
+// 1. 先设 onerror
+window.onerror = function(msg,url,line,col,err){
+  L('window.onerror: ' + msg + ' @ ' + line + ':' + col);
+  if(err && err.stack) L('stack: ' + err.stack.split('\n').slice(0,3).join('\n'));
+  return true;
+};
+
+// 2. 用 fetch 加载 JS 源码，用 eval 执行，用 try/catch 包裹
+L('Fetching script...');
+fetch('实训7_课堂演示.js?ts=20260527_0750')
+  .then(function(r){ return r.text(); })
+  .then(function(code){
+    L('Fetched ' + code.length + ' bytes, executing...');
+    try {
+      eval(code);
+      L('eval 完成');
+      if(window._slidesReady) L('✅ _slidesReady = ' + window._slidesReady);
+      else L('❌ _slidesReady 未设置');
+    } catch(e) {
+      L('❌ 异常: ' + e.message);
+      L('stack: ' + (e.stack || 'N/A').split('\n').slice(0,5).join('\n'));
+    }
+  })
+  .catch(function(err){
+    L('fetch failed: ' + err.message);
+  });
+</script>
+</body></html>

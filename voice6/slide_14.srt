@@ -1,0 +1,12 @@
+{"type": "SentenceBoundary", "offset": 1000000, "duration": 32000000, "text": "\u7b2c\u4e8c\u6b65\uff0c\u5b9e\u73b0\u6838\u5fc3\u7c7bBankAccount\u3002"}
+{"type": "SentenceBoundary", "offset": 32500000, "duration": 35875000, "text": "\u770b\u5b8c\u6574\u4ee3\u7801\uff0c\u8fd9\u662f\u4eca\u5929\u6700\u91cd\u8981\u7684\u90e8\u5206\u3002"}
+{"type": "SentenceBoundary", "offset": 68375000, "duration": 57000000, "text": "\u7c7b\u7684\u9876\u90e8\u58f0\u660e\u4e86Logger\uff0c\u7528SLF4J\u7684LoggerFactory\u83b7\u53d6\u3002"}
+{"type": "SentenceBoundary", "offset": 125375000, "duration": 60000000, "text": "\u6784\u9020\u65b9\u6cd5\u4e2d\u6821\u9a8caccountId\u4e0d\u80fd\u4e3a\u7a7a\uff0cinitialBalance\u4e0d\u80fd\u4e3a\u8d1f\u3002"}
+{"type": "SentenceBoundary", "offset": 185375000, "duration": 44875000, "text": "\u6821\u9a8c\u4e0d\u901a\u8fc7\u76f4\u63a5\u629b\u51faIllegalArgumentException\u3002"}
+{"type": "SentenceBoundary", "offset": 230250000, "duration": 53250000, "text": "deposit\u65b9\u6cd5\u5148\u6821\u9a8c\u91d1\u989d\uff0c\u65e0\u6548\u5219log.warn\u5e76\u629b\u5f02\u5e38\u3002"}
+{"type": "SentenceBoundary", "offset": 283500000, "duration": 52250000, "text": "\u6821\u9a8c\u901a\u8fc7\u540e\u589e\u52a0\u4f59\u989d\uff0c\u7528log.info\u8bb0\u5f55\u5b58\u6b3e\u660e\u7ec6\u3002"}
+{"type": "SentenceBoundary", "offset": 335750000, "duration": 66000000, "text": "withdraw\u65b9\u6cd5\u5148\u6821\u9a8c\u53d6\u6b3e\u91d1\u989d\uff0c\u4f59\u989d\u4e0d\u8db3\u65f6log.error\u5e76\u629b\u53d7\u68c0\u5f02\u5e38\u3002"}
+{"type": "SentenceBoundary", "offset": 401750000, "duration": 61000000, "text": "transfer\u65b9\u6cd5\u5148\u6821\u9a8c\u76ee\u6807\u8d26\u6237\uff0c\u4e3a\u7a7a\u5219\u629bInvalidAccountException\u3002"}
+{"type": "SentenceBoundary", "offset": 462750000, "duration": 51500000, "text": "\u7136\u540e\u4f9d\u6b21\u8c03\u7528withdraw\u548cdeposit\uff0c\u6bcf\u4e00\u6b65\u90fd\u8bb0\u5f55\u65e5\u5fd7\u3002"}
+{"type": "SentenceBoundary", "offset": 514250000, "duration": 55500000, "text": "\u7279\u522b\u6ce8\u610f\uff0cwithdraw\u548ctransfer\u65b9\u6cd5\u7b7e\u540d\u5fc5\u987b\u6709throws\u58f0\u660e\u3002"}
+{"type": "SentenceBoundary", "offset": 569750000, "duration": 59125000, "text": "\u56e0\u4e3aInsufficientBalanceException\u662f\u53d7\u68c0\u5f02\u5e38\uff0c\u7f16\u8bd1\u5668\u5f3a\u5236\u8981\u6c42\u3002"}

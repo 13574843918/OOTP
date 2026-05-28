@@ -1,0 +1,9 @@
+来看ShoppingCart类详解。ShoppingCart位于service包，是购物车的核心业务逻辑类。
+
+它有一个私有属性：ArrayList泛型Item类型的集合，命名为items，这个集合就是购物车的数据容器。
+
+ShoppingCart一共提供了十个方法，其中前七个是核心功能，必须实现。addItem方法用于添加商品，removeItem方法按ID删除商品，使用迭代器安全删除。updateQuantity方法用于修改商品数量，需要校验不能为负数。showCart方法用于显示购物车表格，calculateTotal方法用于计算购物车中所有商品的总价。sortByPrice方法用Lambda表达式按价格排序，clearCart方法用于清空购物车。
+
+另外还有三个辅助方法：findItemById按ID查找商品，isEmpty判断购物车是否为空，getItemCount获取商品种类数。
+
+业务层是程序的核心，所有数据操作都在这里完成。

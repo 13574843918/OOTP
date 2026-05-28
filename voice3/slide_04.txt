@@ -1,0 +1,4 @@
+来看本实训用到的技术栈。
+开发模式采用面向对象分析与设计，运行环境是JDK17加IntelliJ IDEA。数据存储使用ArrayList动态集合，核心技术包括ArrayList、泛型、增强for循环、迭代器和Collections排序方法。
+分层架构分为三层：实体层的Item，业务层的ShoppingCart，和UI层的TestSystem。
+核心知识点是本实训考核重点，务必逐个掌握。

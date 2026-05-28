@@ -1,0 +1,10 @@
+{"type": "SentenceBoundary", "offset": 1000000, "duration": 25875000, "text": "\u6765\u770b\u7cfb\u7edf\u7684\u529f\u80fd\u7ed3\u6784\u56fe\u3002"}
+{"type": "SentenceBoundary", "offset": 26375000, "duration": 30625000, "text": "\u6574\u4e2a\u7cfb\u7edf\u56f4\u7ed5\u4e09\u5927\u6a21\u5757\u5c55\u5f00\u3002"}
+{"type": "SentenceBoundary", "offset": 57000000, "duration": 73375000, "text": "\u7b2c\u4e00\u4e2a\u662f\u94f6\u884c\u8d26\u6237\u7cfb\u7edf\uff0c\u5305\u542b\u521b\u5efa\u8d26\u6237\u3001\u67e5\u8be2\u4f59\u989d\u3001\u5b58\u6b3e\u548c\u53d6\u6b3e\u56db\u4e2a\u529f\u80fd\u3002"}
+{"type": "SentenceBoundary", "offset": 130375000, "duration": 79375000, "text": "\u7b2c\u4e8c\u4e2a\u662f\u5f02\u5e38\u5904\u7406\u673a\u5236\uff0c\u5305\u542b\u81ea\u5b9a\u4e49\u5f02\u5e38\u7c7b\u3001\u53c2\u6570\u5408\u6cd5\u6027\u6821\u9a8c\u548c\u5f02\u5e38\u4fe1\u606f\u6807\u51c6\u5316\u3002"}
+{"type": "SentenceBoundary", "offset": 209750000, "duration": 52375000, "text": "\u7b2c\u4e09\u4e2a\u662f\u65e5\u5fd7\u7cfb\u7edf\uff0c\u5305\u542b\u65e5\u5fd7\u914d\u7f6e\u548c\u4e1a\u52a1\u65e5\u5fd7\u8bb0\u5f55\u3002"}
+{"type": "SentenceBoundary", "offset": 262125000, "duration": 27000000, "text": "\u8fd9\u91cc\u6709\u516d\u4e2a\u5177\u4f53\u7684\u529f\u80fd\u70b9\u3002"}
+{"type": "SentenceBoundary", "offset": 289125000, "duration": 65000000, "text": "F01\u521b\u5efa\u8d26\u6237\u3001F03\u5b58\u6b3e\u548cF04\u53d6\u6b3e\u662f\u4f18\u5148\u7ea7\u6700\u9ad8\u7684\u3002"}
+{"type": "SentenceBoundary", "offset": 354125000, "duration": 42375000, "text": "F05\u8f6c\u8d26\u6d89\u53ca\u8de8\u8d26\u6237\u64cd\u4f5c\uff0c\u4e5f\u662f\u91cd\u70b9\u3002"}
+{"type": "SentenceBoundary", "offset": 396500000, "duration": 57000000, "text": "\u7279\u522b\u63d0\u9192\uff0c\u672c\u5b9e\u8bad\u4fa7\u91cd\u5f02\u5e38\u5904\u7406\uff0c\u800c\u4e0d\u662f\u6784\u5efa\u5b8c\u6574\u7cfb\u7edf\u3002"}
+{"type": "SentenceBoundary", "offset": 453500000, "duration": 36750000, "text": "\u91cd\u70b9\u5728\u5f02\u5e38\u7c7b\u578b\u8bbe\u8ba1\u548c\u65e5\u5fd7\u96c6\u6210\u3002"}

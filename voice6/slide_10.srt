@@ -1,0 +1,13 @@
+{"type": "SentenceBoundary", "offset": 1000000, "duration": 35375000, "text": "\u63a5\u4e0b\u6765\u770b\u7c7b\u7684\u8bbe\u8ba1\uff0cUML\u7c7b\u56fe\u3002"}
+{"type": "SentenceBoundary", "offset": 35875000, "duration": 24500000, "text": "\u8fd9\u662f\u6574\u4e2a\u7cfb\u7edf\u7684\u7c7b\u7ed3\u6784\u3002"}
+{"type": "SentenceBoundary", "offset": 60375000, "duration": 36000000, "text": "\u6838\u5fc3\u7c7bBankAccount\uff0c\u6709\u56db\u4e2a\u79c1\u6709\u5b57\u6bb5\u3002"}
+{"type": "SentenceBoundary", "offset": 96375000, "duration": 69375000, "text": "accountId\u8d26\u6237\u7f16\u53f7\uff0cownerName\u6301\u6709\u4eba\uff0cbalance\u5f53\u524d\u4f59\u989d\uff0clog\u65e5\u5fd7\u8bb0\u5f55\u5668\u3002"}
+{"type": "SentenceBoundary", "offset": 165750000, "duration": 69625000, "text": "\u516b\u4e2a\u516c\u6709\u65b9\u6cd5\uff0c\u5305\u62ec\u6784\u9020\u65b9\u6cd5\u3001getter\u65b9\u6cd5\u3001deposit\u3001withdraw\u3001transfer\u7b49\u3002"}
+{"type": "SentenceBoundary", "offset": 235375000, "duration": 66250000, "text": "\u4e24\u4e2a\u5f02\u5e38\u7c7b\uff0cInsufficientBalanceException\u662f\u53d7\u68c0\u5f02\u5e38\uff0c\u643a\u5e26\u4e09\u4e2a\u4e1a\u52a1\u5b57\u6bb5\u3002"}
+{"type": "SentenceBoundary", "offset": 301625000, "duration": 59875000, "text": "InvalidAccountException\u662f\u8fd0\u884c\u65f6\u5f02\u5e38\uff0c\u91c7\u7528\u8f7b\u91cf\u53cc\u6784\u9020\u5668\u6a21\u5f0f\u3002"}
+{"type": "SentenceBoundary", "offset": 361500000, "duration": 53500000, "text": "\u8fd8\u6709\u4e00\u4e2a\u8f85\u52a9\u7c7bLogger\uff0c\u5c31\u662fSLF4J\u7684Logger\u63a5\u53e3\u3002"}
+{"type": "SentenceBoundary", "offset": 415000000, "duration": 20875000, "text": "\u6ce8\u610f\u5b83\u4eec\u4e4b\u95f4\u7684\u5173\u7cfb\u3002"}
+{"type": "SentenceBoundary", "offset": 435875000, "duration": 34000000, "text": "BankAccount\u4f7f\u7528\u4e86Logger\u8bb0\u5f55\u65e5\u5fd7\u3002"}
+{"type": "SentenceBoundary", "offset": 469875000, "duration": 46750000, "text": "BankAccount\u7684withdraw\u65b9\u6cd5\u629b\u51faInsufficientBalanceException\u3002"}
+{"type": "SentenceBoundary", "offset": 516625000, "duration": 59875000, "text": "BankAccount\u7684transfer\u65b9\u6cd5\u5728\u53c2\u6570\u4e3a\u7a7a\u65f6\u629b\u51faInvalidAccountException\u3002"}
+{"type": "SentenceBoundary", "offset": 576500000, "duration": 32375000, "text": "\u8fd9\u662f\u4e00\u4e2a\u5178\u578b\u7684\u5f02\u5e38\u5904\u7406\u67b6\u6784\u8bbe\u8ba1\u3002"}

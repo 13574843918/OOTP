@@ -1,0 +1,7 @@
+第七个知识点，Scanner输入处理。
+Scanner是Java提供的标准输入工具类，从控制台读取用户输入。
+读取整数用nextInt方法，但要注意换行符残留问题。
+安全处理方面，使用hasNextInt方法判断后再读取，防止非数字输入导致程序崩溃。
+实战中我们把读取逻辑封装成readInt方法，用while循环持续读取直到得到合法输入。
+常见错误是nextInt之后不消耗换行符，导致后续的nextLine读到空字符串。
+另外，用户输入字母会导致InputMismatchException异常，所以一定要用hasNextInt做防护。

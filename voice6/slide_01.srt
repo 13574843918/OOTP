@@ -1,0 +1,6 @@
+{"type": "SentenceBoundary", "offset": 1000000, "duration": 30625000, "text": "\u6b22\u8fce\u6765\u5230\u5b9e\u8bad\u516d\uff1a\u5f02\u5e38\u5904\u7406\u3002"}
+{"type": "SentenceBoundary", "offset": 31125000, "duration": 39250000, "text": "\u4eca\u5929\u7684\u4e3b\u9898\u662f\u94f6\u884c\u8d26\u6237\u5f02\u5e38\u5904\u7406\u5b9e\u8df5\u3002"}
+{"type": "SentenceBoundary", "offset": 70375000, "duration": 41750000, "text": "\u6211\u4eec\u5c06\u7528\u4e00\u4e2a\u771f\u5b9e\u7684\u4e8b\u6545\u6848\u4f8b\u6765\u5b66\u4e60\u5f02\u5e38\u5904\u7406\u3002"}
+{"type": "SentenceBoundary", "offset": 112125000, "duration": 59125000, "text": "\u4ece\u81ea\u5b9a\u4e49\u5f02\u5e38\u7c7b\u5230\u65e5\u5fd7\u96c6\u6210\uff0c\u4ece\u5355\u5143\u6d4b\u8bd5\u5230\u5b8c\u6574\u5de5\u7a0b\u6d41\u7a0b\u3002"}
+{"type": "SentenceBoundary", "offset": 171250000, "duration": 14875000, "text": "\u51c6\u5907\u597d\u4e86\u5417\uff1f"}
+{"type": "SentenceBoundary", "offset": 186125000, "duration": 16875000, "text": "\u8ba9\u6211\u4eec\u5f00\u59cb\u5427\u3002"}

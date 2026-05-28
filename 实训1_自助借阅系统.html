@@ -1,0 +1,1435 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>实训1：自助借阅系统 — 完整指导手册</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({startOnLoad:true,theme:'dark',themeVariables:{background:'#1a1a2e',primaryColor:'#0f3460',primaryTextColor:'#e2e8f0',lineColor:'#fbbf24'}});</script>
+
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{--gold:#fbbf24;--gold-glow:#f59e0b;--gold-light:#fde68a;--crimson:#dc2626;--ink:#0a0a1a;--ink-light:#1a1a2e;--ink-text:#e2e8f0;--ink-text-dim:#94a3b8}
+html{scroll-behavior:smooth}
+body{font-family:'Segoe UI','Microsoft YaHei','PingFang SC',sans-serif;background:var(--ink);color:var(--ink-text);line-height:1.8;overflow-x:hidden}
+.hero{position:relative;min-height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at center bottom,#1a1a2e 0%,#0a0a1a 60%,#000 100%)}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 30% at 50% 70%,rgba(251,191,36,0.12) 0%,transparent 70%),radial-gradient(ellipse 40% 20% at 30% 60%,rgba(220,38,38,0.06) 0%,transparent 60%),radial-gradient(ellipse 40% 20% at 70% 60%,rgba(220,38,38,0.06) 0%,transparent 60%);pointer-events:none}
+.particles{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.leaf{position:absolute;width:12px;height:18px;background:linear-gradient(135deg,#92400e,#b45309,#92400e);border-radius:50% 0 50% 0;opacity:0.4;animation:leafFall linear infinite}
+@keyframes leafFall{0%{transform:translateY(-10vh) rotate(0deg);opacity:0.6}50%{opacity:0.3}100%{transform:translateY(110vh) rotate(720deg);opacity:0}}
+.leaf:nth-child(1){left:10%;animation-duration:12s;animation-delay:0s;width:10px;height:14px}
+.leaf:nth-child(2){left:25%;animation-duration:15s;animation-delay:2s;width:14px;height:20px}
+.leaf:nth-child(3){left:40%;animation-duration:11s;animation-delay:4s;width:8px;height:12px}
+.leaf:nth-child(4){left:55%;animation-duration:14s;animation-delay:1s;width:12px;height:16px}
+.leaf:nth-child(5){left:70%;animation-duration:13s;animation-delay:3s;width:10px;height:15px}
+.leaf:nth-child(6){left:85%;animation-duration:16s;animation-delay:5s;width:11px;height:17px}
+.leaf:nth-child(7){left:50%;animation-duration:10s;animation-delay:6s;width:9px;height:13px}
+.leaf:nth-child(8){left:35%;animation-duration:17s;animation-delay:7s;width:13px;height:19px}
+.dragon-spirit{position:absolute;width:600px;height:600px;top:50%;left:50%;transform:translate(-50%,-55%);pointer-events:none;opacity:0.15}
+.dragon-spirit::before{content:'';position:absolute;width:100%;height:100%;background:radial-gradient(ellipse 40% 50% at 50% 40%,rgba(251,191,36,0.3) 0%,transparent 70%);border-radius:50%;filter:blur(30px);animation:dragonPulse 4s ease-in-out infinite}
+.dragon-spirit::after{content:'\01F409';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:300px;opacity:0.1;filter:blur(4px)brightness(2)sepia(1)hue-rotate(-10deg)saturate(3);text-shadow:0 0 80px var(--gold),0 0 160px var(--gold-glow)}
+@keyframes dragonPulse{0%,100%{transform:scale(1);opacity:0.3}50%{transform:scale(1.2);opacity:0.6}}
+.energy-rings{position:absolute;width:800px;height:800px;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none}
+.ring{position:absolute;inset:0;border-radius:50%;border:1px solid rgba(251,191,36,0.08);animation:ringExpand 5s ease-out infinite}
+.ring:nth-child(1){animation-delay:0s}.ring:nth-child(2){animation-delay:1.5s}.ring:nth-child(3){animation-delay:3s}
+@keyframes ringExpand{0%{transform:scale(0.3);opacity:0.8;border-width:2px}100%{transform:scale(2);opacity:0;border-width:0.5px}}
+.hero-content{position:relative;z-index:2;text-align:center;max-width:900px;padding:40px;animation:heroFadeIn 2s ease-out}
+@keyframes heroFadeIn{0%{opacity:0;transform:translateY(40px) scale(0.95)}100%{opacity:1;transform:translateY(0) scale(1)}}
+.hero-badge{display:inline-block;padding:8px 28px;border:1px solid var(--gold);border-radius:30px;color:var(--gold);font-size:14px;letter-spacing:6px;margin-bottom:30px;background:rgba(251,191,36,0.06)}
+.hero-title{font-size:clamp(42px,8vw,96px);font-weight:900;background:linear-gradient(135deg,#fde68a 0%,#fbbf24 30%,#f59e0b 60%,#d97706 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;filter:drop-shadow(0 0 40px rgba(251,191,36,0.3));line-height:1.2;margin-bottom:10px;letter-spacing:4px}
+.hero-subtitle{font-size:clamp(18px,3vw,32px);color:var(--ink-text-dim);font-weight:300;letter-spacing:8px;margin-bottom:20px}
+.hero-desc{font-size:clamp(14px,1.5vw,20px);color:var(--ink-text-dim);max-width:600px;margin:0 auto 40px;line-height:1.8;letter-spacing:2px}
+.hero-line{width:120px;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:20px auto}
+.scroll-indicator{position:absolute;bottom:40px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--ink-text-dim);font-size:12px;letter-spacing:2px;animation:scrollBounce 2s ease-in-out infinite}
+.scroll-indicator .arrow{width:20px;height:20px;border-right:1px solid var(--gold);border-bottom:1px solid var(--gold);transform:rotate(45deg);opacity:0.5}
+@keyframes scrollBounce{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(10px)}}
+.toc-wrapper{position:sticky;top:0;z-index:100;background:rgba(10,10,26,0.92);backdrop-filter:blur(20px);border-bottom:1px solid rgba(251,191,36,0.1)}
+.toc-bar{max-width:1200px;margin:0 auto;display:flex;align-items:center;padding:0 24px;overflow-x:auto;scrollbar-width:none}
+.toc-bar::-webkit-scrollbar{display:none}
+.toc-item{flex-shrink:0;padding:16px 20px;color:var(--ink-text-dim);text-decoration:none;font-size:13px;letter-spacing:1px;transition:all 0.3s;border-bottom:2px solid transparent;white-space:nowrap}
+.toc-item:hover,.toc-item.active{color:var(--gold);border-bottom-color:var(--gold);background:rgba(251,191,36,0.04)}
+.main-container{max-width:1100px;margin:0 auto;padding:40px 24px 100px}
+.chapter{margin-bottom:80px;scroll-margin-top:70px}
+.chapter-header{position:relative;margin-bottom:40px;padding-bottom:20px;border-bottom:1px solid rgba(251,191,36,0.15)}
+.chapter-number{font-size:14px;color:var(--gold);letter-spacing:4px;font-weight:400;display:block;margin-bottom:6px}
+.chapter-title{font-size:clamp(28px,4vw,42px);font-weight:800;background:linear-gradient(135deg,#fde68a,#fbbf24);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1.3}
+.chapter-desc{color:var(--ink-text-dim);margin-top:10px;font-size:16px}
+.content-card{background:linear-gradient(135deg,var(--ink-light) 0%,#12122a 100%);border:1px solid rgba(251,191,36,0.08);border-radius:16px;padding:32px;margin-bottom:24px;transition:all 0.3s;box-shadow:0 4px 20px rgba(0,0,0,0.2)}
+.content-card:hover{border-color:rgba(251,191,36,0.2);box-shadow:0 8px 40px rgba(251,191,36,0.05);transform:translateY(-2px)}
+.content-card h3{color:var(--gold-light);font-size:20px;margin-bottom:16px;font-weight:700}
+.content-card h4{color:var(--gold);font-size:16px;margin-bottom:12px;font-weight:600}
+.content-card p{color:var(--ink-text);margin-bottom:12px;line-height:1.9}
+.content-card ul,.content-card ol{padding-left:24px;margin-bottom:12px}
+.content-card li{margin-bottom:6px;line-height:1.8}
+.gold-bg{background:linear-gradient(135deg,rgba(251,191,36,0.1),rgba(245,158,11,0.05));border-color:rgba(251,191,36,0.2)}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px}
+th{background:rgba(251,191,36,0.1);color:var(--gold-light);font-weight:600;padding:12px 16px;text-align:left;border-bottom:2px solid rgba(251,191,36,0.2)}
+td{padding:10px 16px;border-bottom:1px solid rgba(251,191,36,0.06);color:var(--ink-text)}
+tr:hover td{background:rgba(251,191,36,0.02)}
+.func-srs{border:1px solid rgba(251,191,36,0.12);border-radius:12px;background:rgba(26,26,46,0.6);margin-bottom:24px;overflow:hidden}
+.func-srs h4{background:rgba(251,191,36,0.06);padding:14px 24px;color:var(--gold);font-size:15px;border-bottom:1px solid rgba(251,191,36,0.08)}
+.srs-table{width:100%;border-collapse:collapse}
+.srs-table th{width:110px;background:rgba(251,191,36,0.04);color:var(--gold-light);font-weight:600;padding:10px 16px;font-size:13px;border-bottom:1px solid rgba(251,191,36,0.06);vertical-align:top}
+.srs-table td{padding:10px 16px;color:var(--ink-text);font-size:14px;border-bottom:1px solid rgba(251,191,36,0.06)}
+.srs-table pre{background:#1e293b;color:#e2e8f0;padding:12px 16px;border-radius:6px;font-family:Consolas,Courier New,monospace;font-size:13px;overflow-x:auto;white-space:pre;line-height:1.5;margin:8px 0}
+.srs-table kbd{background:rgba(251,191,36,0.12);color:var(--gold-light);padding:2px 8px;border-radius:4px;font-size:12px;font-family:Consolas,monospace;border:1px solid rgba(251,191,36,0.2)}
+pre{background:#0d1117;padding:20px;border-radius:10px;overflow-x:auto;border:1px solid rgba(251,191,36,0.06);margin:16px 0;box-shadow:inset 0 2px 10px rgba(0,0,0,0.3)}
+code{background:rgba(251,191,36,0.08);color:#fde68a;padding:2px 6px;border-radius:4px;font-family:Consolas,monospace;font-size:13px}
+pre code{background:none;color:#e2e8f0;padding:0}
+/* Java syntax highlighting — IDE-style colors (supports both full & short class names) */
+.comment,.cm{color:#6b7280;font-style:italic}     /* comment (gray) */
+.keyword,.kw{color:#c084fc}                       /* keyword (purple) */
+.type,.tp{color:#f97316}                          /* type (orange) */
+.string,.str{color:#22c55e}                       /* string (green) */
+.method{color:#eab308}                            /* method (yellow) */
+.annotation,.an{color:#a78bfa}                    /* annotation (light purple) */
+.mermaid-box{background:rgba(26,26,46,0.5);border:1px solid rgba(251,191,36,0.1);border-radius:12px;padding:24px;margin:20px 0;overflow:hidden;cursor:pointer;transition:all 0.3s;text-align:center}
+.mermaid-box:hover{border-color:rgba(251,191,36,0.25);box-shadow:0 4px 24px rgba(251,191,36,0.06)}
+.mermaid{max-width:100%;margin:0 auto;display:block;overflow:visible}
+/* Mermaid dark-text overrides for readability */
+.mermaid .node rect,.mermaid .node circle,.mermaid .node ellipse,.mermaid .node polygon{stroke-opacity:0.8!important}
+.mermaid .nodeLabel{color:#e2e8f0!important;fill:#e2e8f0!important}
+.mermaid .edgeLabel{color:#fde68a!important;fill:#fde68a!important;background:#1e293b!important}
+.mermaid .cluster rect{fill:#0f172a!important;stroke:#334155!important}
+.mermaid .clusterLabel{color:#fbbf24!important;fill:#fbbf24!important}
+.modal-overlay{display:none;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,0.85);backdrop-filter:blur(8px);justify-content:center;align-items:center}
+.modal-overlay.active{display:flex}
+.modal-box{width:90vw;height:90vh;background:#1a1a2e;border-radius:12px;position:relative;overflow:hidden;border:1px solid rgba(251,191,36,0.15)}
+.modal-close{position:absolute;top:12px;right:16px;z-index:10;width:36px;height:36px;border:none;background:rgba(0,0,0,0.5);color:#fff;font-size:22px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.modal-close:hover{background:var(--crimson);transform:scale(1.1)}
+.modal-body{width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:40px}
+.modal-body svg{max-width:100%;max-height:100%}
+.priority-high{display:inline-block;padding:2px 10px;border-radius:12px;background:rgba(220,38,38,0.15);color:#fca5a5;font-size:12px;font-weight:600}
+.priority-mid{display:inline-block;padding:2px 10px;border-radius:12px;background:rgba(251,191,36,0.15);color:#fde68a;font-size:12px;font-weight:600}
+.priority-low{display:inline-block;padding:2px 10px;border-radius:12px;background:rgba(52,211,153,0.15);color:#6ee7b7;font-size:12px;font-weight:600}
+.role-card{display:flex;gap:24px;align-items:flex-start;background:linear-gradient(135deg,rgba(251,191,36,0.04),rgba(26,26,46,0.6));border:1px solid rgba(251,191,36,0.1);border-radius:16px;padding:28px}
+.role-icon{font-size:48px;width:72px;height:72px;display:flex;align-items:center;justify-content:center;background:rgba(251,191,36,0.08);border-radius:50%;flex-shrink:0}
+.role-info h4{color:var(--gold);font-size:18px;margin-bottom:8px}.role-info p{color:var(--ink-text-dim);line-height:1.8}
+.testcase{background:linear-gradient(135deg,rgba(26,26,46,0.6),rgba(15,15,35,0.8));border:1px solid rgba(251,191,36,0.08);border-left:3px solid var(--gold);border-radius:0 12px 12px 0;padding:24px;margin-bottom:20px}
+.testcase h4{color:var(--gold);font-size:16px;margin-bottom:12px}
+.testcase-label{color:var(--ink-text-dim);font-size:13px;font-weight:600;display:block;margin-top:12px}
+.checklist{list-style:none;padding:0}
+.checklist li{padding:10px 0;border-bottom:1px solid rgba(251,191,36,0.06);display:flex;align-items:center;gap:12px;color:var(--ink-text)}
+.checklist li::before{content:'\2610';color:var(--gold);font-size:18px;font-weight:700}
+.energy-bar{height:3px;background:linear-gradient(90deg,transparent,var(--gold),var(--gold-glow),var(--gold),transparent);border-radius:2px;margin:24px 0;opacity:0.3}
+.back-to-top{position:fixed;bottom:30px;right:30px;width:48px;height:48px;background:rgba(251,191,36,0.1);border:1px solid rgba(251,191,36,0.2);border-radius:50%;color:var(--gold);font-size:20px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all 0.3s;text-decoration:none;opacity:0;pointer-events:none;z-index:50}
+.back-to-top.visible{opacity:1;pointer-events:auto}
+.back-to-top:hover{background:rgba(251,191,36,0.2);transform:translateY(-4px);box-shadow:0 4px 20px rgba(251,191,36,0.15)}
+.footer{text-align:center;padding:60px 24px;border-top:1px solid rgba(251,191,36,0.06);color:var(--ink-text-dim);font-size:13px}
+.footer-dragon{font-size:48px;opacity:0.1;display:block;margin-bottom:16px}
+@media(max-width:768px){.hero-title{font-size:32px;letter-spacing:2px}.hero-subtitle{font-size:16px;letter-spacing:4px}.content-card{padding:20px}.toc-item{padding:12px 14px;font-size:12px}.main-container{padding:24px 16px 60px}.role-card{flex-direction:column}.chapter-title{font-size:24px}}
+
+[data-tip]{position:relative;cursor:help;border-bottom:1px dashed #fbbf24;display:inline-block}
+.tip-float{position:fixed;z-index:9999;background:#1e293b;color:#f8fafc;padding:10px 14px;border-radius:8px;font-size:13px;line-height:1.5;max-width:320px;pointer-events:none;box-shadow:0 8px 32px rgba(0,0,0,0.5);border:1px solid rgba(251,191,36,0.2);font-family:'Segoe UI','Microsoft YaHei',sans-serif;white-space:normal;word-break:break-word;opacity:0;transition:opacity 0.15s ease}
+.tip-float.visible{opacity:1}
+.copy-btn{cursor:pointer}
+.modal-body{cursor:grab;user-select:none}
+.modal-body.grabbing{cursor:grabbing}
+.modal-body img,.modal-body svg{pointer-events:none}
+</style>
+</head>
+<body>
+<header class="hero" id="top">
+<div class="particles">
+<div class="leaf"></div>
+<div class="leaf"></div>
+<div class="leaf"></div>
+<div class="leaf"></div>
+<div class="leaf"></div>
+<div class="leaf"></div>
+<div class="leaf"></div>
+<div class="leaf"></div>
+</div>
+<div class="dragon-spirit"></div>
+<div class="energy-rings">
+<div class="ring"></div>
+<div class="ring"></div>
+<div class="ring"></div>
+</div>
+<div class="hero-content">
+<div class="hero-badge">⚔ 面向对象编程实训 ⚔</div>
+<h1 class="hero-title">实训1：自助借阅系统</h1>
+<p class="hero-subtitle">⚔ 面向对象编程实训 · 完整指导手册 ⚔</p>
+<div class="hero-line"></div>
+<p class="hero-desc">以软件工程师之魄力，运面向对象之功法，<br>凝聚三大类之精要，一掌推出——<br><strong style="color:var(--gold);">借书 · 还书 · 搜书 · 统计</strong>，尽在掌握。</p>
+<div style="margin-top:24px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap;font-size:13px;color:var(--ink-text-dim);">
+<span>📅 2026年及以后</span>
+<span>📍 湖南长沙 · 高校实验室</span>
+<span>🎓 Java面向对象编程</span>
+</div>
+</div>
+<div class="scroll-indicator"><span>向下划动 · 开启实训</span><div class="arrow"></div></div>
+</header>
+<nav class="toc-wrapper" id="toc">
+<div class="toc-bar">
+<a href="#ch1" class="toc-item">📝 一 · 项目描述</a>
+<a href="#ch2" class="toc-item">🧩 二 · 功能结构图</a>
+<a href="#ch3" class="toc-item">🏛 三 · 类设计与UML</a>
+<a href="#ch4" class="toc-item">📘 四 · 核心知识点</a>
+<a href="#ch5" class="toc-item">📋 五 · 实训流程设计</a>
+<a href="#ch6" class="toc-item">💻 六 · 编码实训流程</a>
+<a href="#ch7" class="toc-item">🧪 七 · 系统测试步骤</a>
+</div>
+</nav>
+<div class="main-container">
+<section class="chapter" id="ch1">
+<div class="chapter-header">
+<span class="chapter-number">第一章</span>
+<h2 class="chapter-title">📝 项目描述</h2>
+<p class="chapter-desc">理解"为什么要做这个项目"——从真实场景出发，建立角色代入感，明确项目边界。</p>
+</div>
+<div class="content-card gold-bg">
+<h3>📚 封面信息区</h3>
+<table>
+<tr><th style="width:100px;">项目</th><th>内容</th></tr>
+<tr><td>📚 实训名称</td><td><strong>实训1：自助借阅系统</strong> — 完整指导手册</td></tr>
+<tr><td>📅 适用时间</td><td>2026年及以后</td></tr>
+<tr><td>📍 适用地点</td><td>湖南省长沙市 · 某高校（模拟场景）</td></tr>
+<tr><td>🎓 适用课程</td><td>Java面向对象编程</td></tr>
+</table>
+</div>
+<div class="content-card">
+<h3>🌏 项目背景：智慧校园下的图书馆升级</h3>
+<p><strong>📅 时间：</strong>2026年5月 | <strong>📍 地点：</strong>湖南省长沙市 · 某学校（模拟场景）</p>
+<p><strong>🏢 项目发起方：</strong>学校信息化建设中心</p>
+<div class="energy-bar"></div>
+<p>随着 <strong>2026年"智慧校园"</strong> 建设在长沙各大高校的全面铺开，我校图书馆迎来了数字化转型的关键节点。目前，图书馆大厅虽然已经安装了自助借还终端硬件，但后台核心系统仍依赖于老旧的 Windows XP 时代遗留下来的单机版软件。</p>
+<p>为了配合长沙市"<strong>数字教育示范区</strong>"的建设要求，学校决定对系统进行微服务化改造。作为第一批试点项目，你需要为图书馆大厅的自助终端开发一套轻量级控制台版核心服务模块。该模块将作为整个图书馆管理系统的"<strong style="color:var(--gold);">最强大脑</strong>"原型，验证核心业务逻辑。</p>
+</div>
+<div class="content-card">
+<h3>🎯 项目目标与意义</h3>
+<p>本项目并非简单的代码堆砌，而是要构建一个符合工业标准的 Java 应用程序原型。通过本实训，你将不仅仅是写代码，而是作为"<strong style="color:var(--gold);">软件工程师</strong>"解决实际问题：</p>
+<ol>
+<li><strong>解决痛点：</strong>替换老旧系统，实现图书借阅、归还、查询的自动化处理，减少人工窗口的排队压力。</li>
+<li><strong>技术练兵：</strong>仅使用 Java SE 核心语法，不依赖任何第三方框架，深刻理解"对象"在内存中如何协作。</li>
+<li><strong>可扩展性：</strong>本系统的类结构设计将作为未来接入真实数据库和 Web 前端的 API 接口规范。</li>
+<li><strong>职业素养：</strong>培养工程化思维和代码规范习惯，为后续企业级开发打下坚实基础。</li>
+</ol>
+</div>
+<div class="content-card">
+<h3>🛠 技术架构与环境</h3>
+<table>
+<tr><th style="width:120px;">维度</th><th>说明</th></tr>
+<tr><td>开发模式</td><td>面向对象分析与设计 (OOAD)</td></tr>
+<tr><td>运行环境</td><td>JDK 17 以上（响应2026年企业主流版本要求）</td></tr>
+<tr><td>开发工具</td><td>IntelliJ IDEA（首选）/ Eclipse / VS Code</td></tr>
+<tr><td>数据存储</td><td>内存对象数组（模拟真实场景下的数据暂存）</td></tr>
+</table>
+</div>
+<div class="role-card">
+<div class="role-icon">👥</div>
+<div class="role-info">
+<h4>角色设定</h4>
+<p><strong>你（学生）：</strong>软件研发中心 · 初级 Java 开发工程师</p>
+<p><strong>任务：</strong>在 <strong>180 分钟</strong>内，完成核心业务逻辑的编码与自测，向技术主管（老师）提交可运行的程序包。</p>
+<p><strong style="color:var(--gold);">心法要诀：</strong>你不仅是写代码，而是作为软件工程师解决实际问题。以乔峰运使降龙十八掌之势，将三大类（Book、Library、TestSystem）的功力融会贯通，一掌推出，系统自成！</p>
+</div>
+</div>
+</section>
+<section class="chapter" id="ch2">
+<div class="chapter-header">
+<span class="chapter-number">第二章</span>
+<h2 class="chapter-title">🧩 功能结构图</h2>
+<p class="chapter-desc">列出系统的所有功能点，按优先级排序，明确每个功能的输入/输出/业务规则。</p>
+</div>
+<div class="content-card">
+<h3>📊 系统功能树</h3>
+<p>本系统包含 <strong>6 个核心功能</strong>，按优先级划分为三大模块。下图以<strong>树形组织结构图</strong>展示各功能的层级关系：</p>
+
+<div class="mermaid-box" onclick="openModal(this)">
+<pre class="mermaid">
+flowchart TD
+    Root["📚 自助借阅系统<br/><span style='font-size:12px;color:#64748b'>Self-Service Library System</span>"] --> Core["🔴 核心业务模块<br/><span style='font-size:11px;color:#dc2626;font-weight:700'>高优先级 · 必做</span>"]
+    Root --> Aux["🟡 辅助查询模块<br/><span style='font-size:11px;color:#ca8a04;font-weight:700'>中优先级</span>"]
+    Root --> Sys["🔵 系统管理模块<br/><span style='font-size:11px;color:#2563eb;font-weight:700'>低优先级</span>"]
+
+    Core --> F1["F01 · 陈列所有图书<br/><span style='font-size:11px;color:#64748b'>showAllBooks()</span>"]
+    Core --> F2["F02 · 借阅图书<br/><span style='font-size:11px;color:#64748b'>borrowBook(String)</span>"]
+    Core --> F3["F03 · 归还图书<br/><span style='font-size:11px;color:#64748b'>returnBook(String)</span>"]
+    Core --> F4["F04 · 搜索图书<br/><span style='font-size:11px;color:#64748b'>searchBook(String)</span>"]
+
+    Aux --> F5["F05 · 统计信息<br/><span style='font-size:11px;color:#64748b'>showStats()</span>"]
+
+    Sys --> F6["F06 · 退出系统<br/><span style='font-size:11px;color:#64748b'>System.exit(0)</span>"]
+
+    F1 --> F1d["📚 遍历 books 数组<br/>打印表格格式"]
+    F2 --> F2d["📤 按书名匹配<br/>修改 isBorrowed 状态"]
+    F3 --> F3d["📥 按书名匹配<br/>重置 isBorrowed 状态"]
+    F4 --> F4d["🔍 模糊搜索<br/>匹配书名/作者"]
+    F5 --> F5d["📊 统计总数<br/>已借出/可借数量"]
+    F6 --> F6d["🚪 结束程序运行"]
+
+    style Root fill:#f8fafc,stroke:#475569,stroke-width:3,color:#1e293b,font-weight:700
+    style Core fill:#fef2f2,stroke:#ef4444,stroke-width:2,color:#991b1b
+    style Aux fill:#fefce8,stroke:#eab308,stroke-width:2,color:#854d0e
+    style Sys fill:#eff6ff,stroke:#3b82f6,stroke-width:2,color:#1e40af
+    style F1 fill:#fff,stroke:#e2e8f0
+    style F2 fill:#fff,stroke:#e2e8f0
+    style F3 fill:#fff,stroke:#e2e8f0
+    style F4 fill:#fff,stroke:#e2e8f0
+    style F5 fill:#fff,stroke:#e2e8f0
+    style F6 fill:#fff,stroke:#e2e8f0
+    style F1d fill:#f1f5f9,stroke:#e2e8f0,stroke-dasharray:4
+    style F2d fill:#f1f5f9,stroke:#e2e8f0,stroke-dasharray:4
+    style F3d fill:#f1f5f9,stroke:#e2e8f0,stroke-dasharray:4
+    style F4d fill:#f1f5f9,stroke:#e2e8f0,stroke-dasharray:4
+    style F5d fill:#f1f5f9,stroke:#e2e8f0,stroke-dasharray:4
+    style F6d fill:#f1f5f9,stroke:#e2e8f0,stroke-dasharray:4
+</pre>
+</div>
+
+<div class="callout info">💡 <strong>图例说明：</strong> 实线矩形 = 功能模块，虚线矩形 = 功能描述/代码映射。颜色区分优先级：🔴高 🟡中 🔵系统。<br><strong>🖱 操作提示：</strong> 点击图片全屏查看大图，支持滚轮缩放和拖拽平移。</div>
+</div>
+
+<div class="content-card">
+<h3>📋 功能-方法映射表</h3>
+<table>
+<tr><th>功能ID</th><th>功能名称</th><th>优先级</th><th>对应方法</th><th>所属类</th></tr>
+<tr><td><strong>F01</strong></td><td>📚 陈列所有图书</td><td class="p-high">🔴 高</td><td><code>showAllBooks()</code></td><td>Library</td></tr>
+<tr><td><strong>F02</strong></td><td>📤 借阅图书</td><td class="p-high">🔴 高</td><td><code>borrowBook(String title)</code></td><td>Library</td></tr>
+<tr><td><strong>F03</strong></td><td>📥 归还图书</td><td class="p-high">🔴 高</td><td><code>returnBook(String title)</code></td><td>Library</td></tr>
+<tr><td><strong>F04</strong></td><td>🔍 搜索图书</td><td class="p-high">🔴 高</td><td><code>searchBook(String keyword)</code></td><td>Library</td></tr>
+<tr><td><strong>F05</strong></td><td>📊 统计信息</td><td class="p-low">🟢 低</td><td><code>showStats()</code></td><td>Library</td></tr>
+<tr><td><strong>F06</strong></td><td>🚪 退出系统</td><td class="p-high">🔴 高</td><td><code>System.exit(0)</code></td><td>TestSystem</td></tr>
+</table>
+</div>
+<!-- F01 SRS -->
+<div class="func-srs" id="func-f01">
+<h4>4.2.1 F01 — 📚 陈列所有图书</h4>
+<table class="srs-table">
+<tr><th>功能ID</th><td>F01</td></tr>
+<tr><th>功能名称</th><td>📚 陈列所有图书</td></tr>
+<tr><th>所属模块</th><td><span class="priority-high">🔴 核心业务模块（高优先级·必做）</span></td></tr>
+<tr><th>对应方法</th><td><code>public void showAllBooks()</code></td></tr>
+<tr><th>功能描述</th><td>遍历图书数组，以表格形式展示所有图书的编号、书名、作者和借阅状态</td></tr>
+<tr><th>输入</th><td>用户输入 <kbd>1</kbd> 回车触发</td></tr>
+<tr><th>处理逻辑</th><td><ol><li>遍历 <code>books</code> 数组（从 0 到 <code>count-1</code>）</li><li>对每本书调用 <code>toString()</code> 获取格式化字符串</li><li>在控制台逐行输出，带表头装饰线</li></ol></td></tr>
+<tr><th>输出</th><td><pre>===== 📚 馆内全部图书 =====
+编号 | 书名               | 作者              | 状态
+---- | ------------------ | ----------------- | -------
+1    | Java编程思想        | Bruce Eckel       | ✅ 可借
+2    | 深入理解计算机系统  | Randal E. Bryant  | ❌ 已借出</pre></td></tr>
+<tr><th>异常处理</th><td>当 <code>count == 0</code> 时，提示"📭 暂无图书数据"</td></tr>
+<tr><th>前置条件</th><td>Library 已通过构造方法初始化（含预设数据）</td></tr>
+<tr><th>后置条件</th><td>无状态变更（只读操作）</td></tr>
+</table>
+</div>
+<!-- F02 SRS -->
+<div class="func-srs" id="func-f02">
+<h4>4.2.2 F02 — 📤 借阅图书</h4>
+<table class="srs-table">
+<tr><th>功能ID</th><td>F02</td></tr>
+<tr><th>功能名称</th><td>📤 借阅图书</td></tr>
+<tr><th>所属模块</th><td><span class="priority-high">🔴 核心业务模块（高优先级·必做）</span></td></tr>
+<tr><th>对应方法</th><td><code>public void borrowBook(String title)</code></td></tr>
+<tr><th>功能描述</th><td>根据书名查找图书，若存在且可借，则将其状态改为"已借出"</td></tr>
+<tr><th>输入</th><td>用户输入 <kbd>2</kbd> 回车，然后输入书名回车</td></tr>
+<tr><th>处理逻辑</th><td><ol><li>提示用户输入书名</li><li>遍历数组，通过 <code>equals()</code> 比较书名</li><li>若找到且可借，调用 <code>setBorrowed(true)</code></li><li>若找到但已借出，提示"该书已被借出"</li><li>若未找到，提示"未找到该书"</li></ol></td></tr>
+<tr><th>输出</th><td><pre>请输入书名：Java编程思想
+✅ 借阅成功：《Java编程思想》请按时归还。</pre></td></tr>
+<tr><th>异常处理</th><td>书名输入为空时，提示"书名不能为空"</td></tr>
+<tr><th>前置条件</th><td>Library 已初始化，包含预设图书数据</td></tr>
+<tr><th>后置条件</th><td>目标图书的 <code>isBorrowed</code> 置为 <code>true</code></td></tr>
+</table>
+</div>
+<!-- F03 SRS -->
+<div class="func-srs" id="func-f03">
+<h4>4.2.3 F03 — 📥 归还图书</h4>
+<table class="srs-table">
+<tr><th>功能ID</th><td>F03</td></tr>
+<tr><th>功能名称</th><td>📥 归还图书</td></tr>
+<tr><th>所属模块</th><td><span class="priority-high">🔴 核心业务模块（高优先级·必做）</span></td></tr>
+<tr><th>对应方法</th><td><code>public void returnBook(String title)</code></td></tr>
+<tr><th>功能描述</th><td>根据书名查找图书，若存在且已借出，则将其状态改为"可借"</td></tr>
+<tr><th>输入</th><td>用户输入 <kbd>3</kbd> 回车，然后输入书名回车</td></tr>
+<tr><th>处理逻辑</th><td><ol><li>提示用户输入书名</li><li>遍历数组查找匹配的图书</li><li>若找到且已借出，调用 <code>setBorrowed(false)</code></li><li>若找到但未被借出，提示"该书未被借出，无需归还"</li><li>若未找到，提示"未找到该书"</li></ol></td></tr>
+<tr><th>输出</th><td><pre>请输入书名：深入理解计算机系统
+✅ 归还成功：《深入理解计算机系统》欢迎再次借阅。</pre></td></tr>
+<tr><th>异常处理</th><td>书名输入为空时，提示"书名不能为空"</td></tr>
+<tr><th>后置条件</th><td>目标图书的 <code>isBorrowed</code> 置为 <code>false</code></td></tr>
+</table>
+</div>
+<!-- F04 SRS -->
+<div class="func-srs" id="func-f04">
+<h4>4.2.4 F04 — 🔍 搜索图书</h4>
+<table class="srs-table">
+<tr><th>功能ID</th><td>F04</td></tr>
+<tr><th>功能名称</th><td>🔍 搜索图书</td></tr>
+<tr><th>所属模块</th><td><span class="priority-mid">🟡 进阶功能模块（中优先级·建议完成）</span></td></tr>
+<tr><th>对应方法</th><td><code>public void searchBook(String keyword)</code></td></tr>
+<tr><th>功能描述</th><td>输入关键词，模糊匹配书名或作者名，显示所有匹配的图书</td></tr>
+<tr><th>输入</th><td>用户输入 <kbd>4</kbd> 回车，然后输入关键词回车</td></tr>
+<tr><th>处理逻辑</th><td><ol><li>使用 <code>contains()</code> 方法匹配书名或作者名</li><li>遍历数组收集所有匹配项</li><li>以表格形式输出结果</li></ol></td></tr>
+<tr><th>输出</th><td><pre>请输入搜索关键词：Java
+===== 🔍 搜索结果 =====
+1 | Java编程思想 | Bruce Eckel | ✅ 可借</pre></td></tr>
+<tr><th>异常处理</th><td>无匹配结果时提示"未找到相关图书"</td></tr>
+<tr><th>前置条件</th><td>Library 已初始化</td></tr>
+<tr><th>后置条件</th><td>无状态变更（只读操作）</td></tr>
+</table>
+</div>
+</section>
+<section class="chapter" id="ch3">
+<div class="chapter-header">
+<span class="chapter-number">第三章</span>
+<h2 class="chapter-title">🏛 类设计与UML图</h2>
+<p class="chapter-desc">教会学生看懂UML类图，呈现系统三个核心类的详细设计，明确类间协作关系。</p>
+</div>
+<div class="content-card">
+<h3>📘 知识拓展：什么是UML图？</h3>
+<p>UML 的全称是 <strong>统一建模语言（Unified Modeling Language）</strong>。它就像是软件工程师界的"<strong style="color:var(--gold);">工程蓝图</strong>"或"<strong style="color:var(--gold);">世界通用语</strong>"。</p>
+<p>在盖大楼之前，建筑师需要画出平面图、结构图和水电图。同样，在编写复杂的 Java 程序之前，我们也需要用一套标准化的图形符号，把脑子里的想法、系统的结构和业务流程画出来，这就是 UML 图。</p>
+<table>
+<tr><th>UML作用</th><th>核心价值</th><th>一句话说明</th></tr>
+<tr><td>可视化复杂逻辑</td><td>理清思路</td><td>写代码前先画图，发现逻辑漏洞</td></tr>
+<tr><td>统一沟通语言</td><td>减少歧义</td><td>团队成员对系统设计的理解达成共识</td></tr>
+<tr><td>指导代码编写</td><td>施工蓝图</td><td>把图中的方框和方法翻译成Java代码</td></tr>
+<tr><td>沉淀项目文档</td><td>知识传承</td><td>长期保存系统的核心设计思想</td></tr>
+</table>
+</div>
+<div class="content-card">
+<h3>🚩 本实训UML类图</h3>
+<p>本次《自助借阅系统》实训中，我们重点使用 <strong>UML类图（Class Diagram）</strong>。</p>
+<div class="mermaid-box" onclick="openModal(this)">
+<pre class="mermaid">
+classDiagram
+    class TestSystem {
+        -Scanner input
+        +main(String[] args) void
+        +printMenu() void
+    }
+    class Library {
+        -Book[] books
+        -int count
+        +Library()
+        +showAllBooks() void
+        +borrowBook(String name) void
+        +returnBook(String name) void
+        +searchBook(String keyword) void
+        +showStats() void
+    }
+    class Book {
+        -String title
+        -String author
+        -boolean isBorrowed
+        +Book(String title, String author)
+        +getTitle() String
+        +getAuthor() String
+        +isBorrowed() boolean
+        +setBorrowed(boolean status) void
+        +toString() String
+    }
+    TestSystem ..> Library : 调用
+    Library "1" *-- "0..*" Book : 包含/管理
+</pre>
+</div>
+</div>
+<div class="content-card">
+<h3>🏛 三层架构图</h3>
+<p>系统采用经典的三层架构设计，自顶向下分别为表现层、业务逻辑层和数据层：</p>
+
+<div class="mermaid-box" onclick="openModal(this)">
+<pre class="mermaid">
+graph TB
+    User["👤 用户输入/输出"] -->|交互| UI["🖥️ TestSystem<br/>表现层（交互）"]
+    UI -->|依赖（调用）| Biz["🧠 Library<br/>业务逻辑层（核心）"]
+    Biz -->|组合（管理）| Data["💾 Book[] 对象数组<br/>数据层（实体）"]
+
+    style User fill:#f8fafc,stroke:#475569,stroke-width:3,color:#1e293b,font-weight:700
+    style UI fill:#eff6ff,stroke:#3b82f6,stroke-width:2,color:#1e40af
+    style Biz fill:#fefce8,stroke:#eab308,stroke-width:2,color:#854d0e
+    style Data fill:#f0fdf4,stroke:#22c55e,stroke-width:2,color:#166534
+</pre>
+</div>
+</div>
+<div class="content-card">
+<h3>📌 各类核心职责</h3>
+<table>
+<tr><th>类名</th><th>架构分层</th><th>职责描述</th><th>关键成员/方法</th><th>一句话记忆</th></tr>
+<tr><td><code>Book</code></td><td>💾 数据层(Entity)</td><td>封装单本图书的信息</td><td><code>title</code>, <code>author</code>, <code>isBorrowed</code>, <code>toString()</code></td><td>"书的身份证"</td></tr>
+<tr><td><code>Library</code></td><td>🧠 业务层(Service)</td><td>管理图书集合与借阅逻辑</td><td><code>Book[] books</code>, <code>borrowBook()</code>, <code>returnBook()</code></td><td>"图书馆管理员"</td></tr>
+<tr><td><code>TestSystem</code></td><td>🖥️ 表现层(Presentation)</td><td>程序入口，菜单交互</td><td><code>main()</code>, <code>printMenu()</code>, <code>Scanner</code></td><td>"前台接待员"</td></tr>
+</table>
+</div>
+<div class="content-card">
+<h3>🔗 类关系详细说明</h3>
+<h4>🔗 依赖关系 (Dependency)</h4>
+<div style="background:rgba(15,15,35,0.5);border-radius:8px;padding:12px;font-family:monospace;margin:8px 0;">TestSystem ..&gt; Library : 调用</div>
+<p><code>TestSystem</code> 依赖于 <code>Library</code>。这意味着 <code>TestSystem</code> 会调用 <code>Library</code> 里的方法来实现用户操作。</p>
+<h4>🔗 组合关系 (Composition)</h4>
+<div style="background:rgba(15,15,35,0.5);border-radius:8px;padding:12px;font-family:monospace;margin:8px 0;">Library "1" *-- "0..*" Book : 包含/管理</div>
+<p><code>Library</code> 包含 <code>Book</code>。Library 内部需要用对象数组 <code>Book[] books</code> 来管理这些 Book 对象。</p>
+</div>
+</section>
+<section class="chapter" id="ch4">
+<div class="chapter-header">
+<span class="chapter-number">第四章</span>
+<h2 class="chapter-title">📘 核心知识点详解</h2>
+<p class="chapter-desc">为了顺利完成本次《自助借阅系统》的开发，你需要扎实掌握以下六大 Java 核心知识点。</p>
+</div>
+
+<div class="content-card">
+<h3>🔖 4.1 类与对象</h3>
+<p><strong>定义：</strong>类是现实世界事物的抽象蓝图，对象是类的具体实例。</p>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:12px 0;">
+<div style="background:rgba(251,191,36,0.04);border-radius:8px;padding:14px;border-left:3px solid var(--gold);"><h4 style="font-size:14px;color:var(--gold);margin-bottom:6px;">📐 类（Class）</h4><p style="font-size:13px;">事物的模板。<code>Book</code>类规定了所有图书应具备"书名、作者、状态"等属性</p></div>
+<div style="background:rgba(251,191,36,0.04);border-radius:8px;padding:14px;border-left:3px solid var(--gold);"><h4 style="font-size:14px;color:var(--gold);margin-bottom:6px;">🔮 对象（Object）</h4><p style="font-size:13px;">类的具体实例。<code>new Book("Java编程思想","Bruce Eckel")</code> 在内存中创建了一本实实在在的书</p></div>
+</div>
+<pre><code><span class="comment">// Book.java - 类的定义</span>
+<span class="keyword">public class</span> <span class="type">Book</span> {
+    <span class="keyword">private</span> <span class="type">String</span> title;
+    <span class="keyword">private</span> <span class="type">String</span> author;
+    <span class="keyword">private boolean</span> isBorrowed;
+    <span class="keyword">public</span> <span class="method">Book</span>(<span class="type">String</span> title, <span class="type">String</span> author) {
+        <span class="keyword">this</span>.title = title;
+        <span class="keyword">this</span>.author = author;
+    }
+}
+<span class="type">Book</span> book1 = <span class="keyword">new</span> <span class="method">Book</span>(<span class="string">"Java编程思想"</span>, <span class="string">"Bruce Eckel"</span>);</code></pre>
+</div>
+
+<div class="content-card">
+<h3>🔖 4.2 封装</h3>
+<p><strong>定义：</strong>隐藏内部细节，保护数据安全，对外提供受控的访问入口。</p>
+<pre><code><span class="keyword">private</span> <span class="type">String</span> title;
+<span class="keyword">public</span> <span class="type">String</span> <span class="method">getTitle</span>() { <span class="keyword">return</span> title; }
+<span class="comment">// 如果isBorrowed是public的，任何代码都可以book.isBorrowed = true
+// 导致图书管理混乱。必须通过setBorrowed()方法受控修改</span></code></pre>
+</div>
+
+<div class="content-card">
+<h3>🔖 4.3 构造方法</h3>
+<p><strong>定义：</strong>在创建对象时对属性进行初始化的特殊方法。</p>
+<pre><code><span class="keyword">public</span> <span class="method">Book</span>() {}
+<span class="keyword">public</span> <span class="method">Book</span>(<span class="type">String</span> title, <span class="type">String</span> author) {
+    <span class="keyword">this</span>.title = title;
+    <span class="keyword">this</span>.author = author;
+    <span class="keyword">this</span>.isBorrowed = <span class="keyword">false</span>;
+}</code></pre>
+</div>
+
+<div class="content-card">
+<h3>🔖 4.4 Static关键字</h3>
+<p><strong>定义：</strong>static成员属于类本身，不属于某个对象，在类加载时分配内存。</p>
+<pre><code><span class="keyword">public class</span> <span class="type">TestSystem</span> {
+    <span class="keyword">private static</span> <span class="type">Scanner</span> scanner = <span class="keyword">new</span> <span class="method">Scanner</span>(System.in);
+    <span class="keyword">private static</span> <span class="type">Library</span> library = <span class="keyword">new</span> <span class="method">Library</span>();
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        library.showAllBooks();
+    }
+}</code></pre>
+<p><strong style="color:var(--gold);">💡</strong> main方法是static的，static方法只能直接调用static变量。</p>
+</div>
+
+<div class="content-card">
+<h3>🔖 4.5 对象数组</h3>
+<p><strong>定义：</strong>数组元素类型为类的数组，用于存储多个对象。</p>
+<pre><code><span class="keyword">private</span> <span class="type">Book</span>[] books = <span class="keyword">new</span> <span class="type">Book</span>[10];
+<span class="keyword">private int</span> count = 0;
+<span class="keyword">private void</span> <span class="method">addBook</span>(<span class="type">Book</span> book) { books[count++] = book; }
+<span class="keyword">for</span> (<span class="keyword">int</span> i = 0; i &lt; count; i++) {
+    <span class="keyword">if</span> (books[i].getTitle().equals(<span class="string">"设计模式"</span>)) { }
+}</code></pre>
+</div>
+
+<div class="content-card">
+<h3>🔖 4.6 Scanner</h3>
+<p><strong>定义：</strong>Java官方提供的工具类，用于获取用户在控制台的键盘输入。</p>
+<pre><code><span class="type">Scanner</span> scanner = <span class="keyword">new</span> <span class="method">Scanner</span>(System.in);
+System.out.print(<span class="string">"请输入书名: "</span>);
+<span class="type">String</span> bookName = scanner.nextLine();</code></pre>
+</div>
+
+<div class="content-card">
+<h3>🔖 4.7 循环与分支</h3>
+<p><strong>定义：</strong>循环用于重复执行代码块，分支用于根据条件选择执行路径。</p>
+<pre><code><span class="keyword">while</span> (<span class="keyword">true</span>) {
+    printMenu();
+    <span class="keyword">int</span> choice = Integer.parseInt(scanner.nextLine());
+    <span class="keyword">switch</span> (choice) {
+        <span class="keyword">case</span> 1: library.showAllBooks(); <span class="keyword">break</span>;
+        <span class="keyword">case</span> 6: System.out.println(<span class="string">"再见！"</span>); <span class="keyword">return</span>;
+        <span class="keyword">default</span>: System.out.println(<span class="string">"无效输入"</span>);
+    }
+}</code></pre>
+</div>
+</section>
+<section class="chapter" id="ch5">
+<div class="chapter-header">
+<span class="chapter-number">第五章</span>
+<h2 class="chapter-title">📋 实训流程设计</h2>
+<p class="chapter-desc">用软件工程标准（SDLC）来组织实训流程，培养工程化思维。</p>
+</div>
+<div class="content-card">
+<h3>📊 阶段总览表</h3>
+<table>
+<tr><th>阶段</th><th>名称</th><th>核心任务</th><th>产出物</th><th>时间占比</th></tr>
+<tr><td>1</td><td>📋 需求分析与理解</td><td>明确"做什么"</td><td>需求理解确认</td><td>5-10%</td></tr>
+<tr><td>2</td><td>📐 系统设计</td><td>规划"怎么做"</td><td>UML类图 + 接口定义</td><td>10-15%</td></tr>
+<tr><td>3</td><td>💻 编码实现</td><td>将设计转化为代码</td><td>Book/Library/TestSystem源码</td><td>50-60%</td></tr>
+<tr><td>4</td><td>🧪 测试与验证</td><td>确保系统"做对了"</td><td>测试结果</td><td>15-20%</td></tr>
+<tr><td>5</td><td>📦 部署与交付</td><td>成果提交与总结</td><td>源码包 + 实训报告</td><td>5-10%</td></tr>
+</table>
+</div>
+<div class="content-card">
+<h3>📋 第一阶段：需求分析与理解</h3>
+<p><strong>⏱ 建议用时：</strong>15分钟（180分钟版）</p>
+<ol>
+<li><strong>研读SRS文档：</strong>仔细阅读本手册前三章，理解六大核心功能。</li>
+<li><strong>场景代入：</strong>扮演"初级开发工程师"角色。</li>
+<li><strong>边界确认：</strong>明确数据存储方式、运行环境、开发工具。</li>
+</ol>
+</div>
+<div class="content-card">
+<h3>📐 第二阶段：系统设计</h3>
+<p><strong>⏱ 建议用时：</strong>15分钟</p>
+<ol>
+<li><strong>架构设计：</strong>理解三层架构——表现层→业务层→数据层。</li>
+<li><strong>UML建模：</strong>看懂UML类图，确认每个类的属性和方法。</li>
+<li><strong>接口定义：</strong>确认方法签名。</li>
+</ol>
+</div>
+<div class="content-card">
+<h3>💻 第三阶段：编码实现</h3>
+<p><strong>⏱ 建议用时：</strong>100分钟</p>
+<p><strong>编码策略：</strong>采用<strong style="color:var(--gold);">自底向上</strong>策略——先写Book → Library → TestSystem。</p>
+<table>
+<tr><th>顺序</th><th>类名</th><th>依赖</th><th>建议用时</th></tr>
+<tr><td>1</td><td><code>Book.java</code></td><td>无依赖</td><td>25分钟</td></tr>
+<tr><td>2</td><td><code>Library.java</code></td><td>依赖Book</td><td>40分钟</td></tr>
+<tr><td>3</td><td><code>TestSystem.java</code></td><td>依赖Library</td><td>35分钟</td></tr>
+</table>
+<h4 style="margin-top:16px;">📝 编码规范红线</h4>
+<ul>
+<li>✅ 包名全小写，如 <code>com.library</code></li>
+<li>✅ 类名PascalCase，方法名camelCase</li>
+<li>✅ 所有属性用 <code>private</code></li>
+<li>✅ 关键逻辑有中文注释</li>
+<li>✅ 无未使用的变量/方法</li>
+<li>✅ IDEA自动格式化（Ctrl+Alt+L）</li>
+</ul>
+</div>
+<div class="content-card">
+<h3>🧪 第四阶段：测试与验证</h3>
+<p><strong>⏱ 建议用时：</strong>25分钟</p>
+<ol>
+<li><strong>单元测试：</strong>完成一个方法就测试一个。</li>
+<li><strong>集成测试：</strong>执行第七章的全部测试用例。</li>
+<li><strong>异常场景：</strong>输入非法数据、重复操作等。</li>
+</ol>
+</div>
+<div class="content-card">
+<h3>📦 第五阶段：部署与交付</h3>
+<p><strong>⏱ 建议用时：</strong>15分钟</p>
+<ol>
+<li><strong>源码整理：</strong>确保三个Java文件完整规范。</li>
+<li><strong>运行演示：</strong>录制或截图控制台输出。</li>
+<li><strong>提交内容：</strong><code>Book.java</code> + <code>Library.java</code> + <code>TestSystem.java</code> + 截图 + 实训报告</li>
+</ol>
+</div>
+
+</section>
+<section class="chapter" id="ch6">
+<div class="chapter-header">
+<span class="chapter-number">第六章</span>
+<h2 class="chapter-title">💻 编码实训流程</h2>
+<p class="chapter-desc">分步骤、手把手带你完成三个类的编码实现。</p>
+</div>
+
+<div class="content-card">
+<h3>📋 步骤总览</h3>
+<table>
+<tr><th>步骤</th><th>标题</th><th>类/操作</th><th>产出知识</th></tr>
+<tr><td>步骤1</td><td>创建项目与基础包结构</td><td>项目创建</td><td>IDE操作、Package</td></tr>
+<tr><td>步骤2</td><td>开发数据层</td><td>Book.java</td><td>类与对象、封装、构造方法、toString</td></tr>
+<tr><td>步骤3</td><td>开发业务逻辑层</td><td>Library.java</td><td>对象数组、循环、static数据初始化</td></tr>
+<tr><td>步骤4</td><td>开发表现层</td><td>TestSystem.java</td><td>Scanner、while循环、switch-case</td></tr>
+<tr><td>步骤5</td><td>运行与基础测试</td><td>运行测试</td><td>集成运行</td></tr>
+</table>
+</div>
+
+<!-- ===== 步骤1 ===== -->
+<div class="content-card">
+<h3>步骤 1：创建项目与基础包结构</h3>
+<h4>📋 操作指引</h4>
+<ol>
+<li><strong>新建项目：</strong>打开 IntelliJ IDEA，点击 <code>New Project</code>。<br>
+- <strong>Name（项目名称）：</strong>输入 <code>LibrarySystem</code>。<br>
+- <strong>Location（项目路径）：</strong>选择本地磁盘路径。<br>
+- <strong>JDK：</strong>确保选择 17 或更高版本。<br>
+- 点击 <code>Create</code> 完成项目创建。</li>
+<li><strong>创建包（Package）：</strong><br>
+- 在左侧项目视图中，右键点击 <code>src</code> → <code>New</code> → <code>Package</code>。<br>
+- 输入包名：<code>com.library</code>，按回车确认。</li>
+</ol>
+<div class="callout info">💡 <strong>包名规范：</strong> Java 包名采用 <strong>倒置域名</strong> 命名法，如 <code>com.library</code>。所有字母小写，多级包名之间用点 <code>.</code> 分隔。</div>
+</div>
+
+<!-- ===== 步骤2：Book.java ===== -->
+<div class="content-card">
+<h3>步骤 2：开发数据层 —— Book.java</h3>
+<h4>📋 操作指引</h4>
+<ol>
+<li>在 <code>com.library</code> 包下新建 Java 类，命名为 <code>Book</code>。</li>
+<li>声明三个私有属性：<code>title</code>（书名）、<code>author</code>（作者）、<code>isBorrowed</code>（借阅状态）。</li>
+<li>编写有参构造方法 <code>Book(String title, String author)</code>。</li>
+<li>为每个属性添加 Getter 方法，为 <code>isBorrowed</code> 添加 Setter 方法。</li>
+<li>重写 <code>toString()</code> 方法，返回格式化的图书信息。</li>
+</ol>
+<h4>💻 完整代码</h4>
+<div class="code-block-wrapper">
+<button class="copy-btn" onclick="copyCode(this)">📋 复制代码</button>
+<pre><code><span data-tip="包声明，将类组织到命名空间中避免类名冲突" class="kw">package</span> com.library;
+
+<span class="cm">// 1. 类的定义（public class）</span>
+<span class="kw">public class</span> <span data-tip="图书实体类，封装了书名、作者和借阅状态" class="tp">Book</span> {
+    <span class="cm">// 2. 私有属性（封装）</span>
+    <span data-tip="访问修饰符，限制属性仅在类内部访问（封装）" class="kw">private</span> <span data-tip="Java标准库中的字符串类型，用于存储文本数据" class="tp">String</span> title;
+    <span data-tip="访问修饰符，限制属性仅在类内部访问（封装）" class="kw">private</span> <span data-tip="Java标准库中的字符串类型，用于存储文本数据" class="tp">String</span> author;
+    <span class="kw">private boolean</span> isBorrowed;
+
+    <span class="cm">// 3. 构造方法（初始化对象）</span>
+    <span data-tip="访问修饰符，表示该成员对外公开可访问" class="kw">public</span> <span class="method">Book</span>(<span data-tip="Java标准库中的字符串类型，用于存储文本数据" class="tp">String</span> title, <span data-tip="Java标准库中的字符串类型，用于存储文本数据" class="tp">String</span> author) {
+        <span data-tip="引用当前对象自身，用于区分同名参数和属性" class="kw">this</span>.title = title;
+        <span data-tip="引用当前对象自身，用于区分同名参数和属性" class="kw">this</span>.author = author;
+        <span data-tip="引用当前对象自身，用于区分同名参数和属性" class="kw">this</span>.isBorrowed = <span data-tip="布尔字面量，表示逻辑假值" class="kw">false</span>;
+    }
+
+    <span class="cm">// 4. Getter / Setter（封装访问入口）</span>
+    <span data-tip="访问修饰符，表示该成员对外公开可访问" class="kw">public</span> <span data-tip="Java标准库中的字符串类型，用于存储文本数据" class="tp">String</span> <span class="method">getTitle</span>() { <span data-tip="关键字，从方法中返回一个值或结束方法执行" class="kw">return</span> title; }
+    <span data-tip="访问修饰符，表示该成员对外公开可访问" class="kw">public</span> <span data-tip="Java标准库中的字符串类型，用于存储文本数据" class="tp">String</span> <span class="method">getAuthor</span>() { <span data-tip="关键字，从方法中返回一个值或结束方法执行" class="kw">return</span> author; }
+    <span class="kw">public boolean</span> <span class="method">isBorrowed</span>() { <span data-tip="关键字，从方法中返回一个值或结束方法执行" class="kw">return</span> isBorrowed; }
+    <span class="kw">public void</span> <span class="method">setBorrowed</span>(<span data-tip="布尔类型，只有true/false两个取值（内存中占1位）" class="tp">boolean</span> status) { <span data-tip="引用当前对象自身，用于区分同名参数和属性" class="kw">this</span>.isBorrowed = status; }
+
+    <span class="cm">// 5. 重写 toString（格式化输出）</span>
+    <span class="an">@Override</span>
+    <span data-tip="访问修饰符，表示该成员对外公开可访问" class="kw">public</span> <span data-tip="Java标准库中的字符串类型，用于存储文本数据" class="tp">String</span> <span class="method">toString</span>() {
+        <span data-tip="Java标准库中的字符串类型，用于存储文本数据" class="tp">String</span> status = isBorrowed ? <span class="str">"❌ 已借出"</span> : <span class="str">"✅ 可借"</span>;
+        <span data-tip="关键字，从方法中返回一个值或结束方法执行" class="kw">return</span> <span data-tip="Java标准库中的字符串类型，用于存储文本数据" class="tp">String</span>.format(<span class="str">"%-20s | %-18s | %s"</span>, title, author, status);
+    }
+}</code></pre>
+</div>
+
+<h4>📝 代码解析</h4>
+
+<h5>1. 包声明</h5>
+<pre><code><span data-tip="包声明，将类组织到命名空间中避免类名冲突" class="kw">package</span> com.library;</pre></code>
+<p><strong>解析：</strong> <code>package</code> 关键字将当前类归入 <code>com.library</code> 包中。包是 Java 的命名空间机制，用于解决类名冲突。</p>
+
+<h5>2. 私有属性（封装）</h5>
+<pre><code><span data-tip="访问修饰符，限制属性仅在类内部访问（封装）" class="kw">private</span> <span data-tip="Java标准库中的字符串类型，用于存储文本数据" class="tp">String</span> title;
+<span data-tip="访问修饰符，限制属性仅在类内部访问（封装）" class="kw">private</span> <span data-tip="Java标准库中的字符串类型，用于存储文本数据" class="tp">String</span> author;
+<span class="kw">private boolean</span> isBorrowed;</pre></code>
+<p><strong>解析：</strong> <code>private</code> 是封装的核心体现。将这些属性限制在 <code>Book</code> 类内部，外部无法直接访问或随意修改。<code>String</code> 存储文本；<code>boolean</code> 适合存储只有两种状态的数据（借出/未借出）。</p>
+
+<h5>3. 构造方法（初始化）</h5>
+<pre><code><span data-tip="访问修饰符，表示该成员对外公开可访问" class="kw">public</span> <span class="method">Book</span>(<span data-tip="Java标准库中的字符串类型，用于存储文本数据" class="tp">String</span> title, <span data-tip="Java标准库中的字符串类型，用于存储文本数据" class="tp">String</span> author) {
+    <span data-tip="引用当前对象自身，用于区分同名参数和属性" class="kw">this</span>.title = title;
+    <span data-tip="引用当前对象自身，用于区分同名参数和属性" class="kw">this</span>.author = author;
+    <span data-tip="引用当前对象自身，用于区分同名参数和属性" class="kw">this</span>.isBorrowed = <span data-tip="布尔字面量，表示逻辑假值" class="kw">false</span>;
+}</pre></code>
+<p><strong>解析：</strong> 构造方法在 <code>new</code> 创建对象时自动调用，用于初始化属性。<code>this.title = title</code> 将参数值赋给实例属性（同名区分）。默认新书都是 <strong>可借</strong> 状态。</p>
+
+<h5>4. Getter / Setter（访问入口）</h5>
+<pre><code><span data-tip="访问修饰符，表示该成员对外公开可访问" class="kw">public</span> <span data-tip="Java标准库中的字符串类型，用于存储文本数据" class="tp">String</span> <span class="method">getTitle</span>() { <span data-tip="关键字，从方法中返回一个值或结束方法执行" class="kw">return</span> title; }
+<span class="kw">public void</span> <span class="method">setBorrowed</span>(<span data-tip="布尔类型，只有true/false两个取值（内存中占1位）" class="tp">boolean</span> status) { <span data-tip="引用当前对象自身，用于区分同名参数和属性" class="kw">this</span>.isBorrowed = status; }</pre></code>
+<p><strong>解析：</strong> Getter 提供只读访问，Setter 提供受控修改。封装的意义正在于此——未来可以在 <code>setBorrowed()</code> 中加入日志、权限校验等逻辑，而不影响外部调用代码。</p>
+
+<h5>5. toString 重写（格式化输出）</h5>
+<pre><code><span class="an">@Override</span>
+<span data-tip="访问修饰符，表示该成员对外公开可访问" class="kw">public</span> <span data-tip="Java标准库中的字符串类型，用于存储文本数据" class="tp">String</span> <span class="method">toString</span>() {
+    <span data-tip="Java标准库中的字符串类型，用于存储文本数据" class="tp">String</span> status = isBorrowed ? <span class="str">"❌ 已借出"</span> : <span class="str">"✅ 可借"</span>;
+    <span data-tip="关键字，从方法中返回一个值或结束方法执行" class="kw">return</span> <span data-tip="Java标准库中的字符串类型，用于存储文本数据" class="tp">String</span>.format(...);
+}</pre></code>
+<p><strong>解析：</strong> <code>@Override</code> 注解告诉编译器我们要重写父类 <code>Object</code> 的 <code>toString()</code> 方法。使用<strong>三元运算符</strong> <code>? :</code> 根据 <code>isBorrowed</code> 状态显示可借/已借出。</p>
+
+<div class="callout warn">⚠️ <strong>避坑提醒：</strong> 构造方法名必须与类名<strong>完全一致</strong>（包括大小写），且没有返回类型。常见的错误是写成 <code>public void Book()</code> ——这会变成一个普通方法而不是构造方法。</div>
+</div>
+
+<!-- ===== 步骤3：Library.java ===== -->
+<div class="content-card">
+<h3>步骤 3：开发业务逻辑层 —— Library.java</h3>
+<h4>📋 操作指引</h4>
+<ol>
+<li>在 <code>com.library</code> 包下新建类 <code>Library</code>。</li>
+<li>声明 <code>Book[] books</code> 对象数组和 <code>int count</code> 计数器。</li>
+<li>编写构造方法，初始化数组并调用 <code>addBook()</code> 预设数据。</li>
+<li>依次实现 5 个业务方法：<code>showAllBooks()</code>、<code>borrowBook()</code>、<code>returnBook()</code>、<code>searchBook()</code>、<code>showStats()</code>。</li>
+</ol>
+<h4>💻 完整代码</h4>
+<div class="code-block-wrapper">
+<button class="copy-btn" onclick="copyCode(this)">📋 复制代码</button>
+<pre><code><span data-tip="包声明，将类组织到命名空间中避免类名冲突" class="kw">package</span> com.library;
+
+<span class="cm">// F01 ~ F05: 全部业务方法</span>
+<span class="kw">public class</span> <span data-tip="图书馆业务类，管理图书集合和所有业务操作" class="tp">Library</span> {
+    <span class="cm">// 1. 属性声明（对象数组 + 计数器）</span>
+    <span data-tip="访问修饰符，限制属性仅在类内部访问（封装）" class="kw">private</span> <span data-tip="图书实体类，封装了书名、作者和借阅状态" class="tp">Book</span>[] books;
+    <span class="kw">private int</span> count;
+
+    <span class="cm">// 2. 构造方法（初始化 + 预设数据）</span>
+    <span data-tip="访问修饰符，表示该成员对外公开可访问" class="kw">public</span> <span class="method">Library</span>() {
+        books = <span data-tip="关键字，用于在堆内存中创建对象实例" class="kw">new</span> <span data-tip="图书实体类，封装了书名、作者和借阅状态" class="tp">Book</span>[10];
+        initData();
+    }
+
+    <span class="cm">// 3. initData：预设5本图书</span>
+    <span class="kw">private void</span> <span class="method">initData</span>() {
+        addBook(<span data-tip="关键字，用于在堆内存中创建对象实例" class="kw">new</span> <span class="method">Book</span>(<span class="str">"Java编程思想"</span>, <span class="str">"Bruce Eckel"</span>));
+        addBook(<span data-tip="关键字，用于在堆内存中创建对象实例" class="kw">new</span> <span class="method">Book</span>(<span class="str">"深入理解计算机系统"</span>, <span class="str">"Randal E. Bryant"</span>));
+        addBook(<span data-tip="关键字，用于在堆内存中创建对象实例" class="kw">new</span> <span class="method">Book</span>(<span class="str">"算法导论"</span>, <span class="str">"Thomas H. Cormen"</span>));
+        addBook(<span data-tip="关键字，用于在堆内存中创建对象实例" class="kw">new</span> <span class="method">Book</span>(<span class="str">"设计模式"</span>, <span class="str">"GoF"</span>));
+        addBook(<span data-tip="关键字，用于在堆内存中创建对象实例" class="kw">new</span> <span class="method">Book</span>(<span class="str">"数据结构与算法分析"</span>, <span class="str">"Mark Allen Weiss"</span>));
+    }
+
+    <span class="cm">// 4. addBook：添加图书（边界检查）</span>
+    <span class="kw">private void</span> <span class="method">addBook</span>(<span data-tip="图书实体类，封装了书名、作者和借阅状态" class="tp">Book</span> book) {
+        <span data-tip="条件判断语句关键字，根据条件执行不同分支" class="kw">if</span> (count &lt; books.length) {
+            books[count++] = book;
+        }
+    }
+
+    <span class="cm">// F01: 陈列所有图书</span>
+    <span class="kw">public void</span> <span class="method">showAllBooks</span>() {
+        System.out.println(<span class="str">"===== 📚 馆内全部图书 ====="</span>);
+        System.out.println(<span class="str">"编号 | 书名                | 作者               | 状态"</span>);
+        <span data-tip="循环语句关键字，适用于已知次数的遍历" class="kw">for</span> (<span data-tip="整型，32位有符号整数，范围约±21亿" class="kw">int</span> i = 0; i &lt; count; i++) {
+            System.out.println((i+1) + <span class="str">"    | "</span> + books[i].toString());
+        }
+    }
+
+    <span class="cm">// F02: 借阅图书</span>
+    <span class="kw">public void</span> <span class="method">borrowBook</span>(<span data-tip="Java标准库中的字符串类型，用于存储文本数据" class="tp">String</span> title) {
+        <span data-tip="循环语句关键字，适用于已知次数的遍历" class="kw">for</span> (<span data-tip="整型，32位有符号整数，范围约±21亿" class="kw">int</span> i = 0; i &lt; count; i++) {
+            <span data-tip="条件判断语句关键字，根据条件执行不同分支" class="kw">if</span> (books[i].getTitle().equals(title)) {
+                <span data-tip="条件判断语句关键字，根据条件执行不同分支" class="kw">if</span> (!books[i].isBorrowed()) {
+                    books[i].setBorrowed(<span data-tip="布尔字面量，表示逻辑真值" class="kw">true</span>);
+                    System.out.println(<span class="str">"✅ 借阅成功：《"</span> + title + <span class="str">"》"</span>);
+                } <span data-tip="与if配合使用，条件为false时执行的代码块" class="kw">else</span> {
+                    System.out.println(<span class="str">"❌ 该书已被借出"</span>);
+                }
+                <span data-tip="关键字，从方法中返回一个值或结束方法执行" class="kw">return</span>;
+            }
+        }
+        System.out.println(<span class="str">"❌ 未找到该书：《"</span> + title + <span class="str">"》"</span>);
+    }
+
+    <span class="cm">// F03: 归还图书</span>
+    <span class="kw">public void</span> <span class="method">returnBook</span>(<span data-tip="Java标准库中的字符串类型，用于存储文本数据" class="tp">String</span> title) {
+        <span data-tip="循环语句关键字，适用于已知次数的遍历" class="kw">for</span> (<span data-tip="整型，32位有符号整数，范围约±21亿" class="kw">int</span> i = 0; i &lt; count; i++) {
+            <span data-tip="条件判断语句关键字，根据条件执行不同分支" class="kw">if</span> (books[i].getTitle().equals(title)) {
+                <span data-tip="条件判断语句关键字，根据条件执行不同分支" class="kw">if</span> (books[i].isBorrowed()) {
+                    books[i].setBorrowed(<span data-tip="布尔字面量，表示逻辑假值" class="kw">false</span>);
+                    System.out.println(<span class="str">"✅ 归还成功：《"</span> + title + <span class="str">"》"</span>);
+                } <span data-tip="与if配合使用，条件为false时执行的代码块" class="kw">else</span> {
+                    System.out.println(<span class="str">"✅ 该书未被借出，无需归还"</span>);
+                }
+                <span data-tip="关键字，从方法中返回一个值或结束方法执行" class="kw">return</span>;
+            }
+        }
+        System.out.println(<span class="str">"❌ 未找到该书：《"</span> + title + <span class="str">"》"</span>);
+    }
+
+    <span class="cm">// F04: 搜索图书（模糊匹配）</span>
+    <span class="kw">public void</span> <span class="method">searchBook</span>(<span data-tip="Java标准库中的字符串类型，用于存储文本数据" class="tp">String</span> keyword) {
+        <span data-tip="布尔类型，只有true/false两个取值（内存中占1位）" class="kw">boolean</span> found = <span data-tip="布尔字面量，表示逻辑假值" class="kw">false</span>;
+        <span data-tip="循环语句关键字，适用于已知次数的遍历" class="kw">for</span> (<span data-tip="整型，32位有符号整数，范围约±21亿" class="kw">int</span> i = 0; i &lt; count; i++) {
+            <span data-tip="条件判断语句关键字，根据条件执行不同分支" class="kw">if</span> (books[i].getTitle().contains(keyword)
+                || books[i].getAuthor().contains(keyword)) {
+                System.out.println((i+1) + <span class="str">"    | "</span> + books[i].toString());
+                found = <span data-tip="布尔字面量，表示逻辑真值" class="kw">true</span>;
+            }
+        }
+        <span data-tip="条件判断语句关键字，根据条件执行不同分支" class="kw">if</span> (!found) System.out.println(<span class="str">"未找到相关图书"</span>);
+    }
+
+    <span class="cm">// F05: 统计信息</span>
+    <span class="kw">public void</span> <span class="method">showStats</span>() {
+        <span data-tip="整型，32位有符号整数，范围约±21亿" class="kw">int</span> borrowed = 0;
+        <span data-tip="循环语句关键字，适用于已知次数的遍历" class="kw">for</span> (<span data-tip="整型，32位有符号整数，范围约±21亿" class="kw">int</span> i = 0; i &lt; count; i++) {
+            <span data-tip="条件判断语句关键字，根据条件执行不同分支" class="kw">if</span> (books[i].isBorrowed()) borrowed++;
+        }
+        System.out.println(<span class="str">"📚 图书总数："</span> + count);
+        System.out.println(<span class="str">"✅ 可借数量："</span> + (count - borrowed));
+        System.out.println(<span class="str">"❌ 已借出："</span> + borrowed);
+        System.out.printf(<span class="str">"📈 借出率：%.1f%%&#92;n"</span>, (borrowed * 100.0 / count));
+    }
+}</code></pre>
+</div>
+
+<h4>📝 代码解析</h4>
+
+<h5>1. 属性声明（对象数组）</h5>
+<pre><code><span data-tip="访问修饰符，限制属性仅在类内部访问（封装）" class="kw">private</span> <span data-tip="图书实体类，封装了书名、作者和借阅状态" class="tp">Book</span>[] books;
+<span class="kw">private int</span> count;</pre></code>
+<p><strong>解析：</strong> <code>Book[]</code> 是<strong>对象数组</strong>，每个元素存放 <code>Book</code> 对象的引用。<code>count</code> 记录当前已存放的图书数量，避免遍历整个数组（有些位置可能为 null）。</p>
+
+<h5>2. 构造方法与 initData</h5>
+<pre><code>books = <span data-tip="关键字，用于在堆内存中创建对象实例" class="kw">new</span> <span data-tip="图书实体类，封装了书名、作者和借阅状态" class="tp">Book</span>[10];
+initData();</pre></code>
+<p><strong>解析：</strong> <code>new Book[10]</code> 创建长度为 10 的对象数组，<code>initData()</code> 预设 5 本经典计算机图书作为初始馆藏。</p>
+
+<h5>3. borrowBook（equals 比较）</h5>
+<pre><code><span data-tip="条件判断语句关键字，根据条件执行不同分支" class="kw">if</span> (books[i].getTitle().equals(title)) { ... }</pre></code>
+<p><strong>解析：</strong> 调用 <code>equals()</code> 方法比较字符串内容是否相等。找到后检查 <code>isBorrowed()</code> 状态：可借→修改为已借出；已借出→提示拦截。</p>
+
+<h5>4. showStats（循环统计）</h5>
+<pre><code><span data-tip="整型，32位有符号整数，范围约±21亿" class="kw">int</span> borrowed = 0;
+<span data-tip="循环语句关键字，适用于已知次数的遍历" class="kw">for</span> (<span data-tip="整型，32位有符号整数，范围约±21亿" class="kw">int</span> i = 0; i &lt; count; i++) {
+    <span data-tip="条件判断语句关键字，根据条件执行不同分支" class="kw">if</span> (books[i].isBorrowed()) borrowed++;
+}
+System.out.printf(<span class="str">"📈 借出率：%.1f%%&#92;n"</span>, (borrowed * 100.0 / count));</pre></code>
+<p><strong>解析：</strong> 遍历数组统计已借出数量，用 <code>printf</code> 格式化输出百分比。这里存在 <strong>整数除法陷阱</strong>：<code>borrowed * 100.0 / count</code> 将其中一个操作数转为 <code>double</code>，否则整数除法结果永远为 0 或 1。</p>
+
+<div class="callout warn">⚠️ <strong>避坑提醒：</strong> <code>String</code> 比较必须用 <code>equals()</code>，不能用 <code>==</code>。<code>==</code> 比较的是引用地址，而 <code>equals()</code> 比较的是字符串内容。这是 Java 初学者最容易犯的错误之一。</div>
+</div>
+
+<!-- ===== 步骤4：TestSystem.java ===== -->
+<div class="content-card">
+<h3>步骤 4：开发表现层 —— TestSystem.java</h3>
+<h4>📋 操作指引</h4>
+<ol>
+<li>在 <code>com.library</code> 包下新建类 <code>TestSystem</code>，勾选 <code>main</code> 方法。</li>
+<li>声明 <code>static Scanner</code> 和 <code>static Library</code> 类变量。</li>
+<li>在 <code>main</code> 方法中使用 <code>while(true)</code> 循环 + <code>switch</code> 分支驱动菜单流程。</li>
+<li>使用 <code>try-catch</code> 捕获 <code>NumberFormatException</code> 处理非法输入。</li>
+</ol>
+<h4>💻 完整代码</h4>
+<div class="code-block-wrapper">
+<button class="copy-btn" onclick="copyCode(this)">📋 复制代码</button>
+<pre><code><span data-tip="包声明，将类组织到命名空间中避免类名冲突" class="kw">package</span> com.library;
+
+<span class="cm">// 1. 导入 Scanner 工具类</span>
+<span data-tip="导入其他包中的类，便于在当前类中使用" class="kw">import</span> java.util.Scanner;
+
+<span class="cm">// F06: 退出系统在这里实现</span>
+<span class="kw">public class</span> <span data-tip="测试主类，包含main方法，提供控制台交互界面" class="tp">TestSystem</span> {
+    <span class="cm">// 2. 静态变量（static 关键字）</span>
+    <span class="kw">private static</span> <span data-tip="Java标准输入输出工具类，用于读取键盘输入" class="tp">Scanner</span> scanner = <span data-tip="关键字，用于在堆内存中创建对象实例" class="kw">new</span> <span class="method">Scanner</span>(System.in);
+    <span class="kw">private static</span> <span data-tip="图书馆业务类，管理图书集合和所有业务操作" class="tp">Library</span> library = <span data-tip="关键字，用于在堆内存中创建对象实例" class="kw">new</span> <span class="method">Library</span>();
+
+    <span class="cm">// 3. main 方法（程序入口）</span>
+    <span class="kw">public static void</span> <span class="method">main</span>(<span data-tip="Java标准库中的字符串类型，用于存储文本数据" class="tp">String</span>[] args) {
+        System.out.println(<span class="str">"========================================"</span>);
+        System.out.println(<span class="str">"  📚 自助借阅系统 v1.0"</span>);
+        System.out.println(<span class="str">"========================================"</span>);
+
+        <span class="cm">// 4. while(true) 无限循环 + switch-case</span>
+        <span data-tip="循环语句关键字，条件为true时持续执行" class="kw">while</span> (<span data-tip="布尔字面量，表示逻辑真值" class="kw">true</span>) {
+            printMenu();
+            <span class="kw">try</span> {
+                <span data-tip="整型，32位有符号整数，范围约±21亿" class="kw">int</span> choice = Integer.parseInt(scanner.nextLine());
+                <span class="kw">switch</span> (choice) {
+                    <span class="kw">case</span> 1: library.showAllBooks(); <span class="kw">break</span>;
+                    <span class="kw">case</span> 2:
+                        System.out.print(<span class="str">"请输入书名："</span>);
+                        library.borrowBook(scanner.nextLine());
+                        <span class="kw">break</span>;
+                    <span class="kw">case</span> 3:
+                        System.out.print(<span class="str">"请输入书名："</span>);
+                        library.returnBook(scanner.nextLine());
+                        <span class="kw">break</span>;
+                    <span class="kw">case</span> 4:
+                        System.out.print(<span class="str">"请输入搜索关键词："</span>);
+                        library.searchBook(scanner.nextLine());
+                        <span class="kw">break</span>;
+                    <span class="kw">case</span> 5: library.showStats(); <span class="kw">break</span>;
+                    <span class="kw">case</span> 6:
+                        System.out.println(<span class="str">"感谢使用，再见！"</span>);
+                        <span data-tip="关键字，从方法中返回一个值或结束方法执行" class="kw">return</span>;
+                    <span class="kw">default</span>:
+                        System.out.println(<span class="str">"⚠️ 无效输入，请输入 1-6"</span>);
+                }
+            } <span class="kw">catch</span> (<span class="tp">NumberFormatException</span> e) {
+                System.out.println(<span class="str">"⚠️ 请输入数字！"</span>);
+            }
+        }
+    }
+
+    <span class="cm">// 5. 打印菜单（控制台输出）</span>
+    <span class="kw">public static void</span> <span class="method">printMenu</span>() {
+        System.out.println(<span class="str">"&#92;n===== 📋 主菜单 ====="</span>);
+        System.out.println(<span class="str">"1. 📚 陈列所有图书"</span>);
+        System.out.println(<span class="str">"2. 📤 借阅图书"</span>);
+        System.out.println(<span class="str">"3. 📥 归还图书"</span>);
+        System.out.println(<span class="str">"4. 🔍 搜索图书"</span>);
+        System.out.println(<span class="str">"5. 📊 统计信息"</span>);
+        System.out.println(<span class="str">"6. 🚪 退出系统"</span>);
+        System.out.print(<span class="str">"请选择操作 (1-6)："</span>);
+    }
+}</code></pre>
+</div>
+
+<h4>📝 代码解析</h4>
+
+<h5>1. 包声明与导入</h5>
+<pre><code><span class="kw">package</span> com.library;
+<span class="kw">import</span> java.util.Scanner;</pre></code>
+<p><strong>解析：</strong> <code>import</code> 告诉编译器我们要使用 <code>java.util</code> 包下的 <code>Scanner</code> 类。JDK 自带的成千上万个类被组织在不同的包中，需要 <code>import</code> 才能使用。</p>
+
+<h5>2. 静态变量（static 关键字）</h5>
+<pre><code><span class="kw">private static</span> <span class="tp">Scanner</span> scanner = <span class="kw">new</span> <span class="method">Scanner</span>(System.in);
+<span class="kw">private static</span> <span class="tp">Library</span> library = <span class="kw">new</span> <span class="method">Library</span>();</pre></code>
+<p><strong>解析：</strong> <code>static</code> 变量属于类本身，所有对象共享同一份。因为 <code>main</code> 方法是 <code>static</code> 的，它只能直接访问 <code>static</code> 变量——这是 Java 的规则。</p>
+
+<h5>3. while(true) + switch-case（循环与分支）</h5>
+<pre><code><span class="kw">while</span> (<span class="kw">true</span>) {
+    printMenu();
+    <span class="kw">int</span> choice = Integer.parseInt(scanner.nextLine());
+    <span class="kw">switch</span> (choice) {
+        <span class="kw">case</span> 1: library.showAllBooks(); <span class="kw">break</span>;
+        <span class="kw">case</span> 6: <span class="kw">return</span>;
+        <span class="kw">default</span>: ...
+    }
+}</pre></code>
+<p><strong>解析：</strong> <code>while(true)</code> 创建无限循环，直到遇到 <code>return</code> 才退出。<code>switch</code> 根据用户输入的数字决定执行哪个功能。注意 <code>break</code> 必不可少，否则会穿透到下一个 case。</p>
+
+<h5>4. try-catch（异常处理）</h5>
+<pre><code><span class="kw">try</span> {
+    <span class="kw">int</span> choice = Integer.parseInt(scanner.nextLine());
+} <span class="kw">catch</span> (<span class="tp">NumberFormatException</span> e) {
+    System.out.println(<span class="str">"⚠️ 请输入数字！"</span>);
+}</pre></code>
+<p><strong>解析：</strong> 如果用户输入的不是数字，<code>Integer.parseInt()</code> 会抛出 <code>NumberFormatException</code> 异常。<code>try-catch</code> 捕获后打印友好提示，程序不崩溃。</p>
+
+<div class="callout warn">⚠️ <strong>避坑提醒：</strong> <code>nextInt()</code> 读取整数后会遗留换行符，导致下次 <code>nextLine()</code> 读到空行。标准做法是统一使用 <code>nextLine()</code> 读取字符串，再用 <code>Integer.parseInt()</code> 转换。</div>
+</div>
+
+<!-- ===== 步骤5：运行测试 ===== -->
+<div class="content-card">
+<h3>步骤 5：运行与基础测试</h3>
+<h4>📋 操作指引</h4>
+<ol>
+<li>右键点击 <code>TestSystem.java</code> → <code>Run 'TestSystem.main()'</code>。</li>
+<li>依次测试五大功能：陈列图书 → 借阅 → 归还 → 搜索 → 统计。</li>
+<li>输入非数字字符测试异常处理。</li>
+</ol>
+<h4>🔍 运行效果</h4>
+<div class="console-output"><pre>========================================
+  📚 自助借阅系统 v1.0
+========================================
+
+===== 📋 主菜单 =====
+1. 📚 陈列所有图书
+2. 📤 借阅图书
+3. 📥 归还图书
+4. 🔍 搜索图书
+5. 📊 统计信息
+6. 🚪 退出系统
+请选择操作 (1-6)：1
+===== 📚 馆内全部图书 =====
+编号 | 书名                | 作者               | 状态
+---- | ------------------- | ------------------ | -------
+1    | Java编程思想         | Bruce Eckel        | ✅ 可借
+2    | 深入理解计算机系统   | Randal E. Bryant   | ✅ 可借
+3    | 算法导论             | Thomas H. Cormen   | ✅ 可借
+4    | 设计模式             | GoF                | ✅ 可借
+5    | 数据结构与算法分析   | Mark Allen Weiss   | ✅ 可借
+
+请选择操作 (1-6)：2
+请输入书名：设计模式
+✅ 借阅成功：《设计模式》
+
+请选择操作 (1-6)：5
+📚 图书总数：5
+✅ 可借数量：4
+❌ 已借出：1
+📈 借出率：20.0%
+
+请选择操作 (1-6)：abc
+⚠️ 请输入数字！
+
+请选择操作 (1-6)：6
+感谢使用，再见！</pre></div>
+</div>
+</section></section>
+<section class="chapter" id="ch7">
+<div class="chapter-header">
+<span class="chapter-number">第七章</span>
+<h2 class="chapter-title">🧪 系统测试步骤</h2>
+<p class="chapter-desc">"写完代码不是结束，通过全部测试才是"。</p>
+</div>
+<div class="content-card">
+<h3>📋 测试环境与前置条件</h3>
+<table>
+<tr><th>项目</th><th>内容</th></tr>
+<tr><td>测试环境</td><td>IntelliJ IDEA 控制台</td></tr>
+<tr><td>前置条件</td><td>成功运行 TestSystem.java 的 main 方法</td></tr>
+<tr><td>测试总用例数</td><td><strong>11</strong> 个</td></tr>
+</table>
+</div>
+<div class="content-card">
+<h3>📊 测试用例清单</h3>
+<table>
+<tr><th>用例ID</th><th>测试名称</th><th>类型</th><th>功能</th><th>优先级</th></tr>
+<tr><td>TC-01</td><td>系统启动与界面检查</td><td>🔵 基础</td><td>启动</td><td><span class="priority-high">🔴 高</span></td></tr>
+<tr><td>TC-02</td><td>陈列所有图书功能</td><td>🔵 基础</td><td>F01</td><td><span class="priority-high">🔴 高</span></td></tr>
+<tr><td>TC-03A</td><td>借阅图书——正常流程</td><td>🔵 基础</td><td>F02</td><td><span class="priority-high">🔴 高</span></td></tr>
+<tr><td>TC-03B</td><td>借阅图书——重复借阅拦截</td><td>🟡 边界</td><td>F02</td><td><span class="priority-mid">🟡 中</span></td></tr>
+<tr><td>TC-03C</td><td>借阅图书——不存在的书</td><td>🟡 边界</td><td>F02</td><td><span class="priority-mid">🟡 中</span></td></tr>
+<tr><td>TC-04A</td><td>归还图书——正常流程</td><td>🔵 基础</td><td>F03</td><td><span class="priority-high">🔴 高</span></td></tr>
+<tr><td>TC-04B</td><td>归还图书——无需归还拦截</td><td>🟡 边界</td><td>F03</td><td><span class="priority-mid">🟡 中</span></td></tr>
+<tr><td>TC-05</td><td>模糊搜索功能</td><td>🔵 基础</td><td>F04</td><td><span class="priority-mid">🟡 中</span></td></tr>
+<tr><td>TC-06</td><td>统计信息功能</td><td>🔵 基础</td><td>F05</td><td><span class="priority-low">🟢 低</span></td></tr>
+<tr><td>TC-07A</td><td>异常输入处理</td><td>🔴 异常</td><td>-</td><td><span class="priority-high">🔴 高</span></td></tr>
+<tr><td>TC-07B</td><td>正常退出系统</td><td>🔵 基础</td><td>F06</td><td><span class="priority-high">🔴 高</span></td></tr>
+</table>
+</div>
+<div class="content-card">
+<h3>📋 测试用例详情</h3>
+<div class="testcase"><h4>TC-01：系统启动与界面检查</h4><span class="testcase-label">测试目的：</span>确认系统可以正常启动并显示主菜单<br><span class="testcase-label">操作步骤：</span>a. 运行 TestSystem.java<br><span class="testcase-label">预期结果：</span>控制台显示系统标题和6个菜单选项</div>
+<div class="testcase"><h4>TC-02：陈列所有图书 (F01)</h4><span class="testcase-label">操作步骤：</span>a. 输入 <kbd>1</kbd> 回车<br><span class="testcase-label">预期结果：</span>显示5本预设图书，状态均为"✅ 可借"</div>
+<div class="testcase"><h4>TC-03A：借阅图书——正常流程 (F02)</h4><span class="testcase-label">操作步骤：</span>a. 输入 <kbd>2</kbd> 回车 b. 输入 <kbd>设计模式</kbd> 回车<br><span class="testcase-label">预期结果：</span>"✅ 借阅成功：《设计模式》"</div>
+<div class="testcase"><h4>TC-03B：重复借阅拦截 (F02)</h4><span class="testcase-label">前置条件：</span>TC-03A已执行<br><span class="testcase-label">操作步骤：</span>再次借阅"设计模式"<br><span class="testcase-label">预期结果：</span>"❌ 该书已被借出。"</div>
+<div class="testcase"><h4>TC-03C：不存在的书 (F02)</h4><span class="testcase-label">操作步骤：</span>借阅"不存在的书"<br><span class="testcase-label">预期结果：</span>"❌ 未找到该书"</div>
+<div class="testcase"><h4>TC-04A：归还图书——正常流程 (F03)</h4><span class="testcase-label">前置条件：</span>《设计模式》已借出<br><span class="testcase-label">操作步骤：</span>a. <kbd>3</kbd> 回车 b. 输入"设计模式"<br><span class="testcase-label">预期结果：</span>"✅ 归还成功"</div>
+<div class="testcase"><h4>TC-04B：无需归还拦截 (F03)</h4><span class="testcase-label">操作步骤：</span>归还一本未借出的书<br><span class="testcase-label">预期结果：</span>"✅ 该书未被借出，无需归还。"</div>
+<div class="testcase"><h4>TC-05：模糊搜索 (F04)</h4><span class="testcase-label">操作步骤：</span>a. <kbd>4</kbd> 回车 b. 输入"Java"<br><span class="testcase-label">预期结果：</span>显示书名含"Java"的图书</div>
+<div class="testcase"><h4>TC-06：统计信息 (F05)</h4><span class="testcase-label">前置条件：</span>先借出一本书<br><span class="testcase-label">操作步骤：</span>a. <kbd>5</kbd> 回车<br><span class="testcase-label">预期结果：</span>图书总数5，可借4，已借1，借出率20.0%</div>
+<div class="testcase"><h4>TC-07A：异常输入处理</h4><span class="testcase-label">操作步骤：</span>输入 <kbd>abc</kbd> 回车<br><span class="testcase-label">预期结果：</span>"⚠️ 请输入数字！"，程序不崩溃</div>
+<div class="testcase"><h4>TC-07B：退出系统 (F06)</h4><span class="testcase-label">操作步骤：</span>a. <kbd>6</kbd> 回车<br><span class="testcase-label">预期结果：</span>"感谢使用"，程序正常终止</div>
+</div>
+<div class="content-card gold-bg">
+<h3>🏆 测试通过标准</h3>
+<p>只有当以上 <strong>11</strong> 个测试用例的实际结果与预期结果完全一致时，方可视为本次实训项目编码完成。</p>
+<div class="energy-bar"></div>
+<p style="text-align:center;font-size:18px;color:var(--gold);letter-spacing:2px;">⚔ 降龙十八掌 · 一掌定乾坤 — 实训通关 ⚔</p>
+</div>
+<div class="content-card">
+<h3>🚀 进阶挑战</h3>
+<p>完成基础功能后，尝试以下拓展挑战，进一步提升面向对象编程能力。</p>
+
+<div class="func-srs">
+<h4>🔥 挑战一：增加图书删除功能</h4>
+<table class="srs-table">
+<tr><th>难度</th><td>⭐⭐ 中等</td></tr>
+<tr><th>涉及知识点</th><td>数组遍历、对象引用置空、边界检查</td></tr>
+</table>
+
+<h5>📋 需求描述</h5>
+<p>在菜单中新增"删除图书"选项（编号7），用户输入书名后从系统中删除该书。删除后不可恢复，需二次确认。</p>
+
+<h5>📝 操作指引</h5>
+<ol>
+<li>在 <code>Library.java</code> 中新增方法 <code>deleteBook(String title)</code>。</li>
+<li>遍历 <code>books</code> 数组，按书名匹配目标图书。</li>
+<li>将匹配到的位置之后的所有元素前移一位（覆盖删除）。</li>
+<li>将 <code>count</code> 减 1，<code>books[count] = null</code>。</li>
+<li>在 <code>TestSystem.java</code> 的 <code>switch</code> 中添加 case 7，调用 <code>library.deleteBook()</code>。</li>
+</ol>
+
+<h5>💻 核心代码</h5>
+<pre><code><span class="kw">public void</span> <span class="method">deleteBook</span>(<span class="tp">String</span> title) {
+    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; count; i++) {
+        <span class="kw">if</span> (books[i].getTitle().equals(title)) {
+            <span class="cm">// 将后续元素前移</span>
+            <span class="kw">for</span> (<span class="kw">int</span> j = i; j &lt; count - 1; j++) {
+                books[j] = books[j + 1];
+            }
+            count--;
+            books[count] = <span class="kw">null</span>;
+            System.out.println(<span class="str">"✅ 已删除：《"</span> + title + <span class="str">"》"</span>);
+            <span class="kw">return</span>;
+        }
+    }
+    System.out.println(<span class="str">"❌ 未找到该书：《"</span> + title + <span class="str">"》"</span>);
+}</code></pre>
+
+<h5>📝 代码解析</h5>
+<ul>
+<li><strong>数组元素前移：</strong> <code>books[j] = books[j+1]</code> 将删除位置之后的所有元素左移一位，这是数组"删除"的标准手法。删除元素后必须将末尾引用置 <code>null</code>，避免内存泄漏。</li>
+<li><strong>边界保护：</strong> 内层循环条件是 <code>count - 1</code>，防止遍历时越界。</li>
+</ul>
+
+<h5>🧪 测试验证</h5>
+<ul class="checklist">
+<li>输入存在的书名 → 删除成功，再次陈列已不存在</li>
+<li>输入不存在的书名 → 提示"未找到该书"</li>
+<li>连续删除多本 → 每次删除后陈列验证</li>
+</ul>
+</div>
+
+<div class="func-srs">
+<h4>🔥 挑战二：按作者名分组统计</h4>
+<table class="srs-table">
+<tr><th>难度</th><td>⭐ 简单</td></tr>
+<tr><th>涉及知识点</th><td>二维数组、Map思想、字符串比较</td></tr>
+</table>
+
+<h5>📋 需求描述</h5>
+<p>在 <code>showStats()</code> 中增加"按作者统计"的输出，列出每位作者有多少本馆藏图书。</p>
+
+<h5>📝 操作指引</h5>
+<ol>
+<li>在 <code>Library.java</code> 中找到 <code>showStats()</code> 方法。</li>
+<li>创建两个数组：<code>String[] authors</code> 和 <code>int[] counts</code>，长度等于 <code>count</code>。</li>
+<li>遍历 <code>books</code> 数组，对每本书的作者名在 <code>authors</code> 中查找。</li>
+<li>如果已存在，对应 <code>counts</code> 索引加 1；否则新增作者并初始化计数为 1。</li>
+<li>遍历输出每位作者及其图书数量。</li>
+</ol>
+
+<h5>💻 核心代码</h5>
+<pre><code><span class="cm">// 在 showStats() 末尾添加：</span>
+System.out.println(<span class="str">"\n📖 按作者统计："</span>);
+<span class="tp">String</span>[] authors = <span class="kw">new</span> <span class="tp">String</span>[count];
+<span class="kw">int</span>[] counts = <span class="kw">new int</span>[count];
+<span class="kw">int</span> authorCount = 0;
+<span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; count; i++) {
+    <span class="tp">String</span> author = books[i].getAuthor();
+    <span class="kw">boolean</span> found = <span class="kw">false</span>;
+    <span class="kw">for</span> (<span class="kw">int</span> j = 0; j &lt; authorCount; j++) {
+        <span class="kw">if</span> (authors[j].equals(author)) {
+            counts[j]++;
+            found = <span class="kw">true</span>;
+            <span class="kw">break</span>;
+        }
+    }
+    <span class="kw">if</span> (!found) {
+        authors[authorCount] = author;
+        counts[authorCount] = 1;
+        authorCount++;
+    }
+}
+<span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; authorCount; i++) {
+    System.out.println(authors[i] + <span class="str">"："</span> + counts[i] + <span class="str">" 本"</span>);
+}</code></pre>
+
+<h5>📝 代码解析</h5>
+<ul>
+<li><strong>手动分组算法：</strong> 使用两个平行数组模拟Map结构——<code>authors</code> 存作者名，<code>counts</code> 存对应图书数。外层循环遍历所有图书，内层循环在已收录的作者中查找，这是<strong>O(n²)</strong>的算法实现。</li>
+<li><strong>equals() 比较：</strong> 字符串比较必须用 <code>.equals()</code>，不能用 <code>==</code>（== 比较的是引用地址）。</li>
+</ul>
+
+<h5>🧪 测试验证</h5>
+<ul class="checklist">
+<li>启动系统，选择统计信息 → 输出每位作者及图书数量</li>
+<li>借阅后再统计 → 数量不变（统计的是馆藏而非借阅状态）</li>
+</ul>
+</div>
+
+<div class="func-srs">
+<h4>🔥 挑战三：实现图书预借功能</h4>
+<table class="srs-table">
+<tr><th>难度</th><td>⭐⭐⭐ 较难</td></tr>
+<tr><th>涉及知识点</th><td>类关联、状态管理、业务逻辑扩展</td></tr>
+</table>
+
+<h5>📋 需求描述</h5>
+<p>当图书已被借出时，允许用户预约该书。图书归还时自动通知预约人。每本书只允许一个预约。</p>
+
+<h5>📝 操作指引</h5>
+<ol>
+<li>在 <code>Book.java</code> 中新增 <code>String reservedBy</code> 属性及其 Getter/Setter。</li>
+<li>修改构造方法，<code>reservedBy = null</code>（默认无人预约）。</li>
+<li>在 <code>Library.java</code> 中新增 <code>reserveBook(String title, String userName)</code> 方法：<br>
+- 遍历查找图书<br>
+- 如果已借出且无人预约，设置 <code>reservedBy = userName</code><br>
+- 如果已借出且有人预约，提示"已被预约"<br>
+- 如果未被借出，提示"可直接借阅"</li>
+<li>修改 <code>borrowBook()</code>：如果预约人等于当前借阅者，允许借阅并清除预约。</li>
+<li>修改 <code>returnBook()</code>：归还时检查是否有预约人，打印提示信息。</li>
+<li>在 <code>TestSystem.java</code> 的菜单中添加"预约图书"选项（编号7），原删除功能移到编号8。</li>
+</ol>
+
+<h5>💻 核心修改</h5>
+<pre><code><span class="cm">// Book.java 新增属性</span>
+<span class="kw">private</span> <span class="tp">String</span> reservedBy; <span class="cm">// 预约人，null表示无人预约</span>
+
+<span class="cm">// Book.java 新增 Getter/Setter</span>
+<span class="kw">public</span> <span class="tp">String</span> <span class="method">getReservedBy</span>() { <span class="kw">return</span> reservedBy; }
+<span class="kw">public void</span> <span class="method">setReservedBy</span>(<span class="tp">String</span> name) { <span class="kw">this</span>.reservedBy = name; }
+
+<span class="cm">// Library.java: 预约方法</span>
+<span class="kw">public void</span> <span class="method">reserveBook</span>(<span class="tp">String</span> title, <span class="tp">String</span> userName) {
+    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; count; i++) {
+        <span class="kw">if</span> (books[i].getTitle().equals(title)) {
+            <span class="kw">if</span> (books[i].isBorrowed()) {
+                <span class="kw">if</span> (books[i].getReservedBy() == <span class="kw">null</span>) {
+                    books[i].setReservedBy(userName);
+                    System.out.println(<span class="str">"🔖 预约成功，归还后将通知："</span> + userName);
+                } <span class="kw">else</span> {
+                    System.out.println(<span class="str">"❌ 该书已被他人预约"</span>);
+                }
+            } <span class="kw">else</span> {
+                System.out.println(<span class="str">"✅ 该书未被借出，可直接借阅"</span>);
+            }
+            <span class="kw">return</span>;
+        }
+    }
+    System.out.println(<span class="str">"❌ 未找到该书"</span>);
+}
+
+<span class="cm">// returnBook() 中新增预约检查</span>
+<span class="cm">// 在归还成功打印之后添加：</span>
+<span class="kw">if</span> (books[i].getReservedBy() != <span class="kw">null</span>) {
+    System.out.println(<span class="str">"📢 通知：请"</span> + books[i].getReservedBy() + <span class="str">"来取书"</span>);
+    books[i].setReservedBy(<span class="kw">null</span>);
+}</code></pre>
+
+<h5>📝 代码解析</h5>
+<ul>
+<li><strong>跨类协作：</strong> <code>Book</code> 负责存储预约人数据，<code>Library</code> 负责预约/通知的业务逻辑，体现了<strong>职责分离</strong>的设计原则。</li>
+<li><strong>状态流转：</strong> 可借 → 借出 → 预约中 → 归还(清预约) → 可借，闭环的状态管理是关键。</li>
+<li><strong>空值判断：</strong> <code>reservedBy == null</code> 判断是否无人预约，<code>null</code> 是引用类型的默认空值。</li>
+</ul>
+
+<h5>🧪 测试验证</h5>
+<ul class="checklist">
+<li>先借出一本书，再预约该书 → 预约成功</li>
+<li>再次预约同一本书 → 提示"已被他人预约"</li>
+<li>归还该书 → 显示通知信息，预约被清除</li>
+<li>未借出时预约 → 提示可直接借阅</li>
+</ul>
+</div>
+</section>
+</div><!-- end main-container -->
+
+<footer class="footer">
+<span class="footer-dragon">🐉</span>
+<p style="font-size:16px;color:var(--gold);letter-spacing:4px;margin-bottom:8px;">降龙十八掌 · 面向对象编程实训</p>
+<p>📚 实训1：自助借阅系统 — 完整指导手册</p>
+<p>📅 2026年及以后 | 📍 湖南长沙 · 高校实验室 | 🎓 Java面向对象编程</p>
+<div style="margin-top:16px;opacity:0.3;font-size:12px;">⚔ 以软件工程师之魄力，运面向对象之功法 ⚔</div>
+</footer>
+
+<div class="modal-overlay" id="modal">
+<div class="modal-box">
+<button class="modal-close" onclick="closeModal()">✕</button>
+<div class="modal-body" id="modal-body"></div>
+</div>
+</div>
+
+<a href="#top" class="back-to-top" id="backToTop">↑</a>
+
+<script>
+function copyCode(btn){
+  const wrapper=btn.closest('.code-block-wrapper');
+  const codeEl=wrapper.querySelector('code')||wrapper.querySelector('pre');
+  let txt=codeEl.textContent||codeEl.innerText;
+  // Remove indentation artifacts from syntax-highlighted spans
+  txt=txt.replace(/\n\s{2,}/g,'\n').trim();
+  navigator.clipboard.writeText(txt).then(function(){
+    btn.textContent='\u2705 \u5df2\u590d\u5236';
+    setTimeout(function(){btn.innerHTML='\ud83d\udccb \u590d\u5236\u4ee3\u7801';},2000);
+  }).catch(function(){
+    // Fallback: select text manually
+    var range=document.createRange();
+    range.selectNodeContents(codeEl);
+    var sel=window.getSelection();
+    sel.removeAllRanges();sel.addRange(range);
+    document.execCommand('copy');
+    sel.removeAllRanges();
+    btn.textContent='\u2705 \u5df2\u590d\u5236';
+    setTimeout(function(){btn.innerHTML='\ud83d\udccb \u590d\u5236\u4ee3\u7801';},2000);
+  });
+}
+function openModal(el){
+  var modal=document.getElementById('modal');
+  var body=document.getElementById('modal-body');
+  body.innerHTML='';
+  // Clone SVG or Mermaid content into modal
+  var svg=el.querySelector('svg');
+  if(svg){
+    var clone=svg.cloneNode(true);
+    clone.style.maxWidth='100%';
+    clone.style.maxHeight='100%';
+    body.appendChild(clone);
+  }else{
+    var pre=el.querySelector('.mermaid');
+    if(pre) body.textContent=pre.textContent;
+  }
+  modal.classList.add('active');
+  document.body.style.overflow='hidden';
+}
+function closeModal(){
+  document.getElementById('modal').classList.remove('active');
+  document.body.style.overflow='';
+  if(window._pz){try{window._pz.destroy()}catch(e){}window._pz=null;}
+  document.getElementById('modal-body').innerHTML='';
+}
+// Drag support for modal-body
+(function(){
+  var mb=document.getElementById('modal-body');
+  if(!mb)return;
+  var sx=0,sy=0,dx=0,dy=0,down=false;
+  mb.addEventListener('mousedown',function(e){
+    if(e.target.closest('button,.modal-close'))return;
+    down=true;sx=e.clientX;sy=e.clientY;
+    var t=this.firstElementChild;
+    if(t){
+      dx=parseInt(t.style.marginLeft)||0;
+      dy=parseInt(t.style.marginTop)||0;
+    }
+    this.classList.add('grabbing');
+    e.preventDefault();
+  });
+  document.addEventListener('mousemove',function(e){
+    if(!down)return;
+    var t=mb.firstElementChild;
+    if(!t)return;
+    var ox=e.clientX-sx, oy=e.clientY-sy;
+    t.style.marginLeft=(dx+ox)+'px';
+    t.style.marginTop=(dy+oy)+'px';
+  });
+  document.addEventListener('mouseup',function(){down=false;mb.classList.remove('grabbing');});
+})();
+document.getElementById('modal').addEventListener('click',function(e){if(e.target===this)closeModal();});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeModal();});
+var btt=document.getElementById('backToTop');
+window.addEventListener('scroll',function(){btt.classList.toggle('visible',window.scrollY>400);});
+var toc=document.querySelectorAll('.toc-item');
+var chs=document.querySelectorAll('.chapter');
+function updateToc(){
+  var cur='';
+  chs.forEach(function(c){var r=c.getBoundingClientRect();if(r.top<=150)cur=c.id;});
+  toc.forEach(function(t){t.classList.toggle('active',t.getAttribute('href')==='#'+cur);});
+}
+window.addEventListener('scroll',updateToc);
+
+// Tooltip system for has-tip elements
+document.addEventListener('mouseover',function(e){
+  var el=e.target.closest('[data-tip]');
+  if(!el||!el.dataset.tip)return;
+  var tip=el._tipEl;
+  if(!tip){
+    tip=document.createElement('div');
+    tip.className='tip-float';
+    tip.textContent=el.dataset.tip;
+    document.body.appendChild(tip);
+    el._tipEl=tip;
+  }
+  var rect=el.getBoundingClientRect();
+  tip.style.left=rect.left+'px';
+  tip.style.top=(rect.bottom+8)+'px';
+  tip.style.maxWidth=Math.min(320,window.innerWidth-40)+'px';
+  requestAnimationFrame(function(){
+    var tr=tip.getBoundingClientRect();
+    // Overflow right edge
+    if(tr.right>window.innerWidth-10){
+      tip.style.left=(window.innerWidth-tr.width-10)+'px';
+    }
+    // Overflow bottom edge -> show above
+    if(tr.bottom>window.innerHeight-10){
+      tip.style.top=(rect.top-tr.height-8)+'px';
+    }
+    // Still off-screen top -> clamp
+    if(parseInt(tip.style.top)<4){
+      tip.style.top='4px';
+    }
+    tip.classList.add('visible');
+  });
+});
+document.addEventListener('mouseout',function(e){
+  var el=e.target.closest('[data-tip]');
+  if(!el||!el._tipEl)return;
+  el._tipEl.classList.remove('visible');
+});
+document.addEventListener('click',function(e){
+  var el=e.target.closest('[data-tip]');
+  if(!el||!el._tipEl)return;
+  el._tipEl.classList.remove('visible');
+});
+
+</script>
+</body>
+</html>

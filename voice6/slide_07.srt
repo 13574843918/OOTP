@@ -1,0 +1,15 @@
+{"type": "SentenceBoundary", "offset": 1000000, "duration": 37625000, "text": "\u7b2c\u4e09\u4e2a\u77e5\u8bc6\u70b9\uff1athrows\u548cthrow\u5173\u952e\u5b57\u3002"}
+{"type": "SentenceBoundary", "offset": 38125000, "duration": 40875000, "text": "\u8fd9\u4e24\u4e2a\u5173\u952e\u5b57\u5f88\u5bb9\u6613\u6df7\u6dc6\uff0c\u6211\u4eec\u6765\u7406\u6e05\u695a\u3002"}
+{"type": "SentenceBoundary", "offset": 79000000, "duration": 54375000, "text": "throws\u653e\u5728\u65b9\u6cd5\u540d\u4e4b\u540e\uff0c\u7528\u9017\u53f7\u5206\u9694\u58f0\u660e\u591a\u4e2a\u5f02\u5e38\u7c7b\u578b\u3002"}
+{"type": "SentenceBoundary", "offset": 133375000, "duration": 47125000, "text": "\u5b83\u53ea\u58f0\u660e\u53d7\u68c0\u5f02\u5e38\uff0c\u8fd0\u884c\u65f6\u5f02\u5e38\u4e0d\u9700\u8981\u58f0\u660e\u3002"}
+{"type": "SentenceBoundary", "offset": 180500000, "duration": 47125000, "text": "throw\u662f\u52a8\u4f5c\uff0c\u540e\u9762\u8ddf\u5f02\u5e38\u5b9e\u4f8b\uff0c\u653e\u5728\u65b9\u6cd5\u4f53\u5185\u3002"}
+{"type": "SentenceBoundary", "offset": 227625000, "duration": 48750000, "text": "\u8bb0\u4f4f\u8fd9\u4e2a\u8bb0\u5fc6\u53e3\u8bc0\uff0cthrow\u662f\u52a8\u8bcd\uff0c\u8868\u793a\u629b\u51fa\u7684\u52a8\u4f5c\u3002"}
+{"type": "SentenceBoundary", "offset": 276375000, "duration": 38125000, "text": "throws\u662f\u540d\u8bcd\uff0c\u8868\u793a\u58f0\u660e\u7684\u65b9\u6cd5\u7b7e\u540d\u3002"}
+{"type": "SentenceBoundary", "offset": 314500000, "duration": 26250000, "text": "\u770b\u8fd9\u4e2awithdraw\u65b9\u6cd5\u7684\u4ee3\u7801\u3002"}
+{"type": "SentenceBoundary", "offset": 340750000, "duration": 46375000, "text": "\u65b9\u6cd5\u7b7e\u540d\u7528throws\u58f0\u660e\u4e86InsufficientBalanceException\u3002"}
+{"type": "SentenceBoundary", "offset": 387125000, "duration": 61625000, "text": "\u65b9\u6cd5\u4f53\u5185\u5224\u65ad\u53c2\u6570\u975e\u6cd5\u65f6\uff0c\u7528throw\u629b\u51faIllegalArgumentException\u3002"}
+{"type": "SentenceBoundary", "offset": 448750000, "duration": 36500000, "text": "\u4f59\u989d\u4e0d\u8db3\u65f6\uff0c\u7528throw\u629b\u51fa\u53d7\u68c0\u5f02\u5e38\u3002"}
+{"type": "SentenceBoundary", "offset": 485250000, "duration": 43250000, "text": "transfer\u65b9\u6cd5\u540c\u65f6\u8c03\u7528\u4e86withdraw\u548cdeposit\u3002"}
+{"type": "SentenceBoundary", "offset": 528500000, "duration": 28250000, "text": "\u5f02\u5e38\u4f1a\u4f20\u64ad\u7ed9\u8c03\u7528\u65b9\u5904\u7406\u3002"}
+{"type": "SentenceBoundary", "offset": 556750000, "duration": 56125000, "text": "\u6613\u9519\u70b9\u5c31\u662fthrow\u548cthrows\u6df7\u7528\uff0c\u4e00\u4e2a\u662f\u52a8\u8bcd\u4e00\u4e2a\u662f\u540d\u8bcd\u3002"}
+{"type": "SentenceBoundary", "offset": 612875000, "duration": 49500000, "text": "\u8fd8\u6709\u4e0d\u8981\u7ed9\u8fd0\u884c\u65f6\u5f02\u5e38\u52a0throws\u58f0\u660e\uff0c\u753b\u86c7\u6dfb\u8db3\u3002"}

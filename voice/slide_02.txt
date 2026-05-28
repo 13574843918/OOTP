@@ -1,0 +1,1 @@
+来看本次课程目标。大家要掌握七个核心技能：用 HashMap 存储学生信息，学号到学生的映射。用 HashMap 嵌套来存储多科成绩。用 TreeMap 实现学号自然排序。掌握 Comparable 和 Comparator 两个排序接口。用 Lambda 简化排序代码。理解三层架构的职责分离。最后学会用 computeIfAbsent 这个实用方法来避免空指针。这些技能在 Java 企业级开发中都会频繁用到。

@@ -1,0 +1,1 @@
+来看Library和TestSystem。Library是业务层，维护一个Book对象数组和一个计数器。构造方法预设五本书，其中两本设为已借出状态。borrowBook遍历数组用equals匹配书名，找到后检查状态决定是否借出。returnBook是对称操作，修改状态为可借。TestSystem是表现层，main方法里用while循环监听，switch分发功能，所有输入用try-catch保护。

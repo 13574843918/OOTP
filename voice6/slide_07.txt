@@ -1,0 +1,15 @@
+第三个知识点：throws和throw关键字。
+这两个关键字很容易混淆，我们来理清楚。
+throws放在方法名之后，用逗号分隔声明多个异常类型。
+它只声明受检异常，运行时异常不需要声明。
+throw是动作，后面跟异常实例，放在方法体内。
+记住这个记忆口诀，throw是动词，表示抛出的动作。
+throws是名词，表示声明的方法签名。
+看这个withdraw方法的代码。
+方法签名用throws声明了InsufficientBalanceException。
+方法体内判断参数非法时，用throw抛出IllegalArgumentException。
+余额不足时，用throw抛出受检异常。
+transfer方法同时调用了withdraw和deposit。
+异常会传播给调用方处理。
+易错点就是throw和throws混用，一个是动词一个是名词。
+还有不要给运行时异常加throws声明，画蛇添足。

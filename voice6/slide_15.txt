@@ -1,0 +1,11 @@
+第三步，BankAccountDemo验证。
+main方法演示了完整的业务流程。
+先正常创建两个账户，张三有一千元，李四有五百元。
+然后存款五百，取款两百，转账三百。
+接着故意触发余额不足的取款场景。
+这里用try-catch捕获了InsufficientBalanceException受检异常。
+还捕获了IllegalArgumentException运行时异常。
+最后测试负数存款被拦截的场景。
+运行后控制台会输出完整流程。
+同时logs目录下的bank.log文件会记录详细的交易流水。
+这是一个很好的端到端演示。

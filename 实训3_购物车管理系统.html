@@ -1,0 +1,1920 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>实训 3：购物车管理系统 —— 完整指导手册</title>
+<style>
+  :root {
+    --primary: #1d4ed8;
+    --primary-dark: #1e3a8a;
+    --primary-light: #3b82f6;
+    --bg: #f0f2f5;
+    --card: #ffffff;
+    --text: #0f172a;
+    --text-muted: #64748b;
+    --border: #d1d5db;
+    --accent-green: #16a34a;
+    --accent-yellow: #ca8a04;
+    --accent-red: #dc2626;
+    --accent-teal: #0d9488;
+    --code-bg: #1e293b;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,.06);
+    --shadow-md: 0 4px 12px rgba(0,0,0,.08);
+    --radius: 10px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.8;
+    font-size: 15px;
+  }
+  /* ===== TOP NAV ===== */
+  .top-nav {
+    position: sticky; top: 0; z-index: 100;
+    background: linear-gradient(135deg, #1e3a8a, #2563eb);
+    color: #fff;
+    padding: 12px 24px;
+    display: flex; align-items: center; gap: 16px;
+    box-shadow: 0 2px 12px rgba(30,58,138,.35);
+  }
+  .top-nav h1 { font-size: 18px; font-weight: 600; flex: 1; }
+  .top-nav .badge {
+    background: rgba(255,255,255,.2);
+    padding: 4px 12px; border-radius: 20px;
+    font-size: 13px;
+  }
+  .toc-toggle {
+    background: rgba(255,255,255,.15);
+    border: none; color: #fff; padding: 6px 14px;
+    border-radius: 6px; cursor: pointer; font-size: 14px;
+  }
+  .toc-toggle:hover { background: rgba(255,255,255,.25); }
+
+  /* ===== SIDEBAR TOC ===== */
+  .sidebar {
+    position: fixed; left: -320px; top: 56px; bottom: 0;
+    width: 300px; background: var(--card);
+    border-right: 1px solid var(--border);
+    overflow-y: auto; transition: left .3s;
+    z-index: 90; padding: 16px 0;
+  }
+  .sidebar.open { left: 0; }
+  .sidebar .toc-title {
+    font-size: 13px; font-weight: 600;
+    color: var(--text-muted); text-transform: uppercase;
+    letter-spacing: 1px; padding: 8px 20px;
+  }
+  .sidebar a {
+    display: block; padding: 6px 20px;
+    color: var(--text); text-decoration: none;
+    font-size: 14px; border-left: 3px solid transparent;
+    transition: all .15s;
+  }
+  .sidebar a:hover { background: #f1f5f9; color: var(--primary); }
+  .sidebar a.l2 { padding-left: 36px; font-size: 13px; }
+  .sidebar a.l3 { padding-left: 52px; font-size: 12px; color: var(--text-muted); }
+  .sidebar a.active { border-left-color: var(--primary); color: var(--primary); font-weight: 500; }
+  .overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.3);
+    z-index: 80; display: none;
+  }
+  .overlay.show { display: block; }
+
+  /* ===== CONTAINER ===== */
+  .container { max-width: 960px; margin: 0 auto; padding: 32px 24px 80px; }
+
+  /* ===== COVER ===== */
+  .cover {
+    text-align: center; padding: 40px 24px;
+    background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 50%, #e0e7ff 100%);
+    border: 1px solid #bfdbfe; border-radius: 16px;
+    margin-bottom: 32px;
+    box-shadow: var(--shadow-sm);
+  }
+  .cover h2 { margin: 0 0 8px; font-size: 28px; color: #1e293b; }
+  .cover .subtitle { font-size: 16px; color: #64748b; margin-bottom: 20px; }
+  .info-grid { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; }
+  .info-item { font-size: 14px; color: #475569; }
+  .info-item code { background: #e2e8f0; padding: 2px 6px; border-radius: 4px; font-size: 13px; }
+
+  /* ===== CHAPTER ===== */
+  .chapter {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px 28px 32px;
+    margin-bottom: 28px;
+    box-shadow: var(--shadow-sm);
+    transition: box-shadow .2s;
+  }
+  .chapter:hover { box-shadow: var(--shadow-md); }
+  .chapter h2 {
+    font-size: 20px; color: #1e293b; margin-bottom: 16px;
+    padding-bottom: 8px; border-bottom: 2px solid var(--primary);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .chapter h3 {
+    font-size: 17px; color: #334155; margin: 20px 0 10px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .chapter h4 {
+    font-size: 15px; color: #475569; margin: 16px 0 8px;
+  }
+  .chapter h5 {
+    font-size: 14px; color: #64748b; margin: 12px 0 6px;
+  }
+  .chapter p { margin: 8px 0; color: #334155; }
+  .chapter ul, .chapter ol { margin: 6px 0 6px 20px; }
+  .chapter li { margin: 4px 0; }
+
+  /* ===== TABLE ===== */
+  table {
+    width: 100%; border-collapse: collapse;
+    margin: 12px 0; font-size: 14px;
+  }
+  table th, table td {
+    border: 1px solid var(--border);
+    padding: 8px 12px; text-align: left;
+  }
+  table th { background: #f1f5f9; font-weight: 600; color: #334155; }
+  table tr:hover { background: #fafbfc; }
+
+  /* ===== CODE ===== */
+  .code-block {
+    position: relative;
+    background: var(--code-bg); border-radius: 8px;
+    margin: 12px 0; overflow-x: auto;
+  }
+  .code-block .code-header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 6px 12px; background: #334155;
+    border-radius: 8px 8px 0 0;
+    font-size: 12px; color: #94a3b8;
+  }
+  .code-block .code-header .lang { font-weight: 600; }
+  .code-block .copy-btn {
+    background: #475569; border: none; color: #cbd5e1;
+    padding: 2px 10px; border-radius: 4px; cursor: pointer;
+    font-size: 12px; transition: all .15s;
+  }
+  .code-block .copy-btn:hover { background: #64748b; color: #fff; }
+  .code-block .copy-btn.copied { background: var(--accent-green); color: #fff; }
+  .code-block pre {
+    margin: 0; padding: 12px 16px;
+    font-family: "JetBrains Mono", "Fira Code", "Consolas", monospace;
+    font-size: 13px; line-height: 1.6; color: #e2e8f0;
+    overflow-x: auto;
+  }
+  .code-block pre .kw { color: #c084fc; }  /* keyword */
+  .code-block pre .ty { color: #67e8f9; }  /* type */
+  .code-block pre .str { color: #86efac; } /* string */
+  .code-block pre .cm { color: #94a3b8; font-style: italic; } /* comment */
+  .code-block pre .num { color: #fda4af; } /* number */
+  .code-block pre .an { color: #fde047; }  /* annotation */
+
+  /* ===== CALLOUT ===== */
+  .callout {
+    margin: 16px 0; padding: 14px 18px; border-radius: 8px;
+    border-left: 4px solid; font-size: 14px;
+  }
+  .callout.info { background: #eff6ff; border-color: var(--primary); }
+  .callout.success { background: #f0fdf4; border-color: var(--accent-green); }
+  .callout.warning { background: #fefce8; border-color: var(--accent-yellow); }
+  .callout.danger { background: #fef2f2; border-color: var(--accent-red); }
+
+  /* ===== MERMAID ===== */
+  .mermaid-box {
+    background: #f8fafc; border: 1px solid var(--border);
+    border-radius: 10px; padding: 16px; margin: 16px 0;
+    overflow-x: auto; cursor: pointer;
+    transition: box-shadow .2s; position: relative;
+  }
+  .mermaid-box:hover { box-shadow: 0 2px 12px rgba(0,0,0,.08); }
+  .mermaid-box .zoom-hint {
+    position: absolute; top: 8px; right: 12px;
+    font-size: 12px; color: var(--text-muted);
+    background: rgba(255,255,255,.85);
+    padding: 2px 10px; border-radius: 12px;
+    pointer-events: none;
+  }
+  .mermaid { text-align: center; }
+
+  /* ===== MODAL (全尺寸 SVG 弹窗) ===== */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 200;
+    background: rgba(0,0,0,.75);
+    display: none; justify-content: center; align-items: center;
+    padding: 10px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal-content {
+    background: #fff; border-radius: 12px;
+    width: 96vw; height: 94vh;
+    max-width: 96vw; max-height: 94vh;
+    overflow: hidden; padding: 16px;
+    box-shadow: 0 8px 32px rgba(0,0,0,.4);
+    position: relative;
+    display: flex; flex-direction: column;
+  }
+  .modal-close {
+    position: absolute; top: 8px; right: 8px;
+    background: #e2e8f0; border: none; color: #475569;
+    width: 32px; height: 32px; border-radius: 50%;
+    font-size: 18px; cursor: pointer; line-height: 1;
+    display: flex; align-items: center; justify-content: center;
+    z-index: 10;
+  }
+  .modal-close:hover { background: #cbd5e1; }
+  #modal-mermaid-src {
+    flex: 1; display: flex; align-items: center; justify-content: center;
+    overflow: hidden; min-height: 0;
+  }
+  #modal-mermaid-src svg {
+    width: 100%; height: 100%;
+    display: block;
+  }
+
+  /* ===== TEST CASE CARDS ===== */
+  #ch8 h4 {
+    font-size: 15px; margin: 30px 0 14px; padding: 12px 16px;
+    border-radius: 8px; border-left: 5px solid var(--primary);
+    background: linear-gradient(90deg, #f1f5f9 0%, #f8fafc 100%);
+    display: flex; align-items: center; gap: 6px;
+  }
+  #ch8 h4[data-type="boundary"] {
+    border-left-color: var(--accent-yellow);
+    background: linear-gradient(90deg, #fefce8 0%, #fefcf0 100%);
+  }
+  #ch8 h4[data-type="integration"] {
+    border-left-color: var(--accent-teal);
+    background: linear-gradient(90deg, #f0fdfa 0%, #f0fdf4 100%);
+  }
+  #ch8 h4[data-type="exit"] {
+    border-left-color: var(--accent-red);
+    background: linear-gradient(90deg, #fef2f2 0%, #fef2f2 100%);
+  }
+  .test-steps {
+    background: #f8fafc; border: 1px solid #e2e8f0;
+    border-radius: 8px; padding: 12px 16px 12px 36px;
+  }
+  .test-steps li { margin: 5px 0; }
+  .test-steps li::marker { font-weight: 600; color: var(--primary); }
+
+  /* ===== TOOLTIP (code hover) ===== */
+  [data-tip] {
+    position: relative; cursor: help;
+    border-bottom: 1px dashed var(--primary);
+    transition: all .15s;
+  }
+  [data-tip]:hover {
+    background: rgba(37,99,235,.1);
+    border-radius: 2px;
+  }
+  [data-tip]:hover::after {
+    content: attr(data-tip);
+    position: absolute; bottom: calc(100% + 6px); left: 50%;
+    transform: translateX(-50%);
+    background: #1e293b; color: #e2e8f0;
+    font-size: 12px; padding: 6px 12px; border-radius: 6px;
+    white-space: nowrap; z-index: 50;
+    box-shadow: 0 2px 8px rgba(0,0,0,.2);
+    pointer-events: none;
+    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  [data-tip]:hover::before {
+    content: '';
+    position: absolute; bottom: calc(100% - 2px); left: 50%;
+    transform: translateX(-50%);
+    border: 6px solid transparent; border-top-color: #1e293b;
+    z-index: 50; pointer-events: none;
+  }
+
+  /* ===== PRIORITY BADGES ===== */
+  .p-high { color: var(--accent-red); font-weight: 600; }
+  .p-mid { color: var(--accent-yellow); font-weight: 600; }
+  .p-low { color: var(--accent-green); font-weight: 600; }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 768px) {
+    .top-nav h1 { font-size: 15px; }
+    .top-nav .badge { display: none; }
+    .container { padding: 16px 12px 60px; }
+    .chapter { padding: 16px; }
+    .cover { padding: 24px 16px; }
+    .cover h2 { font-size: 22px; }
+    .info-grid { gap: 10px; }
+    .sidebar { width: 260px; left: -280px; }
+    table { font-size: 13px; }
+    .code-block pre { font-size: 12px; padding: 10px 12px; }
+  }
+
+  /* ===== PRINT ===== */
+  @media print {
+    .top-nav, .sidebar, .overlay, .modal-overlay, .copy-btn, .zoom-hint, .toc-toggle { display: none !important; }
+    .container { max-width: none; padding: 0; }
+    .chapter { break-inside: avoid; }
+  }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/svg-pan-zoom@3.6.1/dist/svg-pan-zoom.min.js"></script>
+<script>
+mermaid.initialize({ startOnLoad: true, theme: 'default', flowchart: { useMaxWidth: true }, securityLevel: 'loose' });
+</script>
+</head>
+<body>
+
+<!-- ===== TOP NAV ===== -->
+<nav class="top-nav">
+  <button class="toc-toggle" onclick="toggleToc()">📖 目录</button>
+  <h1>🛒 实训 3：购物车管理系统</h1>
+  <span class="badge">完整指导手册</span>
+</nav>
+
+<!-- ===== OVERLAY ===== -->
+<div class="overlay" id="overlay" onclick="toggleToc()"></div>
+
+<!-- ===== SIDEBAR ===== -->
+<aside class="sidebar" id="sidebar">
+  <div class="toc-title">📑 章节目录</div>
+  <a href="#ch0" class="l1">0. 💡 IDEA开发技巧</a>
+  <a href="#ch1" class="l1">1. 📝 项目描述</a>
+  <a href="#ch2" class="l1">2. 🛠 技术架构与环境</a>
+  <a href="#ch3" class="l1">3. 👥 角色设定</a>
+  <a href="#ch4" class="l1">4. 🧩 功能结构图</a>
+  <a href="#ch5" class="l1">5. 🏛 类设计与UML图</a>
+  <a href="#ch5-1" class="l2">5.1 UML类图</a>
+  <a href="#ch5-2" class="l2">5.2 类职责说明</a>
+  <a href="#ch6" class="l1">6. 📖 核心知识点详解</a>
+  <a href="#ch6-1" class="l2">6.1 ArrayList</a>
+  <a href="#ch6-2" class="l2">6.2 泛型</a>
+  <a href="#ch6-3" class="l2">6.3 增强for循环</a>
+  <a href="#ch6-4" class="l2">6.4 迭代器</a>
+  <a href="#ch6-5" class="l2">6.5 Collections.sort</a>
+  <a href="#ch6-6" class="l2">6.6 方法重写</a>
+  <a href="#ch7" class="l1">7. 🌳 编码实训流程</a>
+  <a href="#ch7-1" class="l2">步骤1：创建项目</a>
+  <a href="#ch7-2" class="l2">步骤2：Item.java</a>
+  <a href="#ch7-3" class="l2">步骤3：ShoppingCart.java</a>
+  <a href="#ch7-4" class="l2">步骤4：TestSystem.java</a>
+  <a href="#ch7-5" class="l2">步骤5：运行测试</a>
+  <a href="#ch7-6" class="l2">步骤6：进阶挑战</a>
+  <a href="#ch8" class="l1">8. 🧪 系统测试步骤</a>
+  <a href="#ch9" class="l1">9. 📝 实训提交</a>
+</aside>
+
+<!-- ===== CONTENT ===== -->
+<div class="container">
+
+<!-- ===== COVER ===== -->
+<div class="cover">
+  <h2>🛒 实训 3：购物车管理系统</h2>
+  <div class="subtitle">基于ArrayList与泛型的购物车管理 —— 完整指导手册</div>
+  <div class="info-grid">
+    <span class="info-item">📅 2026年及以后</span>
+    <span class="info-item">📍 高校计算机实验室</span>
+    <span class="info-item">🎓 Java面向对象编程</span>
+    <span class="info-item">⏱ 180分钟</span>
+  </div>
+</div>
+
+<!-- ===== CHAPTER 0 ===== -->
+<div class="chapter" id="ch0">
+<h2>0. 💡 IDEA开发工具使用技巧</h2>
+
+<p>本实训全程使用 <strong>IntelliJ IDEA</strong>（社区版或专业版均可）完成编码与调试。熟练掌握以下技巧可大幅提升开发效率。</p>
+
+<h3>0.1 🚀 项目创建与配置</h3>
+<table>
+  <tr><th>操作</th><th>步骤</th></tr>
+  <tr>
+    <td><strong>新建项目</strong></td>
+    <td>File → New → Project → 左侧选择 <code>Java</code> → Project SDK 选择 JDK 17+ → Next → 输入项目名 <code>ShoppingCartProject</code> → Finish</td>
+  </tr>
+  <tr>
+    <td><strong>新建包</strong></td>
+    <td>在 <code>src</code> 目录右键 → New → Package → 输入 <code>com.shop</code> → Enter。建议按功能分包：<code>model</code>、<code>service</code>、<code>test</code></td>
+  </tr>
+  <tr>
+    <td><strong>新建类</strong></td>
+    <td>在包上右键 → New → Java Class → 输入类名（如 <code>ShoppingCart</code>）→ Enter。IDEA 自动生成类框架</td>
+  </tr>
+  <tr>
+    <td><strong>导入素材</strong></td>
+    <td>将提供的 <code>chinese_nurse_data</code> 或 <code>open_health_data</code> 等数据文件拖入项目目录，或通过 File → Open 打开已有源码</td>
+  </tr>
+</table>
+
+<h3>0.2 ⌨️ 高频快捷键（Windows）</h3>
+<table>
+  <tr><th>快捷键</th><th>功能</th><th>适用场景</th></tr>
+  <tr><td><kbd>Ctrl+Space</kbd></td><td>基础代码补全</td><td>输入 <code>Arr</code> 后补全为 <code>ArrayList</code></td></tr>
+  <tr><td><kbd>Ctrl+Shift+Space</kbd></td><td>智能类型补全</td><td>根据上下文推荐匹配类型的表达式</td></tr>
+  <tr><td><kbd>psvm</kbd> + <kbd>Tab</kbd></td><td>生成 <code>public static void main</code></td><td>快速添加入口方法</td></tr>
+  <tr><td><kbd>sout</kbd> + <kbd>Tab</kbd></td><td>生成 <code>System.out.println()</code></td><td>打印调试</td></tr>
+  <tr><td><kbd>fori</kbd> + <kbd>Tab</kbd></td><td>生成 <code>for (int i = 0; i < n; i++)</code></td><td>普通循环遍历</td></tr>
+  <tr><td><kbd>iter</kbd> + <kbd>Tab</kbd></td><td>生成 <code>for (Type v : collection)</code></td><td>增强 for 遍历集合</td></tr>
+  <tr><td><kbd>Ctrl+Alt+V</kbd></td><td>提取变量</td><td>选中 <code>new ArrayList<>()</code> 按此键自动生成变量声明</td></tr>
+  <tr><td><kbd>Ctrl+D</kbd></td><td>复制当前行</td><td>快速复制上一条 <code>case</code> 语句进行修改</td></tr>
+  <tr><td><kbd>Ctrl+Y</kbd></td><td>删除当前行</td><td>删除多余代码行</td></tr>
+  <tr><td><kbd>Shift+F6</kbd></td><td>重命名（重构）</td><td>批量修改变量/类/方法名，自动更新所有引用</td></tr>
+  <tr><td><kbd>Ctrl+Alt+M</kbd></td><td>提取方法</td><td>选中的代码块 → 提取为独立方法，提升可读性</td></tr>
+  <tr><td><kbd>Ctrl+N</kbd></td><td>查找类</td><td>按类名快速跳转</td></tr>
+  <tr><td><kbd>Ctrl+F12</kbd></td><td>文件结构面板</td><td>查看当前类的所有方法/字段，快速导航</td></tr>
+  <tr><td><kbd>Alt+Insert</kbd></td><td>生成代码</td><td>在类中按此键 → 选择 Getter/Setter、构造函数、<code>toString()</code> 等</td></tr>
+  <tr><td><kbd>Ctrl+Alt+L</kbd></td><td>格式化代码</td><td>自动对齐缩进、规范空格</td></tr>
+  <tr><td><kbd>Ctrl+/</kbd></td><td>单行注释 / 取消注释</td><td>快速注释/取消注释选中的代码行</td></tr>
+</table>
+
+<h3>0.3 🐛 调试技巧（Debug）</h3>
+<ol>
+  <li><strong>设置断点</strong>：在行号左侧点击（或 <kbd>Ctrl+F8</kbd>），出现红色圆点即表示断点已启用</li>
+  <li><strong>启动调试</strong>：点击行号右侧的「小虫子」图标，或按 <kbd>Shift+F9</kbd></li>
+  <li><strong>单步操作</strong>：
+    <ul>
+      <li><kbd>F8</kbd> → Step Over（逐行执行，不进入方法）</li>
+      <li><kbd>F7</kbd> → Step Into（进入方法内部）</li>
+      <li><kbd>Shift+F8</kbd> → Step Out（跳出当前方法）</li>
+      <li><kbd>F9</kbd> → Resume Program（继续运行到下一个断点）</li>
+    </ul>
+  </li>
+  <li><strong>查看变量</strong>：调试时在「Variables」面板中可实时查看所有局部变量的值；也可将鼠标悬停在代码中的变量上查看</li>
+  <li><strong>评估表达式</strong>（<kbd>Alt+F8</kbd>）：在调试暂停状态计算任意表达式，如 <code>cart.getItems().size()</code></li>
+  <li><strong>条件断点</strong>：在断点上右键 → 输入条件（如 <code>item.getQuantity() > 10</code>），仅当条件满足时暂停</li>
+</ol>
+
+<h3>0.4 🧪 运行与测试</h3>
+<ul>
+  <li><strong>运行 main 方法</strong>：在类中点击方法旁的绿色 ▶ 箭头 → Run，或按 <kbd>Ctrl+Shift+F10</kbd></li>
+  <li><strong>查看控制台输出</strong>：运行后结果在底部「Run」工具窗口显示，<kbd>Ctrl+F5</kbd> 重新运行</li>
+  <li><strong>JUnit 测试</strong>：在测试类中点击方法旁的 ▶ 运行单个测试；点击类旁的 ▶ 运行全部测试</li>
+  <li><strong>代码检查</strong>：IDEA 实时高亮语法错误与警告（红色波浪线），<kbd>Alt+Enter</kbd> 查看修复建议</li>
+</ul>
+
+<h3>0.5 📂 版本控制（选学）</h3>
+<ul>
+  <li><strong>本地历史</strong>：无需 Git 也保留本地修改历史。右键点击文件 → Local History → Show History，可回退到任意历史版本</li>
+  <li><strong>Git 集成</strong>（若使用）：VCS → Enable Version Control Integration → Git；右键文件 → Git → Commit；<kbd>Ctrl+K</kbd> 提交、<kbd>Ctrl+Shift+K</kbd> 推送</li>
+</ul>
+
+<div class="tip">
+  <strong>💡 实训建议</strong>：花 10 分钟对照快捷键表逐一练习，调试技能尤其值得投入。遇到错误时优先阅读 IDEA 的红色提醒与 <kbd>Alt+Enter</kbd> 推荐方案，再查阅教材。
+</div>
+</div>
+
+<!-- ===== CHAPTER 1 ===== -->
+<div class="chapter" id="ch1">
+<h2>1. 📝 项目描述</h2>
+
+<h3>🌏 项目背景：智慧零售下的购物车系统升级</h3>
+<ul>
+  <li><strong>时间</strong>：2026年6月</li>
+  <li><strong>地点</strong>：湖南省长沙市 · 某电商平台（模拟场景）</li>
+  <li><strong>项目发起方</strong>：平台研发中心 · 基础架构组</li>
+</ul>
+
+<p>随着2026年"智慧零售"数字化战略在全国的推进，线上购物已成为主流消费方式，各大电商平台纷纷优化后端库存与订单管理系统的效率。</p>
+<p>目前，某初创电商平台的购物车模块仍采用静态数组管理，存在容量固定、增删操作繁琐等问题。为了配合长沙市"数字企业示范区"的建设要求，公司决定开发一套基于ArrayList动态集合的购物车管理系统。作为试点项目，你需要为公司搭建一个控制台版的购物车管理原型系统。</p>
+
+<h3>🎯 项目目标与意义</h3>
+<p>本项目不仅是一次编码练习，更是对<strong>Java集合框架、泛型、CRUD操作</strong>的深度实践：</p>
+<ol>
+  <li><strong>解决痛点</strong>：替代静态数组方案，使用ArrayList实现动态管理的购物车系统，支持商品数量校验。</li>
+  <li><strong>技术练兵</strong>：深入掌握ArrayList、泛型、增强for循环、迭代器、Collections.sort()等核心API的使用。</li>
+  <li><strong>可扩展性</strong>：购物车底层基于泛型集合设计，未来可无缝升级为数据库版本（将ArrayList替换为DAO层实现）。</li>
+  <li><strong>职业素养</strong>：培养集合CRUD操作规范意识和边界条件（数量校验、非法输入）处理习惯。</li>
+</ol>
+
+<h3>👥 角色设定</h3>
+<ul>
+  <li><strong>你（学生）</strong>：电商研发中心 · 初级Java开发工程师</li>
+  <li><strong>任务</strong>：在 <strong>180分钟</strong> 内，完成购物车管理系统的核心逻辑编码与自测，向技术主管提交可运行的Demo</li>
+  <li><strong>技术栈约束</strong>：仅使用Java SE标准库，不依赖第三方框架</li>
+</ul>
+</div>
+
+<!-- ===== CHAPTER 2 ===== -->
+<div class="chapter" id="ch2">
+<h2>2. 🛠 技术架构与环境</h2>
+
+<table>
+  <tr><th>项目</th><th>内容</th></tr>
+  <tr><td><strong>开发模式</strong></td><td>面向对象分析与设计 (OOAD)</td></tr>
+  <tr><td><strong>运行环境</strong></td><td>JDK 17 以上</td></tr>
+  <tr><td><strong>开发工具</strong></td><td>IntelliJ IDEA</td></tr>
+  <tr><td><strong>数据存储</strong></td><td>ArrayList&lt;Item&gt;（内存动态集合）</td></tr>
+  <tr><td><strong>核心技术</strong></td><td>ArrayList、泛型、增强for循环、迭代器、Collections.sort()</td></tr>
+  <tr><td><strong>设计模式</strong></td><td>三层架构（Entity → Service → UI）</td></tr>
+</table>
+</div>
+
+<!-- ===== CHAPTER 3 (merged with ch2) ===== -->
+<div class="chapter" id="ch3">
+<h2>3. 👥 角色设定</h2>
+<ul>
+  <li><strong>你（学生）</strong>：电商研发中心 · 初级Java开发工程师</li>
+  <li><strong>任务</strong>：在 <strong>180分钟</strong> 内，完成购物车核心逻辑的编码与自测，向技术主管提交可运行的Demo。</li>
+  <li><strong>数据规则</strong>：所有数据存储在内存中（ArrayList），程序退出后数据不保存。</li>
+</ul>
+</div>
+
+<!-- ===== CHAPTER 4 ===== -->
+<div class="chapter" id="ch4">
+<h2>4. 🧩 功能结构图</h2>
+
+<p>本系统包含 <strong>8 个核心功能</strong>，按模块划分为三大子系统。下图以<strong>树形组织结构图</strong>的方式呈现完整功能体系：</p>
+
+<h3 id="ch4-1">📊 系统功能树</h3>
+
+<div class="mermaid-box">
+  <span class="zoom-hint">🔍 点击放大</span>
+  <pre class="mermaid" style="cursor:zoom-in;" onclick="openModal(this)"
+    data-mermaid-src='flowchart TD
+    Root["🛒 购物车管理系统"]
+    Root --> Core["🔵 核心管理模块"]
+    Root --> Query["🟡 查询统计模块"]
+    Root --> Sys["🟢 系统管理模块"]
+    Core --> F1["F01 · 添加商品"]
+    Core --> F2["F02 · 删除商品"]
+    Core --> F3["F03 · 修改数量"]
+    Core --> F7["F07 · 清空购物车"]
+    Query --> F4["F04 · 显示购物车"]
+    Query --> F5["F05 · 计算总价"]
+    Query --> F6["F06 · 按价格排序"]
+    Sys --> F8["F08 · 退出系统"]
+    F1 --> F1d["➕ 输入商品信息 · ID · 名称 · 单价 · 数量"]
+    F2 --> F2d["🗑 按商品ID删除 · 遍历查找 → 移除"]
+    F3 --> F3d["✏️ 修改数量 · 校验 ≥ 0"]
+    F4 --> F4d["📤 遍历ArrayList · 打印表格"]
+    F5 --> F5d["💰 累加计算 · 单价×数量"]
+    F6 --> F6d["🔄 Collections.sort · Comparator比较器"]
+    F7 --> F7d["🗑 clear() · 清空集合"]
+    F8 --> F8d["🚪 System.exit(0) · 退出"]
+    style Core fill:#eff6ff,stroke:#2563eb,stroke-width:2px,stroke-dasharray: 5 5
+    style Query fill:#fefce8,stroke:#ca8a04,stroke-width:2px,stroke-dasharray: 5 5
+    style Sys fill:#f0fdf4,stroke:#16a34a,stroke-width:2px,stroke-dasharray: 5 5'>
+flowchart TD
+    Root["🛒 购物车管理系统"]
+    Root --> Core["🔵 核心管理模块"]
+    Root --> Query["🟡 查询统计模块"]
+    Root --> Sys["🟢 系统管理模块"]
+    Core --> F1["F01 · 添加商品"]
+    Core --> F2["F02 · 删除商品"]
+    Core --> F3["F03 · 修改数量"]
+    Core --> F7["F07 · 清空购物车"]
+    Query --> F4["F04 · 显示购物车"]
+    Query --> F5["F05 · 计算总价"]
+    Query --> F6["F06 · 按价格排序"]
+    Sys --> F8["F08 · 退出系统"]
+    F1 --> F1d["➕ 输入商品信息 · ID · 名称 · 单价 · 数量"]
+    F2 --> F2d["🗑 按商品ID删除 · 遍历查找 → 移除"]
+    F3 --> F3d["✏️ 修改数量 · 校验 ≥ 0"]
+    F4 --> F4d["📤 遍历ArrayList · 打印表格"]
+    F5 --> F5d["💰 累加计算 · 单价×数量"]
+    F6 --> F6d["🔄 Collections.sort · Comparator比较器"]
+    F7 --> F7d["🗑 clear() · 清空集合"]
+    F8 --> F8d["🚪 System.exit(0) · 退出"]
+    style Core fill:#eff6ff,stroke:#2563eb,stroke-width:2px,stroke-dasharray: 5 5
+    style Query fill:#fefce8,stroke:#ca8a04,stroke-width:2px,stroke-dasharray: 5 5
+    style Sys fill:#f0fdf4,stroke:#16a34a,stroke-width:2px,stroke-dasharray: 5 5
+  </pre>
+</div>
+
+<div class="callout info">💡 <strong>图例说明：</strong> 🔵 蓝色虚线框 = 核心管理模块，🟡 黄色虚线框 = 查询统计模块，🟢 绿色虚线框 = 系统管理模块。实线箭头表示功能归属关系，虚线框表示模块边界。</div>
+
+<h3 id="ch4-2">📋 功能-方法映射表</h3>
+<p>各功能模块与代码实现的 <strong>功能-方法映射表</strong> 如下：</p>
+
+<table>
+  <tr><th>功能ID</th><th>功能名称</th><th>优先级</th><th>对应方法</th><th>所属类</th></tr>
+  <tr><td><strong>F01</strong></td><td>➕ 添加商品</td><td class="p-high">🔴 高</td><td>addItem(Item item)</td><td>ShoppingCart</td></tr>
+  <tr><td><strong>F02</strong></td><td>🗑 删除商品</td><td class="p-high">🔴 高</td><td>removeItem(String id)</td><td>ShoppingCart</td></tr>
+  <tr><td><strong>F03</strong></td><td>✏️ 修改数量</td><td class="p-mid">🟡 中</td><td>updateQuantity(String id, int qty)</td><td>ShoppingCart</td></tr>
+  <tr><td><strong>F04</strong></td><td>📤 显示购物车</td><td class="p-high">🔴 高</td><td>showCart()</td><td>ShoppingCart</td></tr>
+  <tr><td><strong>F05</strong></td><td>💰 计算总价</td><td class="p-high">🔴 高</td><td>calculateTotal()</td><td>ShoppingCart</td></tr>
+  <tr><td><strong>F06</strong></td><td>🔄 按价格排序</td><td class="p-low">🟢 低</td><td>sortByPrice()</td><td>ShoppingCart</td></tr>
+  <tr><td><strong>F07</strong></td><td>🗑 清空购物车</td><td class="p-mid">🟡 中</td><td>clearCart()</td><td>ShoppingCart</td></tr>
+  <tr><td><strong>F08</strong></td><td>🚪 退出系统</td><td class="p-high">🔴 高</td><td>main 菜单项</td><td>TestSystem</td></tr>
+</table>
+
+<h3>📋 功能详细描述（SRS标准格式）</h3>
+
+<h4>F01：添加商品</h4>
+<table>
+  <tr><th style="width:100px;">项目</th><th>内容</th></tr>
+  <tr><td>功能描述</td><td>用户输入商品信息（ID、名称、单价、数量），添加到购物车</td></tr>
+  <tr><td>输入</td><td>商品ID（String）、名称（String）、单价（double）、数量（int）</td></tr>
+  <tr><td>处理逻辑</td><td>创建Item对象 → 调用addItem() → 添加到ArrayList</td></tr>
+  <tr><td>输出</td><td><code>✅ 商品 [名称] 已添加到购物车！</code></td></tr>
+  <tr><td>业务规则</td><td>商品ID不可为空；单价 &gt; 0；数量 &gt; 0</td></tr>
+</table>
+
+<h4>F02：删除商品</h4>
+<table>
+  <tr><th style="width:100px;">项目</th><th>内容</th></tr>
+  <tr><td>功能描述</td><td>按商品ID删除购物车中的指定商品</td></tr>
+  <tr><td>输入</td><td>商品ID（String）</td></tr>
+  <tr><td>处理逻辑</td><td>遍历ArrayList → 按ID匹配 → 使用迭代器的remove()删除</td></tr>
+  <tr><td>输出</td><td><code>✅ 已删除商品：[名称]</code> / <code>❌ 未找到该商品</code></td></tr>
+  <tr><td>业务规则</td><td>不区分大小写匹配ID；删除后后续元素自动前移</td></tr>
+</table>
+
+<h4>F03：修改数量</h4>
+<table>
+  <tr><th style="width:100px;">项目</th><th>内容</th></tr>
+  <tr><td>功能描述</td><td>修改指定商品的数量</td></tr>
+  <tr><td>输入</td><td>商品ID（String）、新数量（int）</td></tr>
+  <tr><td>处理逻辑</td><td>遍历查找 → setQuantity() → 校验 ≥ 0</td></tr>
+  <tr><td>输出</td><td><code>✅ 已将 [名称] 数量修改为 [N]</code> / <code>❌ 数量不能为负数</code></td></tr>
+  <tr><td>业务规则</td><td>数量不能为负数；若为0，可选是否调用删除</td></tr>
+</table>
+
+<h4>F04：显示购物车</h4>
+<table>
+  <tr><th style="width:100px;">项目</th><th>内容</th></tr>
+  <tr><td>功能描述</td><td>以表格形式显示购物车中的所有商品</td></tr>
+  <tr><td>输入</td><td>无</td></tr>
+  <tr><td>处理逻辑</td><td>遍历ArrayList → for-each循环 → 格式化输出</td></tr>
+  <tr><td>输出</td><td>表格显示：ID｜名称｜单价｜数量｜小计</td></tr>
+  <tr><td>业务规则</td><td>购物车为空时显示<code>🛒 购物车是空的</code></td></tr>
+</table>
+
+<h4>F05：计算总价</h4>
+<table>
+  <tr><th style="width:100px;">项目</th><th>内容</th></tr>
+  <tr><td>功能描述</td><td>计算购物车中所有商品的总金额</td></tr>
+  <tr><td>输入</td><td>无</td></tr>
+  <tr><td>处理逻辑</td><td>遍历ArrayList → sum += price * quantity</td></tr>
+  <tr><td>输出</td><td><code>💰 购物车总金额：¥XXX.XX 元</code></td></tr>
+  <tr><td>业务规则</td><td>购物车为空时总价为0</td></tr>
+</table>
+
+<h4>F06：按价格排序</h4>
+<table>
+  <tr><th style="width:100px;">项目</th><th>内容</th></tr>
+  <tr><td>功能描述</td><td>按单价从低到高显示购物车商品</td></tr>
+  <tr><td>输入</td><td>无</td></tr>
+  <tr><td>处理逻辑</td><td>Collections.sort(items, Comparator) Lambda比较器</td></tr>
+  <tr><td>输出</td><td>排序后的商品表格</td></tr>
+  <tr><td>业务规则</td><td>不修改原始数据顺序，仅按排序后显示</td></tr>
+</table>
+
+<h4>F07：清空购物车</h4>
+<table>
+  <tr><th style="width:100px;">项目</th><th>内容</th></tr>
+  <tr><td>功能描述</td><td>清空购物车中的所有商品</td></tr>
+  <tr><td>输入</td><td>无</td></tr>
+  <tr><td>处理逻辑</td><td>调用ArrayList.clear()</td></tr>
+  <tr><td>输出</td><td><code>🗑 购物车已清空！</code></td></tr>
+  <tr><td>业务规则</td><td>清空前提问用户确认："确定要清空购物车吗？（y/n）"</td></tr>
+</table>
+
+<h4>F08：退出系统</h4>
+<table>
+  <tr><th style="width:100px;">项目</th><th>内容</th></tr>
+  <tr><td>功能描述</td><td>安全退出程序</td></tr>
+  <tr><td>输入</td><td>无</td></tr>
+  <tr><td>处理逻辑</td><td>System.exit(0) 或 break 退出while循环</td></tr>
+  <tr><td>输出</td><td><code>感谢使用购物车管理系统，再见！</code></td></tr>
+  <tr><td>业务规则</td><td>退出前无需要保存的数据</td></tr>
+</table>
+</div>
+
+<!-- ===== CHAPTER 5 ===== -->
+<div class="chapter" id="ch5">
+<h2>5. 🏛 类设计与UML图</h2>
+
+<h3>📐 知识拓展：什么是UML类图？</h3>
+<p>UML（Unified Modeling Language，统一建模语言）就像软件工程师界的<strong>工程蓝图</strong>——在写代码之前，用方框和箭头画出系统的"施工图纸"。本次重点使用<strong>UML类图（Class Diagram）</strong>来呈现系统的静态结构。</p>
+
+<table>
+  <tr><th>作用</th><th>核心价值</th><th>一句话说明</th></tr>
+  <tr><td>可视化复杂逻辑</td><td>理清思路</td><td>写代码前先画图，发现逻辑漏洞</td></tr>
+  <tr><td>统一沟通语言</td><td>减少歧义</td><td>团队成员对系统设计的理解达成共识</td></tr>
+  <tr><td>指导代码编写</td><td>施工蓝图</td><td>把图中的方框和方法翻译成Java代码</td></tr>
+  <tr><td>沉淀项目文档</td><td>知识传承</td><td>长期保存系统的核心设计思想</td></tr>
+</table>
+
+<h3 id="ch5-1">🏛 系统UML类图</h3>
+
+<div class="mermaid-box">
+  <span class="zoom-hint">🔍 点击放大</span>
+  <pre class="mermaid" style="cursor:zoom-in;" onclick="openModal(this)"
+    data-mermaid-src='classDiagram
+    class Item {
+        -String id
+        -String name
+        -double price
+        -int quantity
+        +Item(String id, String name, double price, int quantity)
+        +getId() String
+        +setId(String id) void
+        +getName() String
+        +setName(String name) void
+        +getPrice() double
+        +setPrice(double price) void
+        +getQuantity() int
+        +setQuantity(int qty) void
+        +toString() String
+    }
+    class ShoppingCart {
+        -ArrayList~Item~ items
+        +ShoppingCart()
+        +addItem(Item item) void
+        +removeItem(String id) boolean
+        +updateQuantity(String id, int qty) boolean
+        +showCart() void
+        +calculateTotal() double
+        +sortByPrice() void
+        +clearCart() void
+        +findItemById(String id) Item
+        +isEmpty() boolean
+        +getItemCount() int
+    }
+    class TestSystem {
+        -Scanner sc
+        -ShoppingCart cart
+        +main(String[] args) void
+        +printMenu() void
+        +handleAddItem() void
+        +handleRemoveItem() void
+        +handleUpdateQuantity() void
+        +handleSortByPrice() void
+        +handleShowTotal() void
+        +handleClearCart() void
+    }
+    TestSystem --> ShoppingCart : 依赖
+    ShoppingCart --> Item : 聚合'>
+classDiagram
+    class Item {
+        -String id
+        -String name
+        -double price
+        -int quantity
+        +Item(String id, String name, double price, int quantity)
+        +getId() String
+        +setId(String id) void
+        +getName() String
+        +setName(String name) void
+        +getPrice() double
+        +setPrice(double price) void
+        +getQuantity() int
+        +setQuantity(int qty) void
+        +toString() String
+    }
+
+    class ShoppingCart {
+        -ArrayList~Item~ items
+        +ShoppingCart()
+        +addItem(Item item) void
+        +removeItem(String id) boolean
+        +updateQuantity(String id, int qty) boolean
+        +showCart() void
+        +calculateTotal() double
+        +sortByPrice() void
+        +clearCart() void
+        +findItemById(String id) Item
+        +isEmpty() boolean
+        +getItemCount() int
+    }
+
+    class TestSystem {
+        -Scanner sc
+        -ShoppingCart cart
+        +main(String[] args) void
+        +printMenu() void
+        +handleAddItem() void
+        +handleRemoveItem() void
+        +handleUpdateQuantity() void
+        +handleSortByPrice() void
+        +handleShowTotal() void
+        +handleClearCart() void
+    }
+
+    TestSystem --> ShoppingCart : 依赖
+    ShoppingCart --> Item : 聚合
+  </pre>
+</div>
+
+<h3 id="ch5-2">📋 类职责说明表</h3>
+
+<table>
+  <tr><th>类名</th><th>架构分层</th><th>职责描述</th><th>关键成员/方法</th><th>一句话记忆</th></tr>
+  <tr><td><code>Item</code></td><td>数据层（Entity）</td><td>封装商品基本信息</td><td><code>id</code>, <code>name</code>, <code>price</code>, <code>quantity</code>, <code>toString()</code></td><td>"商品的身份证"</td></tr>
+  <tr><td><code>ShoppingCart</code></td><td>业务层（Service）</td><td>管理商品集合，提供CRUD操作</td><td><code>items</code>, <code>addItem()</code>, <code>removeItem()</code>, <code>showCart()</code></td><td>"购物车管理员"</td></tr>
+  <tr><td><code>TestSystem</code></td><td>表现层（UI）</td><td>控制台交互，菜单循环</td><td><code>main()</code>, <code>printMenu()</code>, <code>Scanner</code></td><td>"前台接待员"</td></tr>
+</table>
+
+<h3>🔗 类关系说明</h3>
+<table>
+  <tr><th>关系</th><th>类型</th><th>UML箭头</th><th>说明</th></tr>
+  <tr><td>TestSystem → ShoppingCart</td><td><strong>依赖</strong></td><td><code>--></code> 虚线箭头</td><td>TestSystem创建并调用ShoppingCart的方法</td></tr>
+  <tr><td>ShoppingCart → Item</td><td><strong>聚合</strong></td><td><code>--o</code> 空心菱形</td><td>ShoppingCart内部持有ArrayList&lt;Item&gt;集合</td></tr>
+</table>
+
+<div class="callout info">
+  💡 <strong>设计要点：</strong>
+  <ul style="margin:4px 0 0 16px;">
+    <li>Item是<strong>数据载体</strong>，只负责存储数据，不包含业务逻辑</li>
+    <li>ShoppingCart是<strong>业务核心</strong>，所有CRUD操作封装在此类中</li>
+    <li>TestSystem是<strong>界面层</strong>，只负责菜单显示和用户交互</li>
+    <li>采用<strong>泛型</strong>声明集合 <code>ArrayList&lt;Item&gt;</code>，编译时确保类型安全</li>
+  </ul>
+</div>
+</div>
+
+<!-- ===== CHAPTER 6 ===== -->
+<div class="chapter" id="ch6">
+<h2>6. 📖 核心知识点详解</h2>
+<p>在动手编码之前，先来夯实以下理论基础。每个知识点都在实训中有直接应用。</p>
+
+<!-- 6.1 ArrayList -->
+<h3 id="ch6-1">6.1 ArrayList&lt;E&gt; — 动态数组 🔖</h3>
+<p><strong>一句话定义：</strong>ArrayList就像超市里的<strong>弹性货架</strong>——放满了自动加层板，取空了自动缩空间。</p>
+<ul>
+  <li><strong>自动扩容</strong>：当容量不足时自动增长50%，无需手动管理数组大小</li>
+  <li><strong>CRUD方法</strong>：add() / remove() / set() / get() / clear() 五大核心操作</li>
+  <li><strong>便捷遍历</strong>：支持for-each、迭代器、索引遍历三种方式</li>
+</ul>
+<p><strong>📌 本实训中的体现：</strong>ShoppingCart类内部用 <code>ArrayList&lt;Item&gt; items</code> 存储所有商品，所有CRUD操作（添加、删除、修改、显示、清空）都基于ArrayList的方法实现。</p>
+<div class="code-block">
+  <div class="code-header"><span class="lang">Java</span><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
+  <pre><code><span class="cm">// ArrayList 在本实训中的典型操作</span>
+<span class="kw">import</span> java.util.ArrayList;
+
+<span class="cm">// 创建（菱形语法）</span>
+ArrayList&lt;Item&gt; items = <span class="kw">new</span> <span class="ty">ArrayList</span>&lt;&gt;();
+
+<span class="cm">// 添加</span>
+items.add(<span class="kw">new</span> <span class="ty">Item</span>(<span class="str">"A001"</span>, <span class="str">"Java编程思想"</span>, <span class="num">89.0</span>, <span class="num">2</span>));
+
+<span class="cm">// 获取大小与判断空</span>
+<span class="kw">int</span> count = items.size();       <span class="cm">// 商品种类数</span>
+<span class="kw">boolean</span> empty = items.isEmpty(); <span class="cm">// 是否为空</span>
+
+<span class="cm">// 清空</span>
+items.clear();</code></pre>
+</div>
+<p><strong>⚠️ 避坑指南：</strong></p>
+<ul>
+  <li>❌ <code>items.remove(id)</code> 按值删除 → 实际ArrayList的remove(Object)按引用删除，不按属性匹配</li>
+  <li>✅ 应该先<strong>遍历查找</strong>，找到目标对象后再调用 <code>items.remove(index)</code> 或 <code>iterator.remove()</code></li>
+</ul>
+
+<!-- 6.2 泛型 -->
+<h3 id="ch6-2">6.2 泛型（Generic）— 参数化类型 🔖</h3>
+<p><strong>一句话定义：</strong>泛型就像<strong>分类垃圾桶</strong>——指定了能扔什么类型的东西，扔错编译器就报警。</p>
+<ul>
+  <li><strong>类型安全</strong>：<code>ArrayList&lt;Item&gt;</code> 保证只能存放Item类型，取出时无需强转</li>
+  <li><strong>编译时检查</strong>：试图添加非Item对象时，编译阶段就会报错</li>
+  <li><strong>菱形语法</strong>：JDK 7+ 支持 <code>new ArrayList&lt;&gt;()</code>，编译器自动推断类型</li>
+</ul>
+<p><strong>📌 本实训中的体现：</strong><code>private ArrayList&lt;Item&gt; items</code> 限定集合元素类型为Item，调用 <code>items.get(i)</code> 直接返回Item类型，无需向下转型。</p>
+<div class="code-block">
+  <div class="code-header"><span class="lang">Java</span><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
+  <pre><code><span class="cm">// 带泛型 vs 不带泛型的对比</span>
+
+<span class="cm">// ✅ 使用泛型（推荐）</span>
+ArrayList&lt;Item&gt; items = <span class="kw">new</span> <span class="ty">ArrayList</span>&lt;&gt;();
+items.add(<span class="kw">new</span> <span class="ty">Item</span>(<span class="str">"A001"</span>, <span class="str">"书"</span>, <span class="num">10</span>, <span class="num">1</span>));
+Item item = items.get(<span class="num">0</span>);  <span class="cm">// ✅ 直接返回Item，无需强转</span>
+
+<span class="cm">// ❌ 不使用泛型（不推荐）</span>
+ArrayList raw = <span class="kw">new</span> <span class="ty">ArrayList</span>();
+raw.add(<span class="str">"字符串"</span>);    <span class="cm">// 可以添加任何类型</span>
+Item i = (Item) raw.get(<span class="num">0</span>); <span class="cm">// ❌ ClassCastException！</span></code></pre>
+</div>
+<p><strong>⚠️ 避坑指南：</strong></p>
+<ul>
+  <li>❌ 基本类型不能做泛型参数：<code>ArrayList&lt;int&gt;</code> → ✅ 使用包装类 <code>ArrayList&lt;Integer&gt;</code></li>
+  <li>❌ 创建时不写泛型 <code>new ArrayList()</code> → 编译器警告（unchecked），运行期可能类型错误</li>
+</ul>
+
+<!-- 6.3 增强for循环 -->
+<h3 id="ch6-3">6.3 增强for循环（for-each）🔖</h3>
+<p><strong>一句话定义：</strong>for-each就像<strong>传送带</strong>——把集合里的元素一个个送到你面前，你只管处理，不用管索引。</p>
+<ul>
+  <li><strong>语法简洁</strong>：<code>for(Item item : items)</code> 无需写索引变量</li>
+  <li><strong>自动遍历</strong>：内部使用迭代器依次取出每个元素</li>
+  <li><strong>只读场景</strong>：适合遍历查看、累加计算等不修改集合结构的操作</li>
+</ul>
+<p><strong>📌 本实训中的体现：</strong>showCart()中遍历items展示所有商品，calculateTotal()中累加计算总金额。</p>
+<div class="code-block">
+  <div class="code-header"><span class="lang">Java</span><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
+  <pre><code><span class="cm">// F04：显示购物车（增强for循环遍历）</span>
+<span class="kw">public void</span> showCart() {
+    <span class="kw">if</span> (items.isEmpty()) {
+        System.out.println(<span class="str">"🛒 购物车是空的"</span>);
+        <span class="kw">return</span>;
+    }
+    <span class="kw">for</span> (<span data-tip="增强for循环：for(元素类型 变量名 : 集合)">Item item : items</span>) {  <span class="cm">// 增强for循环</span>
+        System.out.println(item); <span class="cm">// 自动调用 toString()</span>
+    }
+}
+
+<span class="cm">// F05：计算总价（增强for循环累加）</span>
+<span class="kw">public double</span> calculateTotal() {
+    <span class="kw">double</span> sum = <span class="num">0</span>;
+    <span class="kw">for</span> (Item item : items) {
+        sum += item.getPrice() * item.getQuantity();
+    }
+    <span class="kw">return</span> sum;
+}</code></pre>
+</div>
+<p><strong>⚠️ 避坑指南：</strong></p>
+<ul>
+  <li>❌ 遍历中调用<code>items.remove(item)</code> → 抛出 <code>ConcurrentModificationException</code></li>
+  <li>✅ 如果需要遍历中删除，使用迭代器的 <code>it.remove()</code> 方法</li>
+</ul>
+
+<!-- 6.4 迭代器 -->
+<h3 id="ch6-4">6.4 迭代器（Iterator）🔖</h3>
+<p><strong>一句话定义：</strong>Iterator就像<strong>图书馆的检索员</strong>——一次查一本书，查到目标后可以安全地抽走它。</p>
+<ul>
+  <li><strong>安全删除</strong>：调用 <code>it.remove()</code> 在遍历过程中删除当前元素，不会抛异常</li>
+  <li><strong>通用接口</strong>：所有Collection的子类都有iterator()方法</li>
+  <li><strong>三步骤</strong>：<code>hasNext()</code> 判断 → <code>next()</code> 获取 → <code>remove()</code> 删除</li>
+</ul>
+<p><strong>📌 本实训中的体现：</strong>removeItem()方法中使用迭代器遍历查找匹配ID，找到后安全删除。</p>
+<div class="code-block">
+  <div class="code-header"><span class="lang">Java</span><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
+  <pre><code><span class="cm">// F02：删除商品（使用迭代器安全删除）</span>
+<span class="kw">public boolean</span> removeItem(String id) {
+    <span data-tip="迭代器Iterator：遍历集合时安全删除元素">Iterator&lt;Item&gt; it = items.iterator()</span>;
+    <span class="kw">while</span> (it.hasNext()) {
+        Item item = it.next();
+        <span class="kw">if</span> (item.getId().equalsIgnoreCase(id)) {
+            it.remove();  <span class="cm">// ✅ 安全删除当前元素</span>
+            System.out.println(<span class="str">"✅ 已删除商品："</span> + item.getName());
+            <span class="kw">return true</span>;
+        }
+    }
+    System.out.println(<span class="str">"❌ 未找到商品ID："</span> + id);
+    <span class="kw">return false</span>;
+}</code></pre>
+</div>
+<p><strong>⚠️ 避坑指南：</strong></p>
+<ul>
+  <li>❌ 一次 <code>next()</code> 后调用多次 <code>remove()</code> → <code>IllegalStateException</code></li>
+  <li>✅ 每次 <code>next()</code> 调用后最多调用一次 <code>remove()</code></li>
+  <li>✅ 也可用 fori 倒序遍历删除：<code>for(int i=items.size()-1; i>=0; i--)</code></li>
+</ul>
+
+<!-- 6.5 Collections.sort -->
+<h3 id="ch6-5">6.5 Collections.sort() — 排序工具 🔖</h3>
+<p><strong>一句话定义：</strong>Collections.sort就像<strong>自动分拣机</strong>——告诉它按什么规则排序，它帮你排好。</p>
+<ul>
+  <li><strong>Comparator接口</strong>：自定义排序规则，Lambda表达式简化写法</li>
+  <li><strong>原地排序</strong>：直接修改原集合的顺序，不返回新集合</li>
+  <li><strong>升序/降序</strong>：升序用 <code>(a,b)->Double.compare(a,b)</code>，降序交换a、b位置</li>
+</ul>
+<p><strong>📌 本实训中的体现：</strong>F06按价格排序功能中调用Collections.sort()，使用Lambda表达式按单价升序排列。</p>
+<div class="code-block">
+  <div class="code-header"><span class="lang">Java</span><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
+  <pre><code><span class="cm">// F06：按价格排序（Collections.sort + Lambda）</span>
+<span class="kw">public void</span> sortByPrice() {
+    <span class="kw">if</span> (items.isEmpty()) {
+        System.out.println(<span class="str">"🛒 购物车是空的，无法排序"</span>);
+        <span class="kw">return</span>;
+    }
+    <span class="cm">// Lambda表达式：按单价升序排列</span>
+    Collections.sort(items, (i1, i2) -&gt; Double.compare(i1.getPrice(), i2.getPrice()));
+    System.out.println(<span class="str">"✅ 已按价格升序排序："</span>);
+    showCart();  <span class="cm">// 排序后显示</span>
+}
+
+<span class="cm">// 如果按数量排序（降序）：</span>
+Collections.sort(items, (i1, i2) -&gt; Integer.compare(i2.getQuantity(), i1.getQuantity()));</code></pre>
+</div>
+<p><strong>⚠️ 避坑指南：</strong></p>
+<ul>
+  <li>❌ 直接 <code>Collections.sort(items)</code> 要求Item实现Comparable接口，否则编译错误</li>
+  <li>✅ 使用 <code>Collections.sort(list, comparator)</code> 传入Comparator，无需修改Item类</li>
+  <li>✅ Lambda中比较浮点数用 <code>Double.compare()</code>，不要直接用 <code>a-b</code>（精度问题）</li>
+</ul>
+
+<!-- 6.6 方法重写 -->
+<h3 id="ch6-6">6.6 方法重写（@Override）🔖</h3>
+<p><strong>一句话定义：</strong>方法重写就是<strong>子类给父类的方法换一个专属版本</strong>——同名的招式，打出不同的效果。</p>
+<ul>
+  <li><strong>签名相同</strong>：方法名、参数列表必须完全一致</li>
+  <li><strong>访问权限不能更低</strong>：父类public，子类不能降为protected或private</li>
+  <li><strong>@Override注解</strong>：让编译器检查是否正确重写，建议每次都加</li>
+</ul>
+<p><strong>📌 本实训中的体现：</strong>Item类重写Object类的toString()方法，返回格式化的商品信息字符串。</p>
+<div class="code-block">
+  <div class="code-header"><span class="lang">Java</span><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
+  <pre><code><span class="cm">// Item类中重写 toString 方法</span>
+<span class="an" data-tip="@Override注解：让编译器检查方法签名是否正确重写">@Override</span>
+<span class="kw">public</span> String toString() {
+    <span class="kw">return</span> String.format(<span class="str">"| %-4s | %-10s | ¥%6.2f | x%d | ¥%6.2f |"</span>,
+        id, name, price, quantity, price * quantity);
+}
+
+<span class="cm">// 当 System.out.println(item) 时自动调用 toString()</span>
+<span class="cm">// 输出：| A001 | Java编程思想 | ¥ 89.00 | x2 | ¥178.00 |</span></code></pre>
+</div>
+<p><strong>⚠️ 避坑指南：</strong></p>
+<ul>
+  <li>❌ 方法名写错 <code>tostring()</code>（小写s）→ 不会编译报错，但不会自动调用</li>
+  <li>✅ 始终加 <code>@Override</code> 注解，让编译器帮你检查签名是否正确</li>
+</ul>
+</div>
+
+<!-- ===== CHAPTER 7 ===== -->
+<div class="chapter" id="ch7">
+<h2>7. 🌳 编码实训流程</h2>
+
+<p>本阶段将带领大家在 <strong>IntelliJ IDEA</strong> 中，从零开始构建《购物车管理系统》。我们将严格遵循 <strong>"数据层→业务层→表现层"</strong> 的自底向上开发策略，依次完成各层的开发。</p>
+
+<p><strong>操作指引：</strong>IntelliJ IDEA Community/Ultimate | JDK 17+ | 预计耗时：110分钟</p>
+
+<h3>📋 步骤总览</h3>
+<table>
+  <tr><th>步骤</th><th>内容</th><th>类名</th><th>预计耗时</th></tr>
+  <tr><td>1</td><td>新建项目与包结构</td><td>—</td><td>10min</td></tr>
+  <tr><td>2</td><td>编写Item.java（数据层）</td><td>Item.java</td><td>20min</td></tr>
+  <tr><td>3</td><td>编写ShoppingCart.java（业务层）</td><td>ShoppingCart.java</td><td>40min</td></tr>
+  <tr><td>4</td><td>编写TestSystem.java（表现层）</td><td>TestSystem.java</td><td>30min</td></tr>
+  <tr><td>5</td><td>运行测试</td><td>运行TestSystem.main()</td><td>10min</td></tr>
+  <tr><td>6</td><td>🚀 进阶挑战（选做）</td><td>扩展功能</td><td>30min</td></tr>
+</table>
+
+<hr style="margin:24px 0;border:none;border-top:1px solid var(--border);">
+
+<!-- Step 1 -->
+<h3 id="ch7-1">步骤 1：新建项目与基础包结构</h3>
+
+<h4>📋 操作指引</h4>
+<ol>
+  <li><strong>新建项目：</strong>File → New → Project → 选择 <code>Java</code> → 项目名称输入 <code>ShoppingCartSystem</code> → Project SDK 选择 JDK 17+ → Finish</li>
+  <li><strong>创建包结构：</strong>
+    <ul>
+      <li>在 <code>src</code> 目录上右键 → New → Package → 输入 <code>entity</code></li>
+      <li>在 <code>src</code> 目录上右键 → New → Package → 输入 <code>service</code></li>
+    </ul>
+  </li>
+</ol>
+
+<div class="callout info">💡 <strong>包结构说明：</strong>entity 包存放数据模型类（Item），service 包存放业务逻辑类（ShoppingCart），TestSystem 放在默认包（src 根目录）下作为入口。</div>
+
+<hr style="margin:20px 0;border:none;border-top:1px solid var(--border);">
+
+<!-- Step 2 -->
+<h3 id="ch7-2">步骤 2：编写 Item.java —— 商品实体类</h3>
+
+<h4>📋 操作指引</h4>
+<ol>
+  <li>在 <code>entity</code> 包上右键 → New → Java Class → 输入 <code>Item</code> → Enter</li>
+  <li>将以下完整代码复制到 Item.java 中</li>
+</ol>
+
+<h4>💻 完整代码</h4>
+<div class="code-block">
+  <div class="code-header"><span class="lang">Java</span><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
+  <pre><code><span class="kw">package</span> entity;
+
+<span class="cm">/**</span>
+<span class="cm"> * 商品实体类</span>
+<span class="cm"> * 封装商品的基本信息：ID、名称、单价、数量</span>
+<span class="cm"> */</span>
+<span class="kw">public class</span> <span class="ty">Item</span> {
+    <span class="cm">// 私有属性（封装）</span>
+    <span class="kw">private</span> String id;
+    <span class="kw">private</span> String name;
+    <span class="kw">private double</span> price;
+    <span class="kw">private int</span> quantity;
+
+    <span class="cm">// 全参构造方法</span>
+    <span class="kw">public</span> Item(String id, String name, <span class="kw">double</span> price, <span class="kw">int</span> quantity) {
+        <span class="kw">this</span>.id = id;
+        <span class="kw">this</span>.name = name;
+        <span class="kw">this</span>.price = price;
+        <span class="kw">this</span>.quantity = quantity;
+    }
+
+    <span class="cm">// --- Getter / Setter（封装） ---</span>
+    <span class="kw">public</span> String getId() { <span class="kw">return</span> id; }
+    <span class="kw">public void</span> setId(String id) { <span class="kw">this</span>.id = id; }
+
+    <span class="kw">public</span> String getName() { <span class="kw">return</span> name; }
+    <span class="kw">public void</span> setName(String name) { <span class="kw">this</span>.name = name; }
+
+    <span class="kw">public double</span> getPrice() { <span class="kw">return</span> price; }
+    <span class="kw">public void</span> setPrice(<span class="kw">double</span> price) {
+        <span class="kw">if</span> (price &gt; <span class="num">0</span>) <span class="kw">this</span>.price = price;  <span class="cm">// 校验单价 &gt; 0</span>
+    }
+
+    <span class="kw">public int</span> getQuantity() { <span class="kw">return</span> quantity; }
+    <span class="kw">public void</span> setQuantity(<span class="kw">int</span> quantity) {
+        <span class="kw">if</span> (quantity &gt;= <span class="num">0</span>) <span class="kw">this</span>.quantity = quantity;  <span class="cm">// 校验数量 ≥ 0</span>
+    }
+
+    <span class="cm">// 重写 toString 方法，用于格式化输出商品信息</span>
+    <span class="an" data-tip="@Override注解：让编译器检查方法签名是否正确重写">@Override</span>
+    <span class="kw">public</span> String toString() {
+        <span class="kw">return</span> String.format(<span class="str">"| %-4s | %-10s | ¥%6.2f | x%d | ¥%6.2f |"</span>,
+                id, name, price, quantity, price * quantity);
+    }
+}</code></pre>
+</div>
+
+<h4>📝 代码解析</h4>
+<div class="callout success"><strong>🔑 私有属性（封装）：</strong>四个属性都是 <code>private</code>，外部只能通过 public 的 getter/setter 访问，<code>setQuantity()</code> 和 <code>setPrice()</code> 中还加入了简单的数据校验逻辑。</div>
+<div class="callout success"><strong>🔑 构造方法：</strong>全参构造，一次性初始化所有属性。使用 <code>this.属性名</code> 区分成员变量与参数。</div>
+<div class="callout success"><strong>🔑 方法重写：</strong><code>@Override toString()</code> 返回格式化的表格行，使用 <code>String.format()</code> 控制对齐和精度。</div>
+
+<div class="callout info">💡 <strong>IDEA小技巧：</strong>使用快捷键 <code>Alt+Insert</code>（Windows）或右键 → Generate 可以快速生成 getter/setter 和 toString 方法。</div>
+
+<hr style="margin:20px 0;border:none;border-top:1px solid var(--border);">
+
+<!-- Step 3 -->
+<h3 id="ch7-3">步骤 3：编写 ShoppingCart.java —— 购物车业务类</h3>
+
+<h4>📋 操作指引</h4>
+<ol>
+  <li>在 <code>service</code> 包上右键 → New → Java Class → 输入 <code>ShoppingCart</code> → Enter</li>
+  <li>将以下完整代码复制到 ShoppingCart.java 中</li>
+</ol>
+
+<h4>💻 完整代码</h4>
+<div class="code-block">
+  <div class="code-header"><span class="lang">Java</span><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
+  <pre><code><span class="kw">package</span> service;
+
+<span class="kw">import</span> entity.Item;
+<span class="kw">import</span> java.util.ArrayList;
+<span class="kw">import</span> java.util.Collections;
+<span class="kw">import</span> java.util.Iterator;
+
+<span class="cm">/**</span>
+<span class="cm"> * 购物车业务类</span>
+<span class="cm"> * 使用 ArrayList&lt;Item&gt; 管理商品集合，提供完整的 CRUD 操作</span>
+<span class="cm"> */</span>
+<span class="kw">public class</span> <span class="ty">ShoppingCart</span> {
+    <span class="cm">// 使用泛型集合存储商品</span>
+    <span class="kw">private</span> <span data-tip="泛型集合：限定只能存放Item类型">ArrayList&lt;Item&gt;</span> items;
+
+    <span class="cm">// 构造方法：初始化空购物车</span>
+    <span class="kw">public</span> ShoppingCart() {
+        items = <span class="kw">new</span> <span class="ty">ArrayList</span>&lt;&gt;();  <span class="cm">// 菱形语法</span>
+    }
+
+    <span class="cm">// ===== F01: 添加商品 =====</span>
+    <span class="kw">public void</span> addItem(Item item) {
+        items.add(item);  <span class="cm">// ArrayList自动追加到末尾</span>
+        System.out.println(<span class="str">"✅ 商品 ["</span> + item.getName() + <span class="str">"] 已添加到购物车！"</span>);
+    }
+
+    <span class="cm">// ===== F02: 删除商品（使用迭代器安全删除） =====</span>
+    <span class="kw">public boolean</span> removeItem(String id) {
+        <span data-tip="迭代器Iterator：遍历集合时安全删除元素">Iterator&lt;Item&gt; it = items.iterator()</span>;
+        <span class="kw">while</span> (it.hasNext()) {
+            Item item = it.next();
+            <span class="kw">if</span> (item.getId().equalsIgnoreCase(id)) {
+                it.remove();  <span class="cm">// 迭代器安全删除</span>
+                System.out.println(<span class="str">"✅ 已删除商品："</span> + item.getName());
+                <span class="kw">return true</span>;
+            }
+        }
+        System.out.println(<span class="str">"❌ 未找到商品ID："</span> + id);
+        <span class="kw">return false</span>;
+    }
+
+    <span class="cm">// ===== F03: 修改数量（校验数量 ≥ 0） =====</span>
+    <span class="kw">public boolean</span> updateQuantity(String id, <span class="kw">int</span> qty) {
+        <span class="kw">if</span> (qty &lt; <span class="num">0</span>) {
+            System.out.println(<span class="str">"❌ 数量不能为负数！"</span>);
+            <span class="kw">return false</span>;
+        }
+        Item item = findItemById(id);
+        <span class="kw">if</span> (item != <span class="kw">null</span>) {
+            item.setQuantity(qty);
+            System.out.println(<span class="str">"✅ 已将 ["</span> + item.getName() + <span class="str">"] 数量修改为 "</span> + qty);
+            <span class="kw">return true</span>;
+        }
+        System.out.println(<span class="str">"❌ 未找到商品ID："</span> + id);
+        <span class="kw">return false</span>;
+    }
+
+    <span class="cm">// ===== F04: 显示购物车（增强for循环遍历） =====</span>
+    <span class="kw">public void</span> showCart() {
+        <span data-tip="isEmpty()：判断集合是否为空，返回boolean"><span class="kw">if</span> (items.isEmpty())</span> {
+            System.out.println(<span class="str">"🛒 购物车是空的"</span>);
+            <span class="kw">return</span>;
+        }
+        System.out.println(<span class="str">"+------+------------+--------+------+--------+"</span>);
+        System.out.println(<span class="str">"| ID   | 名称       | 单价   | 数量 | 小计   |"</span>);
+        System.out.println(<span class="str">"+------+------------+--------+------+--------+"</span>);
+        <span class="kw">for</span> (<span data-tip="增强for循环：for(元素类型 变量名 : 集合)">Item item : items</span>) {  <span class="cm">// 增强for循环</span>
+            System.out.println(item);  <span class="cm">// 自动调用 toString()</span>
+        }
+        System.out.println(<span class="str">"+------+------------+--------+------+--------+"</span>);
+    }
+
+    <span class="cm">// ===== F05: 计算总价（增强for循环累加） =====</span>
+    <span class="kw">public double</span> calculateTotal() {
+        <span class="kw">double</span> sum = <span class="num">0</span>;
+        <span class="kw">for</span> (Item item : items) {
+            sum += item.getPrice() * item.getQuantity();
+        }
+        <span class="kw">return</span> sum;
+    }
+
+    <span class="cm">// ===== F06: 按价格排序（Collections.sort + Lambda） =====</span>
+    <span class="kw">public void</span> sortByPrice() {
+        <span data-tip="isEmpty()：判断集合是否为空，返回boolean"><span class="kw">if</span> (items.isEmpty())</span> {
+            System.out.println(<span class="str">"🛒 购物车是空的，无法排序"</span>);
+            <span class="kw">return</span>;
+        }
+        <span data-tip="Collections.sort()排序：传入Comparator比较器指定排序规则">Collections.sort(items, (i1, i2) -&gt; Double.compare(i1.getPrice(), i2.getPrice()))</span>;
+        System.out.println(<span class="str">"✅ 已按价格升序排序："</span>);
+        showCart();  <span class="cm">// 排序后显示</span>
+    }
+
+    <span class="cm">// ===== F07: 清空购物车 =====</span>
+    <span class="kw">public void</span> clearCart() {
+        items.clear();  <span class="cm">// 清空集合</span>
+        System.out.println(<span class="str">"🗑 购物车已清空！"</span>);
+    }
+
+    <span class="cm">// ===== 辅助方法：按ID查找商品 =====</span>
+    <span class="kw">public</span> Item findItemById(String id) {
+        <span class="kw">for</span> (Item item : items) {
+            <span class="kw">if</span> (item.getId().equalsIgnoreCase(id)) {
+                <span class="kw">return</span> item;
+            }
+        }
+        <span class="kw">return null</span>;
+    }
+
+    <span class="cm">// ===== 其他辅助方法 =====</span>
+    <span class="kw">public boolean</span> isEmpty() { <span class="kw">return</span> items.isEmpty(); }
+    <span class="kw">public int</span> getItemCount() { <span class="kw">return</span> items.size(); }
+}</code></pre>
+</div>
+
+<h4>📝 代码解析</h4>
+<div class="callout success"><strong>🔑 ArrayList泛型：</strong><code>private ArrayList&lt;Item&gt; items;</code> 使用泛型限定集合元素类型，确保类型安全。</div>
+<div class="callout success"><strong>🔑 迭代器删除：</strong><code>removeItem()</code> 中使用 Iterator 的 remove() 方法，避免遍历过程中直接删除导致的 <code>ConcurrentModificationException</code>。</div>
+<div class="callout success"><strong>🔑 增强for循环：</strong><code>showCart()</code> 和 <code>calculateTotal()</code> 中都用增强for循环遍历，简洁高效。</div>
+<div class="callout success"><strong>🔑 Collections.sort：</strong>使用 Lambda 表达式 <code>(i1,i2) -> Double.compare(...)</code> 按单价升序排序，无需修改Item类。</div>
+
+<hr style="margin:20px 0;border:none;border-top:1px solid var(--border);">
+
+<!-- Step 4 -->
+<h3 id="ch7-4">步骤 4：编写 TestSystem.java —— 主控测试类</h3>
+
+<h4>📋 操作指引</h4>
+<ol>
+  <li>在 <code>src</code> 根目录上右键 → New → Java Class → 输入 <code>TestSystem</code> → Enter</li>
+  <li>将以下完整代码复制到 TestSystem.java 中</li>
+</ol>
+
+<h4>💻 完整代码</h4>
+<div class="code-block">
+  <div class="code-header"><span class="lang">Java</span><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
+  <pre><code><span class="kw">import</span> entity.Item;
+<span class="kw">import</span> service.ShoppingCart;
+<span class="kw">import</span> java.util.Scanner;
+
+<span class="cm">/**</span>
+<span class="cm"> * 购物车管理系统 —— 主控测试类</span>
+<span class="cm"> * 控制台菜单循环，接收用户输入并调用 ShoppingCart 的对应方法</span>
+<span class="cm"> */</span>
+<span class="kw">public class</span> <span class="ty">TestSystem</span> {
+    <span class="kw">private static</span> <span data-tip="Scanner：控制台输入读取类，读取用户键盘输入">Scanner sc = <span class="kw">new</span> <span class="ty">Scanner</span>(System.in)</span>;
+    <span class="kw">private static</span> <span data-tip="ShoppingCart：购物车业务类实例，提供CRUD操作方法">ShoppingCart cart = <span class="kw">new</span> <span class="ty">ShoppingCart</span>()</span>;
+
+    <span class="kw">public static void</span> main(String[] args) {
+        System.out.println(<span class="str">"========================================"</span>);
+        System.out.println(<span class="str">"  🛒 购物车管理系统"</span>);
+        System.out.println(<span class="str">"  Shopping Cart Management System"</span>);
+        System.out.println(<span class="str">"========================================"</span>);
+
+        <span data-tip="while(true)死循环：持续显示菜单直到用户选择退出"><span class="kw">while</span> (<span class="kw">true</span>)</span> {
+            printMenu();
+            System.out.print(<span class="str">"请输入选项："</span>);
+            String input = sc.nextLine().trim();
+
+            <span data-tip="switch分支：根据用户输入选项分发到对应功能代码块"><span class="kw">switch</span> (input)</span> {
+                <span class="kw">case</span> <span class="str">"1"</span>: handleAddItem(); <span class="kw">break</span>;
+                <span class="kw">case</span> <span class="str">"2"</span>: handleRemoveItem(); <span class="kw">break</span>;
+                <span class="kw">case</span> <span class="str">"3"</span>: handleUpdateQuantity(); <span class="kw">break</span>;
+                <span class="kw">case</span> <span class="str">"4"</span>: cart.showCart(); <span class="kw">break</span>;
+                <span class="kw">case</span> <span class="str">"5"</span>: handleShowTotal(); <span class="kw">break</span>;
+                <span class="kw">case</span> <span class="str">"6"</span>: cart.sortByPrice(); <span class="kw">break</span>;
+                <span class="kw">case</span> <span class="str">"7"</span>: handleClearCart(); <span class="kw">break</span>;
+                <span class="kw">case</span> <span class="str">"0"</span>: {
+                    System.out.println(<span class="str">"感谢使用购物车管理系统，再见！"</span>);
+                    <span data-tip="System.exit(0)：正常终止JVM进程，退出程序">System.exit(<span class="num">0</span>)</span>;
+                }
+                <span class="kw">default</span>:
+                    System.out.println(<span class="str">"❌ 无效选项，请重新输入！"</span>);
+            }
+            System.out.println();
+        }
+    }
+
+    <span class="cm">// 打印主菜单</span>
+    <span class="kw">public static void</span> printMenu() {
+        System.out.println(<span class="str">"╔══════════════════════════════╗"</span>);
+        System.out.println(<span class="str">"║  【主菜单】                  ║"</span>);
+        System.out.println(<span class="str">"╠══════════════════════════════╣"</span>);
+        System.out.println(<span class="str">"║ 1. ➕ 添加商品               ║"</span>);
+        System.out.println(<span class="str">"║ 2. 🗑 删除商品               ║"</span>);
+        System.out.println(<span class="str">"║ 3. ✏️ 修改数量                ║"</span>);
+        System.out.println(<span class="str">"║ 4. 📤 显示购物车             ║"</span>);
+        System.out.println(<span class="str">"║ 5. 💰 计算总价               ║"</span>);
+        System.out.println(<span class="str">"║ 6. 🔄 按价格排序             ║"</span>);
+        System.out.println(<span class="str">"║ 7. 🗑 清空购物车              ║"</span>);
+        System.out.println(<span class="str">"║ 0. 🚪 退出系统               ║"</span>);
+        System.out.println(<span class="str">"╚══════════════════════════════╝"</span>);
+    }
+
+    <span class="cm">// F01: 添加商品</span>
+    <span class="kw">public static void</span> handleAddItem() {
+        System.out.println(<span class="str">"\n--- ➕ 添加商品 ---"</span>);
+        System.out.print(<span class="str">"请输入商品ID："</span>);
+        String id = sc.nextLine().trim();
+        System.out.print(<span class="str">"请输入商品名称："</span>);
+        String name = sc.nextLine().trim();
+        System.out.print(<span class="str">"请输入单价："</span>);
+        <span class="kw">double</span> price = Double.parseDouble(sc.nextLine().trim());
+        System.out.print(<span class="str">"请输入数量："</span>);
+        <span class="kw">int</span> qty = Integer.parseInt(sc.nextLine().trim());
+        cart.addItem(<span data-tip="创建Item对象：通过构造方法传入商品参数"><span class="kw">new</span> <span class="ty">Item</span>(id, name, price, qty)</span>);
+    }
+
+    <span class="cm">// F02: 删除商品</span>
+    <span class="kw">public static void</span> handleRemoveItem() {
+        System.out.println(<span class="str">"\n--- 🗑 删除商品 ---"</span>);
+        System.out.print(<span class="str">"请输入要删除的商品ID："</span>);
+        String id = sc.nextLine().trim();
+        cart.removeItem(id);
+    }
+
+    <span class="cm">// F03: 修改数量</span>
+    <span class="kw">public static void</span> handleUpdateQuantity() {
+        System.out.println(<span class="str">"\n--- ✏️ 修改数量 ---"</span>);
+        System.out.print(<span class="str">"请输入商品ID："</span>);
+        String id = sc.nextLine().trim();
+        System.out.print(<span class="str">"请输入新数量："</span>);
+        <span class="kw">int</span> qty = Integer.parseInt(sc.nextLine().trim());
+        cart.updateQuantity(id, qty);
+    }
+
+    <span class="cm">// F05: 显示总价</span>
+    <span class="kw">public static void</span> handleShowTotal() {
+        System.out.println(<span class="str">"\n--- 💰 计算总价 ---"</span>);
+        <span class="kw">double</span> total = cart.calculateTotal();
+        System.out.printf(<span class="str">"💰 购物车总金额：¥%.2f 元%n"</span>, total);
+    }
+
+    <span class="cm">// F07: 清空购物车（带确认）</span>
+    <span class="kw">public static void</span> handleClearCart() {
+        System.out.println(<span class="str">"\n--- 🗑 清空购物车 ---"</span>);
+        System.out.print(<span class="str">"确定要清空购物车吗？(y/n)："</span>);
+        String confirm = sc.nextLine().trim().toLowerCase();
+        <span class="kw">if</span> (confirm.equals(<span class="str">"y"</span>)) {
+            cart.clearCart();
+        } <span class="kw">else</span> {
+            System.out.println(<span class="str">"已取消清空操作"</span>);
+        }
+    }
+}</code></pre>
+</div>
+
+<h4>📝 代码解析</h4>
+<div class="callout success"><strong>🔑 三层调用：</strong>TestSystem 只负责菜单显示和输入获取，所有业务逻辑委托给 ShoppingCart，体现 <strong>表现层 → 业务层</strong> 的分层设计。</div>
+<div class="callout success"><strong>🔑 死循环菜单：</strong><code>while(true)</code> 配合 <code>switch</code> 实现持续交互，直到用户选择"0"退出。</div>
+<div class="callout success"><strong>🔑 确认机制：</strong>F07清空购物车前要求用户 y/n 确认，防止误操作。</div>
+
+<hr style="margin:20px 0;border:none;border-top:1px solid var(--border);">
+
+<!-- Step 5 -->
+<h3 id="ch7-5">步骤 5：运行测试与效果验证</h3>
+
+<h4>📋 操作指引</h4>
+<ol>
+  <li>在 <code>TestSystem.java</code> 中点击 main 方法左侧的绿色三角 ▶</li>
+  <li>选择 <code>Run 'TestSystem.main()'</code></li>
+  <li>控制台将显示主菜单，按菜单选项依次测试各功能</li>
+</ol>
+
+<h4>🔍 运行效果</h4>
+<div class="code-block">
+  <div class="code-header"><span class="lang">控制台输出</span></div>
+  <pre><code>========================================
+  🛒 购物车管理系统
+  Shopping Cart Management System
+========================================
+╔══════════════════════════════╗
+║  【主菜单】                  ║
+╠══════════════════════════════╣
+║ 1. ➕ 添加商品               ║
+║ 2. 🗑 删除商品               ║
+║ 3. ✏️ 修改数量                ║
+║ 4. 📤 显示购物车             ║
+║ 5. 💰 计算总价               ║
+║ 6. 🔄 按价格排序             ║
+║ 7. 🗑 清空购物车              ║
+║ 0. 🚪 退出系统               ║
+╚══════════════════════════════╝
+请输入选项：1
+
+--- ➕ 添加商品 ---
+请输入商品ID：A001
+请输入商品名称：Java编程思想
+请输入单价：89
+请输入数量：2
+✅ 商品 [Java编程思想] 已添加到购物车！
+
+请输入选项：4
++------+------------+--------+------+--------+
+| ID   | 名称       | 单价   | 数量 | 小计   |
++------+------------+--------+------+--------+
+| A001 | Java编程思想 | ¥ 89.00 | x2 | ¥178.00 |
++------+------------+--------+------+--------+
+
+请输入选项：5
+
+--- 💰 计算总价 ---
+💰 购物车总金额：¥178.00 元</code></pre>
+</div>
+
+<hr style="margin:20px 0;border:none;border-top:1px solid var(--border);">
+
+<!-- Step 6 -->
+<h3 id="ch7-6">🚀 步骤 6：进阶挑战（选做）</h3>
+
+<p>已完成基础功能？来挑战以下进阶任务，进一步巩固和拓展你的技能：</p>
+
+<h4>🔥 挑战一：商品查重（🟡 中）</h4>
+<p><strong>知识点：</strong>ArrayList.contains() + equals() 重写</p>
+<p><strong>要求：</strong>添加商品时，如果购物车中已存在相同的商品ID，则提示"该商品已在购物车中"，不允许重复添加。</p>
+<div class="callout info">💡 <strong>提示：</strong>需要在Item类中重写 equals() 和 hashCode() 方法，然后使用 <code>items.contains(item)</code> 判断。</div>
+
+<h4>🔥 挑战二：折扣系统（🟡 中）</h4>
+<p><strong>知识点：</strong>遍历计算 + 折扣策略</p>
+<p><strong>要求：</strong>为计算总价功能增加折扣规则——满200元打9折，满500元打8折。</p>
+
+<h4>🔥 挑战三：多字段排序（🔴 难）</h4>
+<p><strong>知识点：</strong>Collections.sort + 多字段Comparator</p>
+<p><strong>要求：</strong>在按价格排序的基础上，增加"先按分类排序，同分类内按价格排序"的功能。需要为Item增加 category 字段。</p>
+
+<h4>🔥 挑战四：购物车持久化（🔴 难）</h4>
+<p><strong>知识点：</strong>文件IO + 对象序列化</p>
+<p><strong>要求：</strong>程序退出时将购物车数据保存到文件，下次启动时自动加载。需要实现 Serializable 接口。</p>
+</div>
+
+<!-- ===== CHAPTER 8 ===== -->
+<div class="chapter" id="ch8">
+<h2>8. 🧪 系统测试步骤</h2>
+
+<p><strong>测试环境：</strong>IntelliJ IDEA 控制台<br>
+<strong>前置条件：</strong>成功运行 TestSystem.java 的 main 方法，系统处于菜单循环状态。<br>
+<strong>测试总用例数：</strong>15 个</p>
+
+<h3>📋 测试用例汇总表</h3>
+<table>
+  <tr><th>用例ID</th><th>测试名称</th><th>对应功能</th><th>测试类型</th><th>优先级</th></tr>
+  <tr><td>TC-01</td><td>系统启动与菜单显示</td><td>启动</td><td>🔵 基础功能</td><td class="p-high">🔴 高</td></tr>
+  <tr><td>TC-02A</td><td>添加商品——正常流程</td><td>F01</td><td>🔵 基础功能</td><td class="p-high">🔴 高</td></tr>
+  <tr><td>TC-02B</td><td>添加商品——单价为0</td><td>F01</td><td>🟡 边界条件</td><td class="p-mid">🟡 中</td></tr>
+  <tr><td>TC-03</td><td>显示购物车——有商品</td><td>F04</td><td>🔵 基础功能</td><td class="p-high">🔴 高</td></tr>
+  <tr><td>TC-04A</td><td>计算总价——正常</td><td>F05</td><td>🔵 基础功能</td><td class="p-high">🔴 高</td></tr>
+  <tr><td>TC-04B</td><td>计算总价——空购物车</td><td>F05</td><td>🟡 边界条件</td><td class="p-mid">🟡 中</td></tr>
+  <tr><td>TC-05A</td><td>删除商品——ID存在</td><td>F02</td><td>🔵 基础功能</td><td class="p-high">🔴 高</td></tr>
+  <tr><td>TC-05B</td><td>删除商品——ID不存在</td><td>F02</td><td>🟡 边界条件</td><td class="p-mid">🟡 中</td></tr>
+  <tr><td>TC-06A</td><td>修改数量——正常值</td><td>F03</td><td>🔵 基础功能</td><td class="p-high">🔴 高</td></tr>
+  <tr><td>TC-06B</td><td>修改数量——负数</td><td>F03</td><td>🟡 边界条件</td><td class="p-mid">🟡 中</td></tr>
+  <tr><td>TC-07</td><td>按价格排序</td><td>F06</td><td>🔵 基础功能</td><td class="p-low">🟢 低</td></tr>
+  <tr><td>TC-08</td><td>清空购物车</td><td>F07</td><td>🟢 集成流程</td><td class="p-mid">🟡 中</td></tr>
+  <tr><td>TC-09</td><td>空购物车显示</td><td>F04</td><td>🟡 边界条件</td><td class="p-mid">🟡 中</td></tr>
+  <tr><td>TC-10A</td><td>完整购物流程</td><td>全功能</td><td>🟢 集成流程</td><td class="p-high">🔴 高</td></tr>
+  <tr><td>TC-10B</td><td>系统正常退出</td><td>F08</td><td>🔵 基础功能</td><td class="p-high">🔴 高</td></tr>
+</table>
+
+<h3>测试用例详细设计</h3>
+
+<h4 data-type="normal">TC-01：系统启动与菜单显示</h4>
+<p><strong>测试目的：</strong>验证系统能正常启动并显示8个功能菜单项。</p>
+<p><strong>操作步骤：</strong>a. 运行TestSystem.java</p>
+<p><strong>预期结果：</strong></p>
+<ul>
+  <li>控制台显示带边框的菜单，包含8个选项（1~7 + 0）</li>
+  <li>等待用户输入</li>
+</ul>
+<p><strong>实际结果：</strong>（由学生填写）</p>
+
+<h4 data-type="normal">TC-02A：添加商品——正常流程</h4>
+<p><strong>测试目的：</strong>验证正常添加商品到购物车。</p>
+<p><strong>前置条件：</strong>购物车为空。</p>
+<p><strong>测试数据：</strong>ID=A001, 名称=Java编程思想, 单价=89.00, 数量=2</p>
+<p><strong>操作步骤：</strong></p>
+<ol class="test-steps">
+  <li>输入 <code>1</code> 回车进入添加菜单</li>
+  <li>输入 <code>A001</code> 回车</li>
+  <li>输入 <code>Java编程思想</code> 回车</li>
+  <li>输入 <code>89</code> 回车</li>
+  <li>输入 <code>2</code> 回车确认数量</li>
+</ol>
+<p><strong>预期结果：</strong></p>
+<ul>
+  <li>控制台输出 "✅ 商品 [Java编程思想] 已添加到购物车！"</li>
+</ul>
+<p><strong>实际结果：</strong>（由学生填写）</p>
+
+<h4 data-type="boundary">TC-02B：添加商品——单价为0</h4>
+<p><strong>测试目的：</strong>验证单价为0时系统的行为（当前版本接受0单价，建议进阶改进）。</p>
+<p><strong>前置条件：</strong>购物车为空。</p>
+<p><strong>测试数据：</strong>ID=A002, 名称=测试商品, 单价=0.00, 数量=1</p>
+<p><strong>操作步骤：</strong></p>
+<ol class="test-steps">
+  <li>输入 <code>1</code> 回车进入添加菜单</li>
+  <li>输入 <code>A002</code> 回车</li>
+  <li>输入 <code>测试商品</code> 回车</li>
+  <li>输入 <code>0</code> 回车</li>
+  <li>输入 <code>1</code> 回车确认数量</li>
+</ol>
+<p><strong>预期结果：</strong></p>
+<ul>
+  <li>控制台输出 "✅ 商品 [测试商品] 已添加到购物车！"</li>
+  <li>当前版本允许单价为0的商品被添加（提示：进阶挑战中可增加价格校验）</li>
+</ul>
+<p><strong>实际结果：</strong>（由学生填写）</p>
+
+<h4 data-type="normal">TC-03：显示购物车——有商品</h4>
+<p><strong>测试目的：</strong>验证显示购物车功能正确输出商品列表。</p>
+<p><strong>前置条件：</strong>购物车内已有至少1件商品（按TC-02A步骤添加 "Java编程思想"）。</p>
+<p><strong>操作步骤：</strong></p>
+<ol class="test-steps">
+  <li>输入 <code>4</code> 回车</li>
+</ol>
+<p><strong>预期结果：</strong></p>
+<ul>
+  <li>控制台显示带边框表格，包含5列：ID | 名称 | 单价 | 数量 | 小计</li>
+  <li>表格中至少显示 "Java编程思想" 一行商品数据</li>
+  <li>小计列正确显示 ¥178.00（= 89.00 × 2）</li>
+</ul>
+<p><strong>实际结果：</strong>（由学生填写）</p>
+
+<h4 data-type="normal">TC-04A：计算总价——正常</h4>
+<p><strong>测试目的：</strong>验证多商品总价计算正确。</p>
+<p><strong>前置条件：</strong>购物车内有多个商品。建议添加：</p>
+<ul>
+  <li>A001 · Java编程思想 · ¥89.00 × 2</li>
+  <li>A002 · 数据结构 · ¥45.50 × 1</li>
+</ul>
+<p><strong>操作步骤：</strong></p>
+<ol class="test-steps">
+  <li>输入 <code>5</code> 回车</li>
+</ol>
+<p><strong>预期结果：</strong></p>
+<ul>
+  <li>控制台显示 "💰 购物车总金额：¥223.50 元"（= 89.00×2 + 45.50×1）</li>
+  <li>金额精确到分，小数点后保留两位</li>
+</ul>
+<p><strong>实际结果：</strong>（由学生填写）</p>
+
+<h4 data-type="boundary">TC-04B：计算总价——空购物车</h4>
+<p><strong>测试目的：</strong>验证空购物车计算总价为0。</p>
+<p><strong>前置条件：</strong>购物车为空（通过 TC-08 清空操作保证）。</p>
+<p><strong>操作步骤：</strong></p>
+<ol class="test-steps">
+  <li>输入 <code>5</code> 回车</li>
+</ol>
+<p><strong>预期结果：</strong></p>
+<ul>
+  <li>控制台显示 "💰 购物车总金额：¥0.00 元"</li>
+  <li>程序不崩溃，不出现空指针异常</li>
+</ul>
+<p><strong>实际结果：</strong>（由学生填写）</p>
+
+<h4 data-type="normal">TC-05A：删除商品——ID存在</h4>
+<p><strong>测试目的：</strong>验证按ID删除存在的商品。</p>
+<p><strong>前置条件：</strong>购物车内有商品 A001（Java编程思想）。</p>
+<p><strong>操作步骤：</strong></p>
+<ol class="test-steps">
+  <li>输入 <code>2</code> 回车进入删除菜单</li>
+  <li>输入 <code>A001</code> 回车</li>
+</ol>
+<p><strong>预期结果：</strong></p>
+<ul>
+  <li>控制台输出 "✅ 商品已删除" 或类似成功提示</li>
+  <li>输入 <code>4</code> 显示购物车时，列表中不再显示 A001 商品</li>
+</ul>
+<p><strong>实际结果：</strong>（由学生填写）</p>
+
+<h4 data-type="boundary">TC-05B：删除商品——ID不存在</h4>
+<p><strong>测试目的：</strong>验证删除不存在的商品ID时系统正确处理。</p>
+<p><strong>前置条件：</strong>购物车中无 ID 为 Z999 的商品。</p>
+<p><strong>操作步骤：</strong></p>
+<ol class="test-steps">
+  <li>输入 <code>2</code> 回车进入删除菜单</li>
+  <li>输入 <code>Z999</code> 回车</li>
+</ol>
+<p><strong>预期结果：</strong></p>
+<ul>
+  <li>控制台输出 "❌ 未找到该商品" 或类似提示</li>
+  <li>程序不崩溃，重新打印菜单等待用户再次输入</li>
+</ul>
+<p><strong>实际结果：</strong>（由学生填写）</p>
+
+<h4 data-type="normal">TC-06A：修改数量——正常值</h4>
+<p><strong>测试目的：</strong>验证正常修改商品数量。</p>
+<p><strong>前置条件：</strong>购物车内有商品 A001（当前数量为2）。</p>
+<p><strong>操作步骤：</strong></p>
+<ol class="test-steps">
+  <li>输入 <code>3</code> 回车进入修改数量菜单</li>
+  <li>输入 <code>A001</code> 回车</li>
+  <li>输入 <code>5</code> 回车设置新数量</li>
+</ol>
+<p><strong>预期结果：</strong></p>
+<ul>
+  <li>控制台输出 "✅ 数量已修改" 或类似成功提示</li>
+  <li>输入 <code>4</code> 显示购物车时，A001 的数量列显示为 <strong>5</strong></li>
+  <li>小计自动重新计算为 ¥445.00（= 89.00 × 5）</li>
+</ul>
+<p><strong>实际结果：</strong>（由学生填写）</p>
+
+<h4 data-type="boundary">TC-06B：修改数量——负数</h4>
+<p><strong>测试目的：</strong>验证数量校验逻辑，负数被拒绝。</p>
+<p><strong>前置条件：</strong>购物车内有商品 A001（当前数量为5，由TC-06A修改后的值）。</p>
+<p><strong>操作步骤：</strong></p>
+<ol class="test-steps">
+  <li>输入 <code>3</code> 回车进入修改数量菜单</li>
+  <li>输入 <code>A001</code> 回车</li>
+  <li>输入 <code>-1</code> 回车</li>
+</ol>
+<p><strong>预期结果：</strong></p>
+<ul>
+  <li>控制台输出 "❌ 数量不能为负" 或类似错误提示</li>
+  <li>输入 <code>4</code> 显示购物车时，A001 的数量保持为修改前的值不变（5）</li>
+  <li>程序不崩溃，继续等待用户输入</li>
+</ul>
+<p><strong>实际结果：</strong>（由学生填写）</p>
+
+<h4 data-type="normal">TC-07：按价格排序</h4>
+<p><strong>测试目的：</strong>验证排序功能正确按单价升序排列。</p>
+<p><strong>前置条件：</strong>购物车内有多个不同价格的商品。建议添加：</p>
+<ul>
+  <li>A002 · 数据结构 · ¥45.50 × 1</li>
+  <li>A001 · Java编程思想 · ¥89.00 × 1</li>
+  <li>A003 · 深入理解JVM · ¥128.00 × 1</li>
+</ul>
+<p><strong>操作步骤：</strong></p>
+<ol class="test-steps">
+  <li>输入 <code>6</code> 回车执行排序</li>
+  <li>输入 <code>4</code> 显示购物车查看排序结果</li>
+</ol>
+<p><strong>预期结果：</strong></p>
+<ul>
+  <li>排序后列表按单价<strong>升序</strong>排列：¥45.50 → ¥89.00 → ¥128.00</li>
+  <li>每件商品的小计数额正确</li>
+</ul>
+<p><strong>实际结果：</strong>（由学生填写）</p>
+
+<h4 data-type="integration">TC-08：清空购物车</h4>
+<p><strong>测试目的：</strong>验证清空购物车功能。</p>
+<p><strong>前置条件：</strong>购物车内有多个商品（应有至少2件商品）。</p>
+<p><strong>操作步骤：</strong></p>
+<ol class="test-steps">
+  <li>输入 <code>7</code> 回车执行清空</li>
+  <li>输入 <code>4</code> 显示购物车验证清空结果</li>
+</ol>
+<p><strong>预期结果：</strong></p>
+<ul>
+  <li>控制台显示 "✅ 购物车已清空！" 或类似成功提示</li>
+  <li>显示购物车时提示 "🛒 购物车是空的"</li>
+</ul>
+<p><strong>实际结果：</strong>（由学生填写）</p>
+
+<h4 data-type="boundary">TC-09：空购物车显示</h4>
+<p><strong>测试目的：</strong>验证空购物车提示。</p>
+<p><strong>前置条件：</strong>购物车为空（已在TC-08中清空）。</p>
+<p><strong>操作步骤：</strong></p>
+<ol class="test-steps">
+  <li>输入 <code>4</code> 回车</li>
+</ol>
+<p><strong>预期结果：</strong></p>
+<ul>
+  <li>控制台显示 "🛒 购物车是空的" 或类似提示</li>
+  <li>不显示表格</li>
+</ul>
+<p><strong>实际结果：</strong>（由学生填写）</p>
+
+<h4 data-type="integration">TC-10A：完整购物流程</h4>
+<p><strong>测试目的：</strong>验证购物车全流程串联执行，所有功能组合运行正常。</p>
+<p><strong>前置条件：</strong>购物车为空。</p>
+<p><strong>操作步骤：</strong></p>
+<ol class="test-steps">
+  <li>输入 <code>1</code> → 添加商品 A001（Java编程思想, ¥89.00, ×2）</li>
+  <li>输入 <code>1</code> → 添加商品 A002（数据结构, ¥45.50, ×1）</li>
+  <li>输入 <code>4</code> → 显示购物车，确认两件商品均存在</li>
+  <li>输入 <code>5</code> → 计算总价，应为 ¥223.50</li>
+  <li>输入 <code>2</code> → 删除商品 A002</li>
+  <li>输入 <code>4</code> → 显示购物车，确认仅剩 A001</li>
+  <li>输入 <code>5</code> → 计算总价，应为 ¥178.00</li>
+</ol>
+<p><strong>预期结果：</strong></p>
+<ul>
+  <li>全流程 7 步操作无中断、无异常抛出</li>
+  <li>第4步总价为 ¥223.50，第7步总价为 ¥178.00</li>
+  <li>删除操作后商品数量减少，验证正确</li>
+</ul>
+<p><strong>实际结果：</strong>（由学生填写）</p>
+
+<h4 data-type="exit">TC-10B：系统正常退出</h4>
+<p><strong>测试目的：</strong>验证系统退出功能正确结束程序。</p>
+<p><strong>前置条件：</strong>系统正在运行，处于菜单循环状态。</p>
+<p><strong>操作步骤：</strong></p>
+<ol class="test-steps">
+  <li>输入 <code>0</code> 回车</li>
+</ol>
+<p><strong>预期结果：</strong></p>
+<ul>
+  <li>控制台显示 "👋 感谢使用购物车管理系统，再见！" 或类似退出提示</li>
+  <li>程序正常结束，控制台回到IDEA编辑界面</li>
+</ul>
+<p><strong>实际结果：</strong>（由学生填写）</p>
+
+<div class="callout success">
+  <strong>✅ 通过标准（全部满足）：</strong>
+  <ol>
+    <li>所有 <strong>15 个测试用例</strong>的实际结果与预期结果完全一致</li>
+    <li>TC-04A 涉及的金额计算数值精确到分，无计算误差</li>
+    <li>TC-06B 非法输入处理后系统能正常继续运行（非直接退出）</li>
+    <li>TC-10A 全流程串联执行一遍无中断</li>
+  </ol>
+  <p style="margin-top:8px;">⏩ 只有当以上条件全部满足时，方可视为本次《购物车管理系统》实训项目编码完成。</p>
+</div>
+
+<h3>测试报告</h3>
+<table>
+  <tr><th>用例ID</th><th>测试名称</th><th>预期结果</th><th>实际结果</th><th>状态</th></tr>
+  <tr><td>TC-01</td><td>系统启动与菜单显示</td><td>菜单正常显示</td><td></td><td>⬜</td></tr>
+  <tr><td>TC-02A</td><td>添加商品——正常</td><td>添加成功提示</td><td></td><td>⬜</td></tr>
+  <tr><td>TC-02B</td><td>添加商品——单价0</td><td>可以添加/建议校验</td><td></td><td>⬜</td></tr>
+  <tr><td>TC-03</td><td>显示购物车</td><td>表格列表</td><td></td><td>⬜</td></tr>
+  <tr><td>TC-04A</td><td>计算总价——正常</td><td>¥217.90</td><td></td><td>⬜</td></tr>
+  <tr><td>TC-04B</td><td>计算总价——空车</td><td>¥0.00</td><td></td><td>⬜</td></tr>
+  <tr><td>TC-05A</td><td>删除——存在</td><td>删除成功</td><td></td><td>⬜</td></tr>
+  <tr><td>TC-05B</td><td>删除——不存在</td><td>未找到提示</td><td></td><td>⬜</td></tr>
+  <tr><td>TC-06A</td><td>修改数量——正常</td><td>修改为5</td><td></td><td>⬜</td></tr>
+  <tr><td>TC-06B</td><td>修改数量——负数</td><td>拒绝，保持原值</td><td></td><td>⬜</td></tr>
+  <tr><td>TC-07</td><td>按价格排序</td><td>升序排列</td><td></td><td>⬜</td></tr>
+  <tr><td>TC-08</td><td>清空购物车</td><td>清空成功</td><td></td><td>⬜</td></tr>
+  <tr><td>TC-09</td><td>空购物车显示</td><td>空车提示</td><td></td><td>⬜</td></tr>
+  <tr><td>TC-10A</td><td>完整购物流程</td><td>全流程通过</td><td></td><td>⬜</td></tr>
+  <tr><td>TC-10B</td><td>系统正常退出</td><td>结束程序</td><td></td><td>⬜</td></tr>
+</table>
+
+<h3>缺陷记录表</h3>
+<table>
+  <tr><th>缺陷ID</th><th>关联用例</th><th>缺陷描述</th><th>严重级别</th><th>状态</th></tr>
+  <tr><td colspan="5" style="text-align:center;color:#94a3b8;">（测试过程中如发现缺陷，请在此记录）</td></tr>
+</table>
+</div>
+
+<!-- ===== CHAPTER 9 ===== -->
+<div class="chapter" id="ch9">
+<h2>9. 📝 实训提交</h2>
+<ul>
+  <li>按实训报告模板填写，提交至职教云</li>
+  <li><strong>提交时间</strong>：当天 23:59 之前</li>
+  <li><strong>提交格式</strong>：<code>学号_姓名_实训3.docx</code> 或 <code>学号_姓名_实训3.pdf</code></li>
+  <li><strong>提交内容</strong>：仅提交实训报告（Word / PDF），<strong>无需提交源文件</strong></li>
+  <li><strong>实训报告应包含</strong>：
+    <ul>
+      <li>📄 项目概述与需求分析</li>
+      <li>🏛 类设计与集合体系说明（附UML类图）</li>
+      <li>💻 核心代码片段（Item类、ShoppingCart的CRUD、ArrayList遍历、排序）</li>
+      <li>🧪 系统测试结果（测试用例表 + 运行截图）</li>
+      <li>📊 运行结果截图（菜单、添加、显示、排序各至少一张）</li>
+      <li>📝 实训总结与心得体会</li>
+    </ul>
+  </li>
+</ul>
+
+<div style="text-align:center;margin-top:32px;padding:24px;background:linear-gradient(135deg,#eff6ff,#f0fdf4);border-radius:12px;">
+  <p style="font-size:18px;font-weight:600;color:#1e293b;">🎉 至此，《购物车管理系统》实训全部完成！</p>
+  <p style="color:#64748b;margin-top:6px;">你已经掌握了 ArrayList、泛型、增强for循环、迭代器、Collections.sort 的核心用法。</p>
+</div>
+
+</div><!-- /container -->
+
+<!-- ===== Mermaid 放大弹窗 ===== -->
+<div id="mermaid-modal" class="modal-overlay">
+  <div class="modal-content">
+    <button class="modal-close" onclick="closeModal()">&times;</button>
+    <div id="modal-mermaid-src"></div>
+  </div>
+</div>
+
+<script>
+// ===== 侧边栏折叠 =====
+function toggleToc() {
+  const aside = document.querySelector('aside');
+  const overlay = document.getElementById('overlay');
+  const btn = document.querySelector('.toc-toggle');
+  if (!aside || !btn) return;
+  const isOpen = aside.classList.toggle('open');
+  if (overlay) overlay.classList.toggle('show', isOpen);
+  btn.innerHTML = isOpen ? '✕ 关闭' : '📖 目录';
+}
+
+// ===== Mermaid 放大弹窗（svg-pan-zoom） =====
+let panZoomInstance = null;
+
+function openModal(elm) {
+  // 从点击的 <pre> 元素中获取已渲染的 SVG
+  const svg = elm.querySelector('svg');
+  if (!svg) return;
+
+  // 克隆 SVG，避免干扰页面内的原始缩略图
+  const clone = svg.cloneNode(true);
+  // 移除显式 width/height 属性，让 CSS width:100% 使 SVG 填满容器
+  clone.removeAttribute('width');
+  clone.removeAttribute('height');
+  clone.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+
+  const container = document.getElementById('modal-mermaid-src');
+  container.innerHTML = '';
+  container.appendChild(clone);
+
+  document.getElementById('mermaid-modal').classList.add('open');
+
+  // 使用 requestAnimationFrame + setTimeout 确保 DOM 渲染后再初始化 pan-zoom
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        if (panZoomInstance) {
+          panZoomInstance.destroy();
+          panZoomInstance = null;
+        }
+        try {
+          panZoomInstance = svgPanZoom(clone, {
+            zoomEnabled: true,
+            controlIconsEnabled: true,
+            fit: 1,
+            center: true,
+            minZoom: 0.5,
+            maxZoom: 8
+          });
+        } catch (e) {
+          container.innerHTML = '<p style="color:red;">⚠️ 图片加载失败</p>';
+        }
+      }, 50);
+    });
+  });
+}
+
+function closeModal() {
+  if (panZoomInstance) {
+    panZoomInstance.destroy();
+    panZoomInstance = null;
+  }
+  const container = document.getElementById('modal-mermaid-src');
+  container.innerHTML = '';  // 清空 modal-body，下次打开时重新克隆，确保无渲染残留
+  document.getElementById('mermaid-modal').classList.remove('open');
+}
+
+// ===== 复制代码按钮 =====
+function copyCode(btn) {
+  const codeBlock = btn.closest('.code-block');
+  const code = codeBlock.querySelector('code').textContent;
+  navigator.clipboard.writeText(code).then(() => {
+    btn.textContent = '✅ 已复制';
+    setTimeout(() => { btn.textContent = '📋 复制'; }, 2000);
+  }).catch(() => {
+    // fallback for older browsers
+    const ta = document.createElement('textarea');
+    ta.value = code;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    btn.textContent = '✅ 已复制';
+    setTimeout(() => { btn.textContent = '📋 复制'; }, 2000);
+  });
+}
+
+// ===== 点击弹窗外部关闭 + 键盘 ESC 关闭 =====
+document.addEventListener('DOMContentLoaded', () => {
+  const modal = document.getElementById('mermaid-modal');
+  if (modal) {
+    modal.addEventListener('click', function(e) {
+      if (e.target === this) closeModal();
+    });
+  }
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closeModal();
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+知识点六：Comparator 定制排序与 Lambda 表达式。当不想修改类本身时，使用 Comparator 在外部定义排序规则，别人给我定规则。Lambda 表达式可以大大简化 Comparator 的写法。看这段代码，用 Lambda 实现按总分降序排列，Integer.compare 方法返回负数零正数，交换 a 和 b 的位置就变成了降序。更推荐的方式是用 Comparator 点 comparing 加方法引用，配合 reversed 方法一键降序。多级排序可以用 thenComparing 链式调用。特别注意：千万不要用减号来比较整数，那样可能会溢出。

@@ -1,0 +1,30 @@
+Line 0 [0]: 
+Line 1 [26]: // 70+ 知识点数�?const D = [
+Line 2 [44]: {id:1,ic:'📦',ti:'封装与类基础',su:'实训1·实训3',
+Line 3 [90]:  in:'�?class)和对�?object)是Java的基石。封装通过private隐藏细节，通过public getter/setter暴露接口�?,
+Line 4 [95]:  nav:['类与对象','封装与访问控�?,'构造方�?,'this关键�?,'static关键�?,'final关键�?,'方法重载','包与import'],
+Line 5 [5]:  kp:[
+Line 6 [805]: {ct:'�?最核心',nm:'类与对象',sy:'class / new / 成员变量',bd:'<b>�?/b>是对象的蓝图，定义了属�?变量)和行�?方法)�?b>对象</b>通过<code>new<
+Line 7 [481]:  detail:'类是Java中最基本的组织单元。一个类包含<b>成员变量</b>（描述状态）�?b>成员方法</b>（描述行为）�?code>new</code>关键字在堆内存中分配空间�
+Line 8 [278]:  links:[{t:'Oracle 官方教程·类和对象',u:'https://docs.oracle.com/javase/tutorial/java/javaOO/index.html'},{t:'菜鸟教程·Java对象
+Line 9 [261]: {ct:'核心概念',nm:'封装与访问控�?,sy:'private / default / protected / public',bd:'<b>封装</b>隐藏内部状态，保护数据完整性。Java四类访问
+Line 10 [395]:  detail:'封装是OOP四大特性之首。核心思想是：<b>将数据和对数据的操作绑定在一�?/b>，对外只暴露必要的接口，隐藏内部实现细节�?br><br>开发中的典型实践：<
+Line 11 [173]:  links:[{t:'Oracle·控制访问',u:'https://docs.oracle.com/javase/tutorial/java/javaOO/accesscontrol.html'},{t:'Java封装最佳实�
+Line 12 [630]: {ct:'语法',nm:'构造方�?,sy:'Constructor / 重载',bd:'构造方法在<code>new</code>时自动调用。方法名=类名�?b>无返回类�?/b>。若不写任何构造，
+Line 13 [342]:  detail:'构造方�?Constructor)是创建对象的必经之路。构造方�?b>没有返回�?/b>（也不能写void）�?br><br>构造方法重载：一个类可以定义多个构造方法，�
+Line 14 [104]:  links:[{t:'Oracle·构造方�?,u:'https://docs.oracle.com/javase/tutorial/java/javaOO/constructors.html'}]},
+Line 15 [195]: {ct:'语法',nm:'this 关键�?,sy:'this / this() �?,bd:'<code>this</code>指当前对象引用。三用法：①区分变量�?code>this.name=name</code
+Line 16 [314]:  detail:'this关键字在编译时由编译器自动传入——每个非静态方法都有一个隐式的this参数�?b>静态方法中不能使用this</b>，因为静态方法属于类而非对象�?br>
+Line 17 [101]:  links:[{t:'Oracle·this关键�?,u:'https://docs.oracle.com/javase/tutorial/java/javaOO/thiskey.html'}]},
+Line 18 [710]: {ct:'进阶',nm:'static 关键�?,sy:'静态变�?方法/代码�?,bd:'<code>static</code>属于<b>类级�?/b>，所有对象共享，�?code>类名.静态成�?/code
+Line 19 [520]:  detail:'static是Java中非常重要的关键字，用于创建<b>类级�?/b>的成员：<br><br>�?b>静态变�?/b>：所有实例共享同一份数据。常�?code>final</code
+Line 20 [102]:  links:[{t:'Oracle·理解类成�?,u:'https://docs.oracle.com/javase/tutorial/java/javaOO/classvars.html'}]},
+Line 21 [139]: {ct:'进阶',nm:'final 关键�?,sy:'常量/不可继承/不可重写',bd:'修饰<b>变量</b>→常�?只能赋值一�?；修�?b>方法</b>→子类不能重写；修饰<b>�?/b>→�
+Line 22 [401]:  detail:'final体现�?b>不可变�?/b>的设计哲学。三种用途对应三种不可变�?br><br>①final变量：必须初始化且只能赋值一次。局部final变量可在使用前赋值一�
+Line 23 [109]:  links:[{t:'Oracle·final关键�?,u:'https://docs.oracle.com/javase/specs/jls/se8/html/jls-4.html#jls-4.12.4'}]},
+Line 24 [751]: {ct:'语法',nm:'方法重载',sy:'Overload / 同名不同�?,bd:'同一类中方法名相同但参数列表不同(个数/类型/顺序)�?b>与返回类型无�?/b>。典型例子：<code>
+Line 25 [382]:  detail:'重载(Overload)�?b>编译时多�?/b>的一种形式。编译器根据参数类型和数量在<b>编译阶段</b>就确定要调用哪个方法�?br><br>重载的规则：①方法名相�
+Line 26 [99]:  links:[{t:'Oracle·方法重载',u:'https://docs.oracle.com/javase/tutorial/java/javaOO/methods.html'}]},
+Line 27 [195]: {ct:'基础',nm:'包与 import',sy:'package / import',bd:'<b>�?/b>组织类，域名倒写�?code>com.company.project</code>�?code>import</
+Line 28 [514]:  detail:'�?Package)是Java�?b>命名空间</b>机制，解决类名冲突问题。标准命名规范：<b>域名倒写</b>�?code>com.example.myapp</code>�?br><br>
+Line 29 [100]:  links:[{t:'Oracle·创建和管理包',u:'https://docs.oracle.com/javase/tutorial/java/package/index.html'}]}

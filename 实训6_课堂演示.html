@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>实训6：银行账户系统异常处理实践 —— 课堂讲解PPT</title>
+<style>
+/* ---- 全局重置 ---- */
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100vh;overflow:hidden;background:#000}
+body{font-family:'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif;display:flex;flex-direction:column;align-items:center;background:#000}
+
+/* ---- 幻灯片容器 ---- */
+.slides{width:100%;flex:1;display:flex;align-items:center;justify-content:center;position:relative;min-height:0;overflow:hidden}
+.slide{position:absolute;width:100%;height:100%;display:none;padding:18px 44px 20px;background:linear-gradient(160deg,#14142a 0%,#0a0a1e 50%,#0f0a22 100%);color:#e0e0ee;overflow:hidden;will-change:transform,opacity;transition:transform .35s cubic-bezier(.4,0,.2,1),opacity .35s cubic-bezier(.4,0,.2,1)}
+.slide.active{display:flex;flex-direction:column;z-index:5}
+.slides.paging{pointer-events:none}
+
+/* ---- 光晕效果 ---- */
+.slide::before{content:'';position:absolute;width:500px;height:500px;background:radial-gradient(circle,rgba(124,58,237,.07) 0%,transparent 60%);top:-20%;right:-10%;pointer-events:none;animation:g1 12s ease-in-out infinite alternate}
+.slide::after{content:'';position:absolute;width:400px;height:400px;background:radial-gradient(circle,rgba(59,130,246,.05) 0%,transparent 60%);bottom:-25%;left:-8%;pointer-events:none;animation:g2 15s ease-in-out infinite alternate}
+@keyframes g1{0%{transform:translate(0,0)scale(1);opacity:.6}50%{transform:translate(-30px,20px)scale(1.1);opacity:.8}100%{transform:translate(20px,-20px)scale(.95);opacity:.5}}
+@keyframes g2{0%{transform:translate(0,0)scale(1);opacity:.5}50%{transform:translate(25px,-15px)scale(1.15);opacity:.7}100%{transform:translate(-20px,10px)scale(.9);opacity:.4}}
+
+/* ===== 粒子效果 ===== */
+.particles{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.p{position:absolute;border-radius:50%;background:rgba(124,58,237,.1);animation:fp linear infinite}
+.p:nth-child(1){width:4px;height:4px;left:10%;top:20%;animation-duration:18s}
+.p:nth-child(2){animation-duration:22s;animation-delay:2s;background:rgba(59,130,246,.08);width:6px;height:6px;left:30%;top:60%}
+.p:nth-child(3){animation-duration:16s;animation-delay:4s;width:3px;height:3px;left:55%;top:30%}
+.p:nth-child(4){animation-duration:20s;animation-delay:1s;background:rgba(167,139,250,.07);width:5px;height:5px;left:75%;top:70%}
+.p:nth-child(5){animation-duration:24s;animation-delay:3s;width:4px;height:4px;left:85%;top:15%}
+.p:nth-child(6){animation-duration:19s;animation-delay:5s;background:rgba(59,130,246,.06);width:7px;height:7px;left:20%;top:85%}
+.p:nth-child(7){animation-duration:21s;animation-delay:6s;width:3px;height:3px;left:65%;top:10%}
+.p:nth-child(8){animation-duration:17s;animation-delay:2.5s;background:rgba(167,139,250,.07);width:5px;height:5px;left:45%;top:45%}
+@keyframes fp{0%{transform:translateY(0)translateX(0);opacity:.3}25%{transform:translateY(-30px)translateX(15px);opacity:.6}50%{transform:translateY(-15px)translateX(-8px);opacity:.4}75%{transform:translateY(-40px)translateX(12px);opacity:.7}100%{transform:translateY(0)translateX(0);opacity:.3}}
+
+/* ===== 标题栏 ===== */
+.slide-header{display:flex;align-items:center;gap:10px;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid rgba(124,58,237,.18);flex-shrink:0;position:relative;z-index:1}
+.slide-num{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;background:linear-gradient(135deg,#7c3aed,#a78bfa);color:#fff;border-radius:50%;font-size:20px;font-weight:700;box-shadow:0 0 8px rgba(124,58,237,.25)}
+.slide-title{font-size:20px;font-weight:700;color:#eeeef8;letter-spacing:.3px}
+.slide-subtitle{font-size:20px;color:rgba(255,255,255,.25);margin-left:auto}
+
+/* ===== 主体 ===== */
+.slide-body{flex:1;font-size:20px;line-height:1.55;color:#c8c8dc;position:relative;z-index:1;display:flex;flex-direction:column;justify-content:center;overflow-y:auto}
+.slide-body h3{font-size:22px;color:#ddddf8;margin:4px 0 5px;border-left:3px solid #7c3aed;padding-left:12px}
+.slide-body h4{font-size:20px;color:#c8c8ee;margin:5px 0 4px}
+.slide-body p{margin:3px 0}
+.slide-body ul{padding-left:24px;margin:3px 0}
+.slide-body li{margin:2px 0;line-height:1.55}
+.slide-body li::marker{color:#a78bfa}
+.slide-body table{width:100%;border-collapse:collapse;margin:6px 0;font-size:20px}
+.slide-body th,.slide-body td{border:1px solid rgba(255,255,255,.08);padding:5px 10px;text-align:left}
+.slide-body th{background:rgba(124,58,237,.12);font-weight:600;color:#e0d0ff}
+.slide-body tr:nth-child(even){background:rgba(255,255,255,.015)}
+
+/* ===== 代码块 ===== */
+[data-hl="code-block"]{background:#0a0a1a;border-radius:6px;padding:8px 6px;margin:4px 0;border:1px solid rgba(255,255,255,.04);overflow-x:auto;font-size:18px;line-height:1.5;font-family:'Cascadia Code','Fira Code','Consolas',monospace}
+[data-hl="cl"]{display:flex;white-space:pre}
+[data-hl="cl"] [data-hl="ln"]{display:inline-block;width:36px;flex-shrink:0;color:#546e7a;text-align:right;padding-right:14px;user-select:none;font-size:16px}
+[data-hl="cl"] [data-hl="lc"]{flex:1;white-space:pre}
+[data-hl="code-block"] [data-hl="kw"]{color:#c792ea;font-weight:600}
+[data-hl="code-block"] [data-hl="tp"]{color:#ffcb8b}
+[data-hl="code-block"] [data-hl="str"]{color:#c3e88d}
+[data-hl="code-block"] [data-hl="cm"]{color:#546e7a;font-style:italic}
+[data-hl="code-block"] [data-hl="fn"]{color:#82aaff}
+[data-hl="code-block"] [data-hl="op"]{color:#89ddff}
+[data-hl="code-block"] [data-hl="num"]{color:#f78c6c}
+
+/* ===== 底部导航栏 ===== */
+.slide-footer{display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-top:1px solid rgba(255,255,255,.04);flex-shrink:0;position:relative;z-index:1;min-height:40px}
+.page-indicator{font-size:18px;color:rgba(255,255,255,.2);font-family:'Cascadia Code',monospace}
+.footer-nav{display:flex;gap:8px}
+.footer-nav button{padding:4px 14px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.02);border-radius:6px;cursor:pointer;font-size:18px;color:rgba(255,255,255,.45);transition:all .15s}
+.footer-nav button:hover{background:rgba(124,58,237,.2);color:#c8c8ee;border-color:rgba(124,58,237,.3)}
+.footer-nav button:disabled{opacity:.25;cursor:not-allowed}
+
+/* ===== 字幕浮层（固定浮动，在幻灯片上方、讲解按钮下方） ===== */
+.subtitle-container {
+  position: fixed;
+  bottom: 15px;
+  left: 0;
+  width: 100%;
+  z-index: 100;
+  pointer-events: none;
+  text-align: center;
+  display: none;
+}
+.subtitle-text {
+  display: block;
+  width: 100%;
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: #fff;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.9), 0 0 4px rgba(0,0,0,0.8);
+  min-height: 78px;
+  font-family: 'Microsoft YaHei', 'PingFang SC', system-ui, sans-serif;
+  background: rgba(0,0,0,0.5);
+  padding: 6px 0;
+  box-sizing: border-box;
+}
+.subtitle-text .sub-line {
+  display: block;
+  opacity: 0;
+  transform: translateY(8px);
+  animation: subFadeIn 0.25s ease forwards;
+}
+.subtitle-text:has(.sub-line:only-child) {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.subtitle-text .sub-line + .sub-line { margin-top: 4px; }
+@keyframes subFadeIn {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== 音频控制栏（全局固定，右下角，在字幕上方） ===== */
+.voice-controls {
+  position: fixed;
+  bottom: 63px;
+  right: 24px;
+  z-index: 101;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+}
+.audio-btn {
+  background: rgba(124,58,237,.15);
+  border: 1px solid rgba(124,58,237,.25);
+  border-radius: 6px;
+  color: #a78bfa;
+  cursor: pointer;
+  font-size: 14px;
+  padding: 4px 12px;
+  transition: all .15s;
+  font-family: inherit;
+}
+.audio-btn:hover { background: rgba(124,58,237,.25); }
+.audio-btn.playing { background: rgba(34,197,94,.15); border-color: rgba(34,197,94,.25); color: #86efac; }
+.speed-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-left: 1px solid rgba(255,255,255,.08);
+  padding-left: 10px;
+}
+.speed-btn {
+  background: rgba(255,255,255,.04);
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 4px;
+  color: rgba(255,255,255,.3);
+  cursor: pointer;
+  font-size: 13px;
+  padding: 2px 6px;
+  transition: all .12s;
+  white-space: nowrap;
+  font-family: inherit;
+}
+.speed-btn:hover { background: rgba(124,58,237,.18); color: #c8c8ee; }
+.speed-btn.active {
+  background: rgba(124,58,237,.25);
+  border-color: rgba(124,58,237,.4);
+  color: #a78bfa;
+  font-weight: 600;
+}
+
+/* ===== 封面 ===== */
+.slide-cover{justify-content:center;align-items:center;text-align:center;background:linear-gradient(135deg,#0f0a22 0%,#1a0a30 50%,#0a0a1e 100%)}
+.slide-cover>*{position:relative;z-index:1}
+.slide-cover .slide-title{font-size:36px;color:#eeeef8;margin-bottom:8px}
+.slide-cover .slide-sub{font-size:22px;color:rgba(255,255,255,.55);margin-bottom:20px}
+.slide-cover .slide-meta{font-size:18px;color:rgba(255,255,255,.25);letter-spacing:2px}
+.slide-cover .slide-tagline{margin-top:30px;font-size:16px;color:rgba(167,139,250,.45);font-style:italic}
+.cover-badge{display:inline-block;padding:4px 18px;border-radius:20px;background:rgba(124,58,237,.15);border:1px solid rgba(124,58,237,.25);color:#a78bfa;font-size:18px;margin-bottom:16px}
+
+/* ===== 高亮/警告/提示/说明框 ===== */
+.highlight-box,.warn-box,.tip-box,.desc-box{padding:8px 14px;border-radius:0 5px 5px 0;margin:4px 0;font-size:20px}
+.highlight-box{background:rgba(34,197,94,.06);border-left:3px solid #22c55e;color:#86efac}
+.warn-box{background:rgba(234,179,8,.06);border-left:3px solid #eab308;color:#fde68a}
+.tip-box{background:rgba(59,130,246,.06);border-left:3px solid #3b82f6;color:#93c5fd}
+.desc-box{background:rgba(124,58,237,.05);border:1px solid rgba(124,58,237,.1);border-left:3px solid #7c3aed;color:rgba(255,255,255,.55)}
+
+/* ===== 功能树 ===== */
+.d-tree{display:flex;flex-direction:column;align-items:center;gap:10px;padding:4px 0}
+.d-tree .root{padding:10px 30px;background:linear-gradient(135deg,#7c3aed,#a78bfa);border-radius:10px;color:#fff;font-size:24px;font-weight:700;box-shadow:0 0 24px rgba(124,58,237,.35);position:relative}
+.d-tree .root::after{content:'▼';position:absolute;bottom:-16px;left:50%;transform:translateX(-50%);color:rgba(124,58,237,.3);font-size:18px}
+.d-tree .branches{display:flex;gap:10px;position:relative;padding-top:16px;width:100%}
+.d-tree .branches::before{content:'';position:absolute;top:0;left:4%;right:4%;height:2px;background:linear-gradient(90deg,transparent,rgba(124,58,237,.3),transparent)}
+.d-tree .branch{display:flex;flex-direction:column;align-items:center;gap:4px;position:relative;flex:1}
+.d-tree .branch::before{content:'';position:absolute;top:-16px;width:1px;height:16px;background:rgba(124,58,237,.2)}
+.d-tree .node{padding:8px 10px;border-radius:8px;font-size:20px;text-align:center;line-height:1.4;width:100%;border:2px solid rgba(255,255,255,.06);background:rgba(255,255,255,.02);transition:all .2s}
+.d-tree .node:hover{transform:translateY(-2px) scale(1.04);box-shadow:0 4px 16px rgba(0,0,0,.15)}
+.d-tree .node .fn{font-weight:700;display:block;font-size:20px}
+.d-tree .node .fp{font-size:20px;color:rgba(255,255,255,.45);margin-top:2px}
+.d-tree .node.rd{border-color:rgba(239,68,68,.3);background:rgba(239,68,68,.05)}
+.d-tree .node.rd .fc{color:#fca5a5}
+.d-tree .node.yw{border-color:rgba(234,179,8,.25);background:rgba(234,179,8,.04)}
+.d-tree .node.yw .fc{color:#fde68a}
+.d-tree .node.gr{border-color:rgba(34,197,94,.22);background:rgba(34,197,94,.04)}
+.d-tree .node.gr .fc{color:#86efac}
+
+/* ===== UML 类图 ===== */
+.d-uml{display:flex;align-items:center;justify-content:center;gap:8px;padding:4px 0;flex:1}
+.d-uml .u-box{width:480px;border-radius:8px;overflow:hidden;border:2px solid rgba(255,255,255,.12);background:rgba(10,10,30,.6);flex-shrink:0;max-height:100%;overflow-y:auto}
+.d-uml .u-box .u-name{padding:5px 8px;font-size:19px;font-weight:700;text-align:center;border-bottom:2px solid rgba(255,255,255,.12);background:rgba(124,58,237,.12);color:#e0d0ff}
+.d-uml .u-box .u-sec{padding:4px 8px;font-size:18px;font-family:'Cascadia Code','Consolas',monospace;line-height:1.55;border-bottom:1px solid rgba(255,255,255,.06);color:rgba(255,255,255,.55);overflow-wrap:break-word}
+.d-uml .u-box .u-sec:last-child{border-bottom:none}
+.d-uml .u-box .u-sec.u-fields{color:#fca5a5}
+.d-uml .u-box .u-sec.u-methods{color:#93c5fd}
+.d-uml .u-box.u-k{border-color:rgba(239,68,68,.25)}
+.d-uml .u-box.u-k .u-name{background:rgba(239,68,68,.12);color:#fca5a5}
+.d-uml .u-box.u-l{border-color:rgba(59,130,246,.25)}
+.d-uml .u-box.u-l .u-name{background:rgba(59,130,246,.12);color:#93c5fd}
+.d-uml .u-box.u-t{border-color:rgba(34,197,94,.25)}
+.d-uml .u-box.u-t .u-name{background:rgba(34,197,94,.12);color:#86efac}
+.d-uml .u-arrow{display:flex;flex-direction:column;align-items:center;color:rgba(255,255,255,.25);font-size:20px;line-height:1}
+.d-uml .u-arrow .u-label{font-size:16px;color:rgba(255,255,255,.2);margin-top:6px}
+.d-uml .u-arrow .u-rel{font-size:16px;color:rgba(255,255,255,.15);margin-top:6px}
+.d-uml .u-arrow svg{width:60px}
+
+/* ===== features列表 ===== */
+.features{display:flex;flex-direction:column;gap:6px;margin:4px 0}
+.features .f-module-title{font-size:20px;font-weight:600;color:#e0d0ff;padding:2px 0}
+.features .f-item{padding:4px 10px;border-radius:6px;background:rgba(255,255,255,.015);font-size:20px;display:flex;gap:8px;flex-wrap:wrap;line-height:1.45}
+.features .f-item.p0{border-left:3px solid rgba(239,68,68,.35)}
+.features .f-item.p1{border-left:3px solid rgba(234,179,8,.3)}
+.features .f-badge{font-size:20px;color:rgba(255,255,255,.2);flex-shrink:0}
+.features .f-name{font-weight:600;color:#e0e0ee;flex-shrink:0}
+.features .f-desc{color:rgba(255,255,255,.45)}
+
+/* ===== 步骤卡片（步骤流程页） ===== */
+.steps-flow{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0 0 0;width:100%}
+.step-card{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:10px;border:2px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);transition:transform .15s,box-shadow .15s}
+.step-card:hover{transform:translateY(-2px);box-shadow:0 4px 16px rgba(0,0,0,.25)}
+.step-num{font-size:28px;font-weight:800;min-width:36px;text-align:center;color:#e0d0ff;text-shadow:0 0 10px rgba(167,139,250,.3)}
+.step-body{flex:1;min-width:0}
+.step-name{color:#e0d0ff;font-size:20px;font-weight:700;line-height:1.3}
+.step-desc{color:rgba(255,255,255,.5);font-size:18px;line-height:1.3;margin-top:2px}
+.step-time{color:rgba(255,255,255,.3);font-size:16px;margin-top:2px}
+
+/* ===== 入场动画 ===== */
+@keyframes fu{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.slide.active .slide-body>*{animation:fu .25s ease-out forwards;opacity:0}
+.slide.active .slide-body>:nth-child(1){animation-delay:.02s}
+.slide.active .slide-body>:nth-child(2){animation-delay:.04s}
+.slide.active .slide-body>:nth-child(3){animation-delay:.06s}
+.slide.active .slide-body>:nth-child(4){animation-delay:.08s}
+.slide.active .slide-body>:nth-child(5){animation-delay:.10s}
+.slide.active .slide-body>:nth-child(6){animation-delay:.12s}
+
+/* ---- 顶部进度条 ---- */
+.progress-bar{position:absolute;top:0;left:0;height:2px;background:linear-gradient(90deg,#667eea,#764ba2,#a78bfa);transition:width .3s ease;z-index:10}
+
+/* ===== 响应式 ===== */
+@media(max-width:900px){
+  .slide{padding:12px 16px 22px}
+  .slide-cover .slide-title{font-size:24px}
+  .slide-cover .slide-sub{font-size:20px}
+  .two-col{grid-template-columns:1fr}
+  .steps-flow{grid-template-columns:1fr!important}
+  .d-uml{flex-direction:column}
+}
+
+/* ===== JS渲染引擎的树图样式 ===== */
+.tree-diagram{display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 0 0;flex:1}
+.tree-node{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 12px;border:2px solid rgba(124,58,237,.3);border-radius:8px;background:rgba(124,58,237,.08);font-size:16px;font-weight:700;color:#ddddf8;min-width:110px;text-align:center;transition:all .2s}
+.tree-node:hover{transform:translateY(-2px);box-shadow:0 4px 20px rgba(124,58,237,.2)}
+.tree-node .tree-desc{display:block;font-size:14px;font-weight:400;color:rgba(255,255,255,.45);margin-top:1px}
+.tree-children{display:flex;gap:8px;position:relative;padding-top:10px;width:100%;justify-content:center}
+.tree-children::before{content:'';position:absolute;top:0;left:8%;right:8%;height:2px;background:linear-gradient(90deg,transparent,rgba(124,58,237,.3),transparent)}
+
+/* ===== 树图层级颜色 ===== */
+.tree-node-lvl-0{background:rgba(124,58,237,.1);border-color:rgba(139,92,246,.4);color:#ddddf8}
+.tree-node-lvl-1{background:rgba(16,185,129,.07);border-color:rgba(52,211,153,.35);color:#a7f3d0}
+.tree-node-lvl-2{background:rgba(245,158,11,.07);border-color:rgba(251,191,36,.35);color:#fde68a}
+.tree-node-lvl-0:hover,.tree-node-lvl-1:hover,.tree-node-lvl-2:hover{box-shadow:0 4px 20px rgba(0,0,0,.2)}
+
+/* ===== JS渲染引擎的UML类图样式 ===== */
+.uml-diagram{display:grid;grid-template-columns:1.4fr 1.6fr 1.4fr;grid-template-rows:auto auto;gap:32px;justify-items:center;align-items:start;padding:12px 16px;position:relative}
+.uml-class.pos-main{grid-column:2;grid-row:1;align-self:center;min-width:340px}
+.uml-class.pos-left{grid-column:1;grid-row:1;justify-self:end;min-width:280px}
+.uml-class.pos-right{grid-column:3;grid-row:1;justify-self:start;min-width:280px}
+.uml-class.pos-bottom{grid-column:2;grid-row:2;width:100%}
+.uml-class{border:2px solid rgba(255,255,255,.15);border-radius:10px;overflow:hidden;background:rgba(10,10,30,.7);min-width:280px;width:100%;box-shadow:0 4px 20px rgba(0,0,0,.3)}
+.uml-class.business{border-color:rgba(59,130,246,.4)}
+.uml-class.business .uml-class-name{background:rgba(59,130,246,.15);color:#93c5fd}
+.uml-class.exception{border-color:rgba(239,68,68,.3)}
+.uml-class.exception .uml-class-name{background:rgba(239,68,68,.15);color:#fca5a5}
+.uml-class-name{padding:5px 12px;font-size:18px;font-weight:700;text-align:center;border-bottom:2px solid rgba(255,255,255,.12);color:#e0d0ff;letter-spacing:.5px}
+.uml-class.interface{border-color:rgba(34,197,94,.3)}
+.uml-class.interface .uml-class-name{background:rgba(34,197,94,.15);color:#86efac;font-style:italic}
+.uml-stereotype{text-align:center;font-size:14px;font-style:italic;color:rgba(139,163,120,.7);padding:3px 12px;border-bottom:1px solid rgba(255,255,255,.06);font-family:'Cascadia Code','Consolas',monospace;letter-spacing:1px}
+.uml-section{padding:3px 12px;border-bottom:1px solid rgba(255,255,255,.08);font-family:'Cascadia Code','Consolas',monospace;font-size:16px}
+.uml-section:last-child{border-bottom:none}
+.uml-field,.uml-method{line-height:1.4;font-size:16px;padding:1px 0}
+.uml-field{color:#fca5a5}
+.uml-method{color:#93c5fd}
+.uml-note{color:rgba(255,255,255,.4);font-size:14px;font-style:italic}
+/* ===== UML SVG连线（覆盖slide） ===== */
+.uml-lines{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:5}
+.uml-lines > path{fill:none;stroke:rgba(167,139,250,.65);stroke-width:2.5;stroke-dasharray:8,5}
+.uml-line-label{font-size:13px;font-family:'JetBrains Mono','Cascadia Code',monospace;fill:rgba(167,139,250,.8);pointer-events:none;font-weight:600}
+
+/* ===== 项目背景（多段分层样式） ===== */
+.bg-incident{background:linear-gradient(135deg,rgba(239,68,68,.08),rgba(239,68,68,.02));border-left:4px solid rgba(239,68,68,.55);border-radius:0 8px 8px 0;padding:8px 14px;color:#f0d0d0;font-weight:500;box-shadow:0 1px 8px rgba(239,68,68,.08)}
+.bg-impact{background:linear-gradient(135deg,rgba(251,191,36,.08),rgba(251,191,36,.02));border-left:4px solid rgba(251,191,36,.5);border-radius:0 8px 8px 0;padding:8px 14px;color:#e8dcc0}
+.bg-review{background:linear-gradient(135deg,rgba(148,163,184,.06),rgba(148,163,184,.015));border-left:4px solid rgba(148,163,184,.4);border-radius:0 8px 8px 0;padding:8px 14px;color:#d0d0de;font-family:'JetBrains Mono','Cascadia Code',monospace;font-size:18px}
+.bg-action{background:linear-gradient(135deg,rgba(52,211,153,.08),rgba(52,211,153,.02));border-left:4px solid rgba(52,211,153,.5);border-radius:0 8px 8px 0;padding:8px 14px;color:#c0e8d8}
+.bg-mission{background:linear-gradient(135deg,rgba(124,58,237,.12),rgba(124,58,237,.04));border:1px solid rgba(124,58,237,.25);border-radius:10px;padding:10px 16px;color:#e0d0ff;font-weight:600;box-shadow:0 2px 12px rgba(124,58,237,.12);margin-top:4px}
+/* 每段内容间距 */
+.bg-incident,.bg-impact,.bg-review,.bg-action,.bg-mission{margin:5px 0}
+
+/* ===== 第9页：紧凑树图 + 自然垂直排列（无负边距） ===== */
+#slide-8 .tree-diagram{padding:2px 0;gap:4px}
+#slide-8 .tree-node{font-size:16px;padding:4px 10px;min-width:90px;gap:2px}
+#slide-8 .tree-node .tree-desc{font-size:14px}
+#slide-8 .tree-children{gap:6px;padding-top:8px}
+#slide-8 .tree-children::before{left:5%;right:5%}
+
+/* ===== JS渲染引擎的步骤卡片样式（覆盖，让行内样式优先级高于style属性） ===== */
+.step-card[style]{border-radius:12px}
+</style>
+</head>
+<body>
+<div class="slides" id="slides"></div>
+
+<!-- ===== 字幕浮层（全局单例，在讲解按钮下方） ===== -->
+<div class="subtitle-container">
+  <div class="subtitle-text" id="subtitle-text"></div>
+</div>
+
+<!-- ===== 音频控制栏（全局固定，右下角，在字幕上方） ===== -->
+<div class="voice-controls" id="global-voice-controls">
+  <button class="audio-btn" id="global-audio-btn" title="播放/暂停讲解">▶ 讲解</button>
+  <div class="speed-group" id="global-speed-group">
+    <button class="speed-btn" data-speed="0.5">0.5×</button>
+    <button class="speed-btn" data-speed="0.75">0.75×</button>
+    <button class="speed-btn active" data-speed="1.0">1×</button>
+    <button class="speed-btn" data-speed="1.25">1.25×</button>
+    <button class="speed-btn" data-speed="1.5">1.5×</button>
+    <button class="speed-btn" data-speed="2.0">2×</button>
+  </div>
+</div>
+
+<!-- ===== 错误诊断 ===== -->
+<script>
+window.addEventListener('error', function(e) {
+  document.body.innerHTML = '<div style="color:#f00;background:#fff;padding:20px;font-size:18px;font-family:sans-serif">'
+    + '<h2>JS 运行时错误</h2>'
+    + '<p><b>消息:</b> ' + e.message + '</p>'
+    + '<p><b>文件:</b> ' + e.filename + '</p>'
+    + '<p><b>行号:</b> ' + e.lineno + ':' + e.colno + '</p>'
+    + '</div>';
+});
+window.onerror = function(msg, url, line, col, err) {
+  document.body.innerHTML = '<div style="color:#f00;background:#fff;padding:20px;font-size:18px;font-family:sans-serif">'
+    + '<h2>JS 错误 (onerror)</h2>'
+    + '<p><b>消息:</b> ' + msg + '</p>'
+    + '<p><b>行号:</b> ' + line + ':' + col + '</p>'
+    + (err ? '<p><b>堆栈:</b><pre>' + err.stack + '</pre></p>' : '')
+    + '</div>';
+  return true;
+};
+// 看门狗：如果主脚本因语法错误未能执行，3 秒后显示提示
+setTimeout(function() {
+  if (typeof window._slidesReady === 'undefined') {
+    document.body.innerHTML = '<div style="color:#f00;background:#fff;padding:40px;font-size:18px;font-family:sans-serif;line-height:1.8">'
+      + '<h2>⚠️ 页面加载失败</h2>'
+      + '<p><b>原因：</b>JavaScript 主脚本存在语法错误，未能正常加载。</p>'
+      + '<p>请按 <kbd>F12</kbd> 打开开发者工具 → Console（控制台）查看具体错误。</p>'
+      + '</div>';
+  }
+}, 3000);
+</script>
+
+<script src="voice6/slide_subtitles.js?v=4"></script>
+<script src="实训6_课堂演示.js?v=4"></script>
+
+</body>
+</html>

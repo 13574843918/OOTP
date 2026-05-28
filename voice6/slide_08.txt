@@ -1,0 +1,14 @@
+第四个知识点：日志框架，SLF4J和Log4j2。
+SLF4J是门面接口，Log4j2是具体实现。
+日志声明用LoggerFactory.getLogger方法。
+注意要用参数化的大括号占位，不要用字符串拼接。
+日志级别从低到高有trace、debug、info、warn、error。
+本实训用info记录正常业务，warn记录非法操作，error记录业务异常。
+看代码，deposit方法中金额无效时用log.warn。
+存款成功用log.info。
+余额不足用log.error。
+再看log4j2.xml配置文件。
+配置了两个输出目标，Console输出到控制台，File输出到日志文件。
+两个易错点要牢记。
+第一，日志一定要用大括号参数化，不要用加号拼接。
+第二，log4j2.xml必须放在resources根目录下。

@@ -1,0 +1,1728 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>实训 8：Swing图形界面入门 —— 完整指导手册</title>
+<!-- ===== Mermaid 图表渲染库 + svg-pan-zoom ===== -->
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/svg-pan-zoom@3.6.1/dist/svg-pan-zoom.min.js"></script>
+<!-- ===== highlight.js 代码语法高亮 ===== -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<style>
+  :root {
+    --primary: #7c3aed;
+    --primary-dark: #5b21b6;
+    --primary-light: #a78bfa;
+    --bg: #f0f2f5;
+    --card: #ffffff;
+    --text: #0f172a;
+    --text-muted: #64748b;
+    --border: #d1d5db;
+    --accent-green: #16a34a;
+    --accent-yellow: #ca8a04;
+    --accent-red: #dc2626;
+    --accent-purple: #7c3aed;
+    --code-bg: #1e293b;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,.06);
+    --shadow-md: 0 4px 12px rgba(0,0,0,.08);
+    --radius: 10px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.8;
+    font-size: 15px;
+  }
+  .top-nav { position: sticky; top: 0; z-index: 100; background: linear-gradient(135deg, #5b21b6, #7c3aed); color: #fff; padding: 12px 24px; display: flex; align-items: center; gap: 16px; box-shadow: 0 2px 12px rgba(124,58,237,.35); }
+  .top-nav h1 { font-size: 18px; font-weight: 600; flex: 1; }
+  .top-nav .badge { background: rgba(255,255,255,.2); padding: 4px 12px; border-radius: 20px; font-size: 13px; }
+  .toc-toggle { background: rgba(255,255,255,.15); border: none; color: #fff; padding: 6px 14px; border-radius: 6px; cursor: pointer; font-size: 14px; }
+  .toc-toggle:hover { background: rgba(255,255,255,.25); }
+  .sidebar { position: fixed; left: -320px; top: 56px; bottom: 0; width: 300px; background: var(--card); border-right: 1px solid var(--border); overflow-y: auto; transition: left .3s; z-index: 90; padding: 16px 0; }
+  .sidebar.open { left: 0; }
+  .sidebar .toc-title { font-size: 13px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; padding: 8px 20px; }
+  .sidebar a { display: block; padding: 6px 20px; color: var(--text); text-decoration: none; font-size: 14px; border-left: 3px solid transparent; transition: all .15s; }
+  .sidebar a:hover { background: #f1f5f9; color: var(--primary); }
+  .sidebar a.l2 { padding-left: 36px; font-size: 13px; }
+  .sidebar a.l3 { padding-left: 52px; font-size: 12px; color: var(--text-muted); }
+  .sidebar a.active { border-left-color: var(--primary); color: var(--primary); font-weight: 500; }
+  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.3); z-index: 80; display: none; }
+  .overlay.show { display: block; }
+  .container { max-width: 960px; margin: 0 auto; padding: 32px 24px 80px; }
+  .cover { text-align: center; padding: 40px 24px; background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 50%, #e0e7ff 100%); border: 1px solid #a78bfa; border-radius: 16px; margin-bottom: 32px; box-shadow: var(--shadow-sm); }
+  .cover h2 { margin: 0 0 8px; font-size: 28px; color: #1e293b; }
+  .cover .subtitle { font-size: 16px; color: #64748b; margin-bottom: 20px; }
+  .info-grid { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; }
+  .info-item { font-size: 14px; color: #475569; }
+  .chapter { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 28px 28px 32px; margin-bottom: 28px; box-shadow: var(--shadow-sm); transition: box-shadow .2s; }
+  .chapter:hover { box-shadow: var(--shadow-md); }
+  .chapter h2 { font-size: 20px; color: #1e293b; margin-bottom: 16px; padding-bottom: 8px; border-bottom: 2px solid var(--primary); display: flex; align-items: center; gap: 8px; }
+  .chapter h3 { font-size: 17px; color: #1e293b; margin: 24px 0 12px; }
+  .chapter h4 { font-size: 15px; color: #334155; margin: 18px 0 8px; padding: 8px 12px; border-left: 4px solid var(--primary); background: #f8fafc; border-radius: 0 6px 6px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0 16px; font-size: 14px; }
+  th, td { border: 1px solid var(--border); padding: 8px 12px; text-align: left; }
+  th { background: #f1f5f9; font-weight: 600; color: #334155; font-size: 13px; }
+  tr:nth-child(even) { background: #f8fafc; }
+  tr:hover { background: #f1f5f9; }
+  .code-block-wrapper { position: relative; margin: 12px 0; overflow-x: auto; }
+  .copy-btn { position: absolute; top: 8px; right: 8px; background: rgba(255,255,255,.1); color: #94a3b8; border: 1px solid #334155; padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: 12px; transition: all .2s; z-index: 10; }
+  .copy-btn:hover { background: #334155; color: #f1f5f9; }
+  .copy-btn.copied { background: #166534; color: #bbf7d0; border-color: #22c55e; }
+  /* 代码块样式 — 终端风格画布 */
+  pre {
+    background: #1a1f2e;
+    color: #e2e8f0;
+    padding: 42px 18px 16px;
+    border-radius: 10px;
+    border: 1px solid #2d3548;
+    font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+    font-size: 13.5px;
+    line-height: 1.65;
+    overflow-x: auto;
+    margin: 16px 0;
+    box-shadow: 0 4px 16px rgba(0,0,0,.25), inset 0 0 0 1px rgba(255,255,255,.04);
+    position: relative;
+  }
+  pre::before {
+    content: "";
+    display: block;
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 30px;
+    background: #262d3d;
+    border-radius: 10px 10px 0 0;
+    border-bottom: 1px solid #1e2533;
+  }
+  /* 终端信号灯三圆点 */
+  pre::after {
+    content: "";
+    display: block;
+    position: absolute;
+    top: 10px; left: 14px;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: #ff5f57;
+    box-shadow: 18px 0 0 #febc2e, 36px 0 0 #28c840;
+    pointer-events: none;
+  }
+  /* 终端标题 — 语言标签 */
+  pre .lang-tag {
+    position: absolute;
+    top: 7px;
+    right: 14px;
+    font-size: 10px;
+    font-family: system-ui, -apple-system, sans-serif;
+    color: #94a3b8;
+    background: #1e2533;
+    padding: 2px 10px;
+    border-radius: 4px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    z-index: 1;
+  }
+  pre code {
+    background: none !important;
+    border: none;
+    padding: 0;
+    font-family: inherit;
+    font-size: inherit;
+    color: inherit;
+    border-radius: 0;
+  }
+  code {
+    background: #f1f5f9;
+    color: #dc2626;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+    font-size: 13px;
+  }
+  /* has-tip 悬停提示 — 行内代码深度解析 */
+  .has-tip { position: relative; cursor: help; border-bottom: 1px dashed #fbbf24; display: inline-block; }
+  .has-tip:hover { background: rgba(251,191,36,.1); }
+  .tip-popup {
+    position: absolute;
+    z-index: 9999;
+    background: #1e293b;
+    color: #e2e8f0;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    width: 260px;
+    white-space: normal;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .2s;
+    left: 50%;
+    transform: translateX(-50%) translateY(8px);
+    box-shadow: 0 8px 24px rgba(0,0,0,.3);
+    border: 1px solid #334155;
+    line-height: 1.5;
+    bottom: calc(100% + 6px);
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  .tip-popup::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    margin-left: -6px;
+    border: 6px solid transparent;
+    border-top-color: #1e293b;
+  }
+  .has-tip:hover .tip-popup { opacity: 1; }
+
+  /* 代码悬停解析 — 通用浮层 */
+  #code-hover-tip {
+    display: none;
+    position: fixed;
+    z-index: 99999;
+    background: #1e293b;
+    color: #e2e8f0;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    max-width: 320px;
+    white-space: normal;
+    pointer-events: none;
+    box-shadow: 0 8px 28px rgba(0,0,0,0.35);
+    border: 1px solid #334155;
+    line-height: 1.5;
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  #code-hover-tip::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 20px;
+    border: 6px solid transparent;
+    border-top-color: #1e293b;
+  }
+  #code-hover-tip .tip-kw {
+    display: inline-block;
+    background: #a78bfa;
+    color: #4c1d95;
+    padding: 0 6px;
+    border-radius: 3px;
+    font-family: 'Cascadia Code','Fira Code',monospace;
+    font-size: 11px;
+    margin-right: 6px;
+    font-weight: 700;
+  }
+
+  /* 高亮代码中的可悬停关键字 */
+  .hljs-kw-hover {
+    border-bottom: 1px dashed #fbbf24;
+    cursor: help;
+  }
+  .hljs-kw-hover:hover {
+    background: rgba(251,191,36,.1);
+  }
+  /* 代码解析区块 */
+  .code-analysis { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; margin: 12px 0; }
+  .code-analysis h4 { margin: 0 0 12px; font-size: 15px; color: #1e293b; border-bottom: 2px solid #e2e8f0; padding-bottom: 6px; }
+  .code-analysis h5 { margin: 14px 0 6px; font-size: 14px; color: #334155; font-weight: 600; }
+  .block-num { display: inline-block; width: 24px; height: 24px; line-height: 24px; background: #7c3aed; color: #fff; border-radius: 50%; font-size: 12px; text-align: center; margin-right: 6px; vertical-align: middle; }
+  .knowledge-tag { display: inline-block; background: #ede9fe; color: #5b21b6; padding: 1px 8px; border-radius: 10px; font-size: 11px; margin-right: 4px; }
+  .code-analysis .highlight { background: #fef9c3; padding: 1px 4px; border-radius: 3px; font-family: 'Cascadia Code', monospace; }
+  /* IDEA技巧卡片 */
+  .idea-tips { background: #f5f3ff; border-left: 4px solid #7c3aed; border-radius: 6px; padding: 14px 18px; margin: 14px 0; }
+  .idea-tips h4 { margin: 0 0 8px; font-size: 14px; color: #5b21b6; }
+  .idea-tips ul { margin: 0; padding-left: 20px; }
+  .idea-tips li { margin: 4px 0; font-size: 13px; color: #0f172a; }
+  .code-analysis .point { margin: 6px 0; font-size: 13px; color: #475569; }
+  .code-analysis .point strong { color: #1e293b; }
+  /* 运行效果 — GUI模拟框 */
+  .gui-output {
+    background: #1e293b;
+    color: #e2e8f0;
+    padding: 12px 14px;
+    border-radius: 8px;
+    font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-x: auto;
+    margin: 10px 0;
+    border: 2px solid #334155;
+    box-shadow: 0 0 0 1px rgba(255,255,255,.05);
+  }
+  .gui-output .gui-titlebar {
+    display: block;
+    text-align: center;
+    background: #262d3d;
+    margin: -12px -14px 8px;
+    padding: 4px;
+    border-radius: 6px 6px 0 0;
+    font-size: 12px;
+    color: #94a3b8;
+  }
+  /* 避坑指南 */
+  .pitfall { background: #fef2f2; border-left: 4px solid #ef4444; border-radius: 6px; padding: 12px 16px; margin: 12px 0; }
+  .pitfall h4 { margin: 0 0 6px; font-size: 14px; color: #991b1b; }
+  .pitfall p { margin: 4px 0; font-size: 13px; color: #7f1d1d; }
+  .warn-box strong { color: #92400e; }
+  .mermaid-container {
+    background: #fefcf7;
+    border: 1px solid #e5ddd0;
+    border-radius: 4px;
+    padding: 24px 20px 18px;
+    margin: 18px 0;
+    position: relative;
+    min-height: 200px;
+    z-index: 1;
+    overflow: hidden;
+    box-shadow: 0 1px 4px rgba(0,0,0,.06), 0 0 0 1px rgba(255,255,255,.7) inset;
+    background-image:
+      linear-gradient(rgba(200,180,150,.08) 1px, transparent 1px);
+    background-size: 100% 24px;
+  }
+  .mermaid-container::before {
+    content: attr(data-label);
+    position: absolute;
+    top: -1px;
+    left: 24px;
+    font-size: 11px;
+    font-family: system-ui, -apple-system, sans-serif;
+    color: #fefcf7;
+    background: #b8a48c;
+    padding: 3px 14px 4px;
+    border-radius: 0 0 6px 6px;
+    letter-spacing: 1px;
+    font-weight: 500;
+    box-shadow: 0 1px 3px rgba(0,0,0,.12);
+    z-index: 2;
+  }
+  .mermaid-container svg { overflow: visible; }
+  .mermaid-container pre::before,
+  .mermaid-container pre::after { display: none !important; }
+  .mermaid-container pre { padding: 12px 16px !important; background: transparent !important; box-shadow: none !important; border: none !important; }
+  .zoom-hint { position: absolute; top: 8px; right: 12px; font-size: 12px; color: var(--text-muted); background: rgba(255,255,255,.85); padding: 2px 8px; border-radius: 4px; pointer-events: none; z-index: 5; }
+  .mermaid { text-align: center; overflow: visible; }
+  .mermaid svg { max-width: 100%; height: auto; cursor: grab; display: block; margin: 0 auto; background: transparent; }
+  .mermaid svg:active { cursor: grabbing; }
+  .time-bar { display: flex; height: 24px; border-radius: 12px; overflow: hidden; margin: 12px 0; font-size: 12px; font-weight: 600; }
+  .time-bar div { display: flex; align-items: center; justify-content: center; color: #fff; }
+  .tb1 { background: #3b82f6; } .tb2 { background: #8b5cf6; } .tb3 { background: #f59e0b; } .tb4 { background: #10b981; } .tb5 { background: #6b7280; }
+  @media (max-width: 768px) { .container { padding: 16px 12px; } .chapter { padding: 20px 16px; } .cover { padding: 24px 16px; } .cover h2 { font-size: 22px; } .top-nav h1 { font-size: 15px; } .info-grid { gap: 12px; } .sidebar { width: 260px; } }
+  .srs-table { width: 100%; border-collapse: collapse; margin: 12px 0 16px; }
+  .srs-table th { width: 120px; background: #f1f5f9; font-weight: 600; color: #334155; }
+  .srs-table pre { background: #1e293b; color: #e2e8f0; padding: 8px 12px; border-radius: 6px; font-family: 'Cascadia Code','Fira Code','Consolas',monospace; margin: 0; }
+  .srs-table pre::before,
+  .srs-table pre::after { display: none !important; }
+  .srs-table pre { padding: 8px 12px !important; }
+  .srs-table kbd { display: inline-block; background: #e2e8f0; padding: 2px 6px; border-radius: 3px; font-family: 'Cascadia Code', monospace; font-size: 12px; border: 1px solid #cbd5e1; box-shadow: 0 1px 0 #94a3b8; }
+  .mermaid-overlay { display: none; position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,.75); justify-content: center; align-items: center; }
+  .mermaid-overlay.show { display: flex; }
+  .overlay-content { background: #fff; border-radius: 12px; width: 90vw; height: 90vh; position: relative; display: flex; flex-direction: column; }
+  .overlay-close { position: absolute; top: 8px; right: 12px; background: #e2e8f0; border: none; font-size: 20px; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; z-index: 10; line-height: 36px; text-align: center; }
+  .overlay-close:hover { background: #cbd5e1; }
+  .overlay-svg-wrap { flex: 1; overflow: hidden; padding: 16px; display: flex; align-items: center; justify-content: center; }
+  .overlay-svg-wrap svg { width: 100%; height: 100%; display: block; }
+  .maximize-btn { position: absolute; top: 8px; left: 12px; background: rgba(255,255,255,.85); border: 1px solid #e2e8f0; padding: 4px 10px; border-radius: 4px; font-size: 12px; cursor: pointer; z-index: 5; }
+  .maximize-btn:hover { background: #f1f5f9; }
+  /* Swing组件模拟 — 按钮样式 */
+  .swing-btn { display: inline-block; background: #e2e8f0; border: 1px solid #94a3b8; border-radius: 3px; padding: 3px 12px; font-size: 12px; color: #1e293b; box-shadow: 0 1px 0 #fff inset; }
+  .swing-label { display: inline-block; font-size: 13px; color: #1e293b; }
+</style>
+</head>
+<body>
+
+<!-- ===== 顶部导航栏 ===== -->
+<nav class="top-nav">
+  <button class="toc-toggle" onclick="toggleToc()">📖 目录</button>
+  <h1>🖥️ 实训 8：Swing图形界面入门</h1>
+  <span class="badge">完整指导手册</span>
+</nav>
+
+<!-- ===== 遮罩层 ===== -->
+<div class="overlay" id="overlay" onclick="toggleToc()"></div>
+
+<!-- ===== 侧边栏导航 ===== -->
+<aside class="sidebar" id="sidebar">
+  <div class="toc-title">📑 章节目录</div>
+  <a href="#ch0" class="l1">0. 💡 IDEA开发技巧</a>
+  <a href="#ch1" class="l1">1. 📝 项目描述</a>
+  <a href="#ch2" class="l1">2. 🧩 功能结构图</a>
+  <a href="#ch3" class="l1">3. 🏛 类设计与UML图</a>
+  <a href="#ch3-1" class="l2">3.1 UML类图</a>
+  <a href="#ch3-2" class="l2">3.2 类职责说明</a>
+  <a href="#ch3-3" class="l2">3.3 分层架构</a>
+  <a href="#ch4" class="l1">4. 📖 核心知识点详解</a>
+  <a href="#ch4-1" class="l2">4.1 JFrame窗口</a>
+  <a href="#ch4-2" class="l2">4.2 JLabel标签</a>
+  <a href="#ch4-3" class="l2">4.3 JButton+ActionListener</a>
+  <a href="#ch4-4" class="l2">4.4 JTextField文本框</a>
+  <a href="#ch4-5" class="l2">4.5 FlowLayout布局</a>
+  <a href="#ch4-6" class="l2">4.6 JOptionPane消息框</a>
+  <a href="#ch4-7" class="l2">4.7 JPasswordField</a>
+  <a href="#ch4-8" class="l2">4.8 Swing线程安全</a>
+  <a href="#ch5" class="l1">5. 🌳 实训流程设计</a>
+  <a href="#ch6" class="l1">6. 💻 编码实训流程</a>
+  <a href="#ch6-1" class="l2">步骤1：创建项目</a>
+  <a href="#ch6-2" class="l2">步骤2：F01 第一个窗口</a>
+  <a href="#ch6-3" class="l2">步骤3：F02 按钮+标签</a>
+  <a href="#ch6-4" class="l2">步骤4：F04 计数器</a>
+  <a href="#ch6-5" class="l2">步骤5：F03 登录界面</a>
+  <a href="#ch6-6" class="l2">步骤6：F05 加法计算器</a>
+  <a href="#ch6-7" class="l2">步骤7：运行效果</a>
+  <a href="#ch7" class="l1">7. 🧪 系统测试步骤</a>
+  <a href="#ch8" class="l1">8. 🚀 进阶实训挑战</a>
+  <a href="#ch9" class="l1">9. 📝 提交要求</a>
+</aside>
+
+<div class="container">
+
+<!-- ===== 封面 ===== -->
+<div class="cover">
+  <h2>🖥️ 实训 8：Swing图形界面入门</h2>
+  <div class="subtitle">基于Java Swing的桌面UI工具集 —— 完整指导手册</div>
+  <div class="info-grid">
+    <span class="info-item">📅 2026年及以后</span>
+    <span class="info-item">📍 湖南省长沙市 · 高校计算机实验室</span>
+    <span class="info-item">🎓 Java面向对象编程实训</span>
+    <span class="info-item">⏱ 240分钟（4课时）</span>
+  </div>
+</div>
+
+<!-- ===== CH0: IDEA开发技巧 ===== -->
+<div class="chapter" id="ch0">
+<h2>0. 💡 IDEA开发工具使用技巧（实训8专版）</h2>
+
+<h3>0.1 项目创建与配置</h3>
+<ol>
+  <li><strong>File → New → Project</strong> → 输入项目名 <code>SwingDemo_实训8</code> → 选择 <strong>Java</strong>（不要选 Maven/Gradle）→ JDK 17+ → <strong>Finish</strong></li>
+  <li><strong>创建包：</strong> 在 <code>src</code> 上右键 → <strong>New → Package</strong> → 名称：<code>com.swingdemo</code></li>
+  <li><strong>创建类：</strong> 在 <code>com.swingdemo</code> 包上右键 → <strong>New → Java Class</strong> → 名称：<code>SwingDemo</code></li>
+</ol>
+
+<h3>0.2 GUI开发高频快捷键</h3>
+<table>
+  <tr><th>快捷键</th><th>效果</th><th>实训8哪里用</th></tr>
+  <tr><td><kbd>Ctrl+Alt+T</kbd></td><td>包裹代码（try-catch / if 等）</td><td>计算器添加异常处理</td></tr>
+  <tr><td><kbd>Ctrl+Shift+F10</kbd></td><td>运行当前文件</td><td>快速启动每个Demo</td></tr>
+  <tr><td><kbd>Ctrl+Shift+F8</kbd></td><td>查看断点</td><td>调试Swing事件监听</td></tr>
+  <tr><td><kbd>Ctrl+Alt+O</kbd></td><td>优化导入（移除无用 import）</td><td>整理Swing导入包</td></tr>
+  <tr><td><kbd>Ctrl+Alt+L</kbd></td><td>格式化代码</td><td>保持代码整洁</td></tr>
+  <tr><td><kbd>Alt+Insert</kbd></td><td>生成代码（构造/Get/Set）</td><td>快速创建匿名内部类框架</td></tr>
+</table>
+
+<h3>0.3 4个实用小技巧</h3>
+
+<h4>技巧1：IDEA 内置 Swing 预览</h4>
+<p>编写 Swing 代码时，可以用 <kbd>Ctrl+Shift+A</kbd> 搜索 <strong>UI Designer</strong>，打开设计器查看 Swing 组件拖拽布局——但本实训要求手写代码，仅了解即可。</p>
+
+<h4>技巧2：调试Swing事件</h4>
+<p>在 <code>actionPerformed</code> 方法内双击行号添加断点，以 <strong>Debug</strong> 模式运行程序。点击按钮时程序会停在断点处，按 <kbd>F8</kbd> 单步执行，观察变量变化。</p>
+
+<h4>技巧3：快速添加 import</h4>
+<p>输入 <code>JFrame</code> 等类名后按 <kbd>Alt+Enter</kbd> → <strong>Import class</strong>，IDEA 会自动添加 <code>import javax.swing.JFrame;</code>。也可以直接输入完整类名后批量按 <kbd>Alt+Enter</kbd> 一次性导入所有缺失的包。</p>
+
+<h4>技巧4：代码模板（Live Template）</h4>
+<p>输入 <code>main</code> 后按 <kbd>Tab</kbd> 自动补全 <code>public static void main(String[] args)</code>。本实训建议自己手写代码模板，加深记忆。</p>
+
+<div class="idea-tips">
+  <h4>💡 实训8专用提示</h4>
+  <ul>
+    <li>创建 <code>JFrame</code> 后忘记调用 <code>setVisible(true)</code> 是最常见的"窗口不显示"原因——记得这是最后一步！</li>
+    <li>先添加所有组件，最后再调用 <code>setVisible(true)</code></li>
+    <li>如果不设置 <code>setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE)</code>，关闭窗口后程序仍在运行</li>
+    <li><code>javax.swing.*</code> 和 <code>java.awt.*</code> 和 <code>java.awt.event.*</code> 是三个最常用的 Swing 导入包</li>
+  </ul>
+</div>
+</div>
+
+<!-- ===== CH1: 项目描述 ===== -->
+<div class="chapter" id="ch1">
+<h2>1. 📝 项目描述</h2>
+
+<h3>封面信息</h3>
+<table>
+  <tr><th style="width:120px;">字段</th><th>内容</th></tr>
+  <tr><td>实训名称</td><td>🖥️ Swing图形界面入门</td></tr>
+  <tr><td>副标题</td><td>基于Java Swing的桌面UI工具集 —— 完整指导手册</td></tr>
+  <tr><td>适用时间</td><td>2026年及以后</td></tr>
+  <tr><td>适用地点</td><td>湖南省长沙市 · 高校计算机实验室</td></tr>
+  <tr><td>适用课程</td><td>Java面向对象编程实训</td></tr>
+  <tr><td>建议用时</td><td>240分钟（4课时）</td></tr>
+</table>
+
+<h3>项目背景</h3>
+<p><strong>一场从黑白到彩色的跃迁。</strong> 2026年，随着"智慧校园"建设在全国高校的持续推进，学生信息管理系统正逐步从简单的控制台界面转向更友好的图形用户界面（GUI）。无论是课程作业、课堂签到、图书查询，还是简易的工具软件，图形界面都已成为用户交互的基本要求。</p>
+
+<p>在前7次实训中，你已经熟练掌握了控制台菜单式编程——通过键盘输入和屏幕输出来与程序交互。然而，在真实的企业级应用开发中，用户更习惯通过"窗口""按钮""文本框"等可视化元素来操作软件。为了帮助你从"控制台程序员"成长为"桌面应用开发者"，本次实训将带你走进 <strong>Java Swing</strong> 的世界——Java最经典的桌面GUI工具包。</p>
+
+<h3>角色设定</h3>
+<ul>
+  <li><strong>你（学生）</strong>：校学生会 · 初级Java开发工程师</li>
+  <li><strong>任务</strong>：在 <strong>240分钟</strong> 内，完成从"第一个空白窗口"到"加法计算器"的5个Swing图形界面程序制作，向项目负责人提交可独立运行的源码包和实训报告。</li>
+</ul>
+
+<h3>项目目标与意义</h3>
+<ol>
+  <li><strong>解决痛点</strong>：理解图形界面程序与人机交互的基本原理，掌握从控制台到窗口的思维跃迁。</li>
+  <li><strong>技术练兵</strong>：深入掌握 JFrame、JButton、JLabel、JTextField 等核心 Swing 组件，学会 ActionListener 事件监听机制。</li>
+  <li><strong>可扩展性</strong>：Swing 是 Java 桌面应用的基石，本实训学到的组件和事件模型可无缝迁移到后续的 Swing 综合项目。</li>
+  <li><strong>职业素养</strong>：培养"UI先行"的设计意识，理解界面层与业务逻辑层的分离思想。</li>
+</ol>
+
+<h3>技术架构与环境</h3>
+<table>
+  <tr><th style="width:140px;">项目</th><th>内容</th></tr>
+  <tr><td>开发模式</td><td>面向对象分析与设计 (OOAD)</td></tr>
+  <tr><td>运行环境</td><td>JDK 17 以上（Swing内置，无需额外依赖）</td></tr>
+  <tr><td>开发工具</td><td>IntelliJ IDEA（社区版/专业版）</td></tr>
+  <tr><td>数据存储</td><td>内存（本次实训不涉及持久化）</td></tr>
+  <tr><td>核心技术</td><td>JFrame、JLabel、JButton、JTextField、ActionListener、FlowLayout、JOptionPane</td></tr>
+</table>
+
+<div class="idea-tips">
+  <h4>💡 关于 Java Swing</h4>
+  <p>Swing 是 Java 标准库（<code>javax.swing</code> 包）的一部分，<strong>无需安装任何第三方库</strong>。从 JDK 1.2 开始就内置在 JDK 中。本实训只使用最基础的 Swing 组件，不涉及任何第三方 UI 框架。</p>
+</div>
+</div>
+<!-- ===== CH2: 功能结构图 ===== -->
+<div class="chapter" id="ch2">
+<h2>2. 🧩 功能结构图</h2>
+
+<h3>功能列表</h3>
+<p>系统共包含 5 个核心功能，分为 3 个优先级：</p>
+<table>
+  <tr><th>优先级</th><th>功能ID</th><th>功能名称</th><th>说明</th></tr>
+  <tr><td>🔴 P0</td><td>F01</td><td>创建第一个窗口</td><td>创建 JFrame，设置标题/大小/关闭行为</td></tr>
+  <tr><td>🔴 P0</td><td>F02</td><td>按钮与标签互动</td><td>点击按钮改变标签文字</td></tr>
+  <tr><td>🟡 P1</td><td>F03</td><td>简单登录界面</td><td>用户名密码输入 + 登录弹窗</td></tr>
+  <tr><td>🟡 P1</td><td>F04</td><td>计数器实现</td><td>点击按钮数字 +1 并显示</td></tr>
+  <tr><td>🟢 P2</td><td>F05</td><td>加法计算器</td><td>两个数字输入框 + 求和按钮 + 结果展示</td></tr>
+</table>
+
+<h3>功能-方法映射表</h3>
+<table>
+  <tr><th>功能ID</th><th>方法名</th><th>输入</th><th>输出</th></tr>
+  <tr><td>F01</td><td><code>demoFirstWindow()</code></td><td>无</td><td>JFrame窗口</td></tr>
+  <tr><td>F02</td><td><code>demoButtonLabel()</code></td><td>点击事件</td><td>标签文字变化</td></tr>
+  <tr><td>F03</td><td><code>demoLogin()</code></td><td>用户名/密码</td><td>JOptionPane提示</td></tr>
+  <tr><td>F04</td><td><code>demoCounter()</code></td><td>点击事件</td><td>数字实时更新</td></tr>
+  <tr><td>F05</td><td><code>demoCalculator()</code></td><td>两个数值</td><td>求和结果显示</td></tr>
+</table>
+
+<h3>功能结构图</h3>
+<div class="mermaid-container" data-label="功能树 | 图形界面入门">
+<div class="mermaid">
+flowchart TB
+    Root["🖥️ Swing图形界面入门"] --> F01["F01：创建第一个窗口<br/><small>JFrame基础</small>"]
+    Root --> F02["F02：按钮与标签互动<br/><small>JButton + ActionListener</small>"]
+    Root --> F03["F03：简单登录界面<br/><small>JTextField + JOptionPane</small>"]
+    Root --> F04["F04：计数器实现<br/><small>状态变更 + 实时刷新</small>"]
+    Root --> F05["F05：加法计算器<br/><small>多组件协作</small>"]
+
+    classDef p0 fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px
+    classDef p1 fill:#fff3e0,stroke:#e65100,stroke-width:2px
+    classDef p2 fill:#e3f2fd,stroke:#1565c0,stroke-width:2px
+
+    class F01,F02 p0
+    class F03,F04 p1
+    class F05 p2
+</div>
+<div class="zoom-hint">🖱 滚轮缩放 · 拖拽平移</div>
+<button class="maximize-btn" onclick="maximizeMermaid(this)">⛶ 全屏</button>
+</div>
+
+<h3>功能详细描述（SRS标准格式）</h3>
+
+<h4>F01：创建第一个窗口（P0 - Must have）</h4>
+<table class="srs-table">
+  <tr><th>功能ID</th><td>F01</td></tr>
+  <tr><th>功能名称</th><td>创建第一个窗口</td></tr>
+  <tr><th>优先级</th><td>P0 - Must have</td></tr>
+  <tr><th>描述</th><td>创建一个 Java Swing 窗口（JFrame），设置窗口标题、大小、关闭行为并显示</td></tr>
+  <tr><th>前置条件</th><td>无</td></tr>
+  <tr><th>处理逻辑</th><td>创建JFrame → setTitle() → setSize() → setDefaultCloseOperation() → setVisible(true)</td></tr>
+  <tr><th>输出</th><td>一个可见的 400×300 桌面窗口</td></tr>
+</table>
+
+<h4>F02：按钮与标签互动（P0 - Must have）</h4>
+<table class="srs-table">
+  <tr><th>功能ID</th><td>F02</td></tr>
+  <tr><th>功能名称</th><td>按钮与标签互动</td></tr>
+  <tr><th>优先级</th><td>P0 - Must have</td></tr>
+  <tr><th>描述</th><td>包含一个标签和一个按钮，点击按钮后标签文字变化</td></tr>
+  <tr><th>前置条件</th><td>无</td></tr>
+  <tr><th>处理逻辑</th><td>创建JFrame → 创建JLabel → 创建JButton → 注册ActionListener → actionPerformed中修改标签文字</td></tr>
+  <tr><th>输出</th><td>标签文字动态变化</td></tr>
+</table>
+
+<h4>F03：简单登录界面（P1 - Should have）</h4>
+<table class="srs-table">
+  <tr><th>功能ID</th><td>F03</td></tr>
+  <tr><th>功能名称</th><td>简单登录界面</td></tr>
+  <tr><th>优先级</th><td>P1 - Should have</td></tr>
+  <tr><th>描述</th><td>包含用户名/密码输入和登录按钮，点击后弹窗提示</td></tr>
+  <tr><th>处理逻辑</th><td>获取用户名文本框内容 → 非空则显示欢迎弹窗，空则警告</td></tr>
+  <tr><th>异常处理</th><td>用户名为空时弹出警告</td></tr>
+</table>
+
+<h4>F04：计数器实现（P1 - Should have）</h4>
+<table class="srs-table">
+  <tr><th>功能ID</th><td>F04</td></tr>
+  <tr><th>功能名称</th><td>计数器实现</td></tr>
+  <tr><th>优先级</th><td>P1 - Should have</td></tr>
+  <tr><th>描述</th><td>显示当前数字的标签和一个"+1"按钮，每次点击数字增加</td></tr>
+  <tr><th>处理逻辑</th><td>int count → 点击时 count++ → 更新标签显示</td></tr>
+  <tr><th>输出</th><td>标签数字实时增加</td></tr>
+</table>
+
+<h4>F05：加法计算器（P2 - Nice to have）</h4>
+<table class="srs-table">
+  <tr><th>功能ID</th><td>F05</td></tr>
+  <tr><th>功能名称</th><td>加法计算器</td></tr>
+  <tr><th>优先级</th><td>P2 - Nice to have</td></tr>
+  <tr><th>描述</th><td>两个数字输入框 + 相加按钮 + 结果显示</td></tr>
+  <tr><th>处理逻辑</th><td>Double.parseDouble() 解析两个输入值 → 求和 → 格式化显示</td></tr>
+  <tr><th>异常处理</th><td>输入非数字时捕获 NumberFormatException，弹出错误提示</td></tr>
+</table>
+</div>
+
+<!-- ===== CH3: 类设计与UML图 ===== -->
+<div class="chapter" id="ch3">
+<h2>3. 🏛 类设计与UML图</h2>
+
+<h3>知识拓展：什么是UML类图？</h3>
+<p>UML（统一建模语言）就像软件工程界的"工程蓝图"。类图是UML中最常用的图表之一，它展示了系统中类的结构以及类之间的关系。就像建筑蓝图告诉你房子有哪些房间、房间之间如何连接一样，类图告诉你程序有哪些类、类之间如何协作。</p>
+
+<h3 id="ch3-1">3.1 UML类图</h3>
+<div class="mermaid-container" data-label="UML | SwingDemo类图">
+<div class="mermaid">
+classDiagram
+    class SwingDemo {
+        +main(String[] args)$ void
+        +demoFirstWindow()$ void
+        +demoButtonLabel()$ void
+        +demoLogin()$ void
+        +demoCounter()$ void
+        +demoCalculator()$ void
+    }
+
+    class JFrame {
+        +setTitle(String title)
+        +setSize(int width, int height)
+        +setDefaultCloseOperation(int op)
+        +setVisible(boolean b)
+        +add(Component comp)
+        +setLayout(LayoutManager mgr)
+    }
+
+    class JLabel {
+        +JLabel(String text)
+        +setText(String text)
+        +getText() String
+    }
+
+    class JButton {
+        +JButton(String text)
+        +addActionListener(ActionListener l)
+    }
+
+    class JTextField {
+        +JTextField(int columns)
+        +getText() String
+        +setText(String text)
+    }
+
+    class JPasswordField {
+        +JPasswordField(int columns)
+        +getPassword() char[]
+    }
+
+    class JOptionPane {
+        +showMessageDialog(Component parent, Object message)$ void
+        +showInputDialog(Object message)$ String
+    }
+
+    SwingDemo ..> JFrame : 创建
+    SwingDemo ..> JLabel : 创建
+    SwingDemo ..> JButton : 创建
+    SwingDemo ..> JTextField : 创建
+    SwingDemo ..> JPasswordField : 创建
+    SwingDemo ..> JOptionPane : 调用
+</div>
+<div class="zoom-hint">🖱 滚轮缩放 · 拖拽平移</div>
+<button class="maximize-btn" onclick="maximizeMermaid(this)">⛶ 全屏</button>
+</div>
+
+<p><strong>图注：</strong> 虚线箭头表示<strong>依赖关系</strong>（Dependency）—— SwingDemo 类创建并使用 JDK 提供的 Swing 组件。Swing 相关的类（JFrame、JLabel 等）均来自 <code>javax.swing</code> 标准库。</p>
+
+<h3 id="ch3-2">3.2 类职责说明</h3>
+<table>
+  <tr><th>类名</th><th>角色</th><th>职责</th></tr>
+  <tr><td><code>SwingDemo</code></td><td>展示者</td><td>控制台菜单导航 + 5个独立Demo方法，每个方法创建一个独立窗口</td></tr>
+  <tr><td><code>JFrame (JDK)</code></td><td>窗口容器</td><td>提供桌面窗口，容纳所有Swing组件</td></tr>
+  <tr><td><code>JLabel (JDK)</code></td><td>文本展示</td><td>显示静态或动态文本</td></tr>
+  <tr><td><code>JButton (JDK)</code></td><td>交互按钮</td><td>可点击的按钮，触发事件</td></tr>
+  <tr><td><code>JTextField (JDK)</code></td><td>文本输入</td><td>接收用户键盘输入的单行文本框</td></tr>
+  <tr><td><code>JOptionPane (JDK)</code></td><td>弹窗工具</td><td>弹出消息提示框、警告框、错误框</td></tr>
+</table>
+
+<h3>类关系说明</h3>
+<ul>
+  <li><strong>创建关系（依赖）：</strong> SwingDemo 类是使用者，它创建 JFrame、JLabel、JButton、JTextField 等 Swing 组件对象，并调用 JOptionPane 的静态方法。</li>
+  <li><strong>组合关系（容器→组件）：</strong> JFrame 通过 <code>add()</code> 方法将子组件添加到内容面板。当 JFrame 关闭时，所有子组件也随之销毁。</li>
+  <li><strong>回调关系（事件监听）：</strong> JButton 通过 <code>addActionListener()</code> 注册匿名内部类（实现 ActionListener 接口），点击按钮时 Swing 框架自动调用 <code>actionPerformed</code> 方法——这是典型的<strong>观察者模式</strong>。</li>
+</ul>
+
+<h3 id="ch3-3">3.3 分层架构说明</h3>
+<p>由于本实训为 Swing 入门，仅涉及<strong>界面层</strong>，不进行业务逻辑与数据访问的分离。每个 Demo 方法内部包含了界面构建、事件监听和响应逻辑。随着后续学习的深入，建议将业务逻辑提取到独立的 Service 类中。</p>
+
+<div class="gui-output">
+<span class="gui-titlebar">分层架构示意</span>
+┌─────────────────────────────────────┐<br/>
+│         第1层：界面层 (UI)            │<br/>
+│  JFrame + JButton + JLabel + ...    │<br/>
+│  组件创建 + 布局 + 事件监听          │<br/>
+│  交互反馈（弹窗/文字变更）           │<br/>
+└─────────────────────────────────────┘<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;↓ 当前实训聚焦此层
+</div>
+</div>
+
+<!-- ===== CH4: 核心知识点详解 ===== -->
+<div class="chapter" id="ch4">
+<h2>4. 📖 核心知识点详解</h2>
+
+<h3>知识点概览表</h3>
+<table>
+  <tr><th>编号</th><th>知识点</th><th>难度</th><th>关联Demo</th><th>掌握要求</th></tr>
+  <tr><td>4.1</td><td>JFrame 窗口创建</td><td>⭐</td><td>F01</td><td>掌握创建、设置、显示窗口的完整流程</td></tr>
+  <tr><td>4.2</td><td>JLabel 标签</td><td>⭐</td><td>F02</td><td>掌握创建标签、setText 动态修改</td></tr>
+  <tr><td>4.3</td><td>JButton 按钮 + ActionListener</td><td>⭐⭐</td><td>F02/F04</td><td>掌握按钮创建、事件注册、响应处理</td></tr>
+  <tr><td>4.4</td><td>JTextField 文本框</td><td>⭐⭐</td><td>F03/F05</td><td>掌握创建、获取输入内容</td></tr>
+  <tr><td>4.5</td><td>FlowLayout 布局管理器</td><td>⭐</td><td>F02~F05</td><td>理解流式布局的排列规则</td></tr>
+  <tr><td>4.6</td><td>JOptionPane 消息框</td><td>⭐</td><td>F03</td><td>掌握消息弹窗的用法</td></tr>
+  <tr><td>4.7</td><td>JPasswordField 密码框</td><td>⭐</td><td>F03</td><td>掌握密码框取值方式</td></tr>
+  <tr><td>4.8</td><td>Swing线程安全（了解）</td><td>⭐⭐</td><td>F01~F05</td><td>了解 EDT 概念和 invokeLater 用法</td></tr>
+</table>
+
+<h3 id="ch4-1">4.1 JFrame 窗口创建 🔖</h3>
+<p><strong>定义：</strong> JFrame 是 Swing 中最顶层的窗口容器，代表一个桌面应用程序窗口。</p>
+
+<h4>核心要点：</h4>
+<ol>
+  <li><strong>创建窗口：</strong> <code>JFrame frame = new JFrame("标题");</code></li>
+  <li><strong>设置大小：</strong> <code>frame.setSize(400, 300);</code> — 宽度×高度（像素）</li>
+  <li><strong>关闭行为：</strong> <code>frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);</code></li>
+  <li><strong>居中显示：</strong> <code>frame.setLocationRelativeTo(null);</code></li>
+  <li><strong>显示窗口：</strong> <code>frame.setVisible(true);</code> — 默认不可见！</li>
+</ol>
+
+<div class="code-block-wrapper"><pre><code class="language-java">JFrame frame = new JFrame("我的第一个Swing窗口");
+frame.setSize(400, 300);
+frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+frame.setLocationRelativeTo(null);
+frame.setVisible(true);  // 最后一步！
+</code></pre></div>
+
+<div class="pitfall">
+<h4>⚠️ 避坑指南：JFrame</h4>
+<table>
+  <tr><th>错误写法</th><th>原因</th><th>正确写法</th></tr>
+  <tr><td>忘记 <code>setVisible(true)</code></td><td>窗口不显示</td><td>最后调用 <code>setVisible(true)</code></td></tr>
+  <tr><td>忘记 <code>setDefaultCloseOperation</code></td><td>关闭窗口后程序仍在运行</td><td>设为 <code>JFrame.EXIT_ON_CLOSE</code></td></tr>
+  <tr><td>先 <code>setVisible</code> 后添加组件</td><td>某些组件可能不渲染</td><td>先添加组件，最后 <code>setVisible</code></td></tr>
+</table>
+</div>
+
+<h3 id="ch4-2">4.2 JLabel 标签 🔖</h3>
+<p><strong>定义：</strong> JLabel 用于在窗口中显示不可编辑的文本或图标，是最简单的 Swing 组件之一。</p>
+
+<h4>核心要点：</h4>
+<ol>
+  <li><strong>创建：</strong> <code>JLabel label = new JLabel("显示文字");</code></li>
+  <li><strong>修改文字：</strong> <code>label.setText("新文字");</code> — 运行时动态改变</li>
+  <li><strong>获取文字：</strong> <code>label.getText();</code></li>
+</ol>
+
+<div class="code-block-wrapper"><pre><code class="language-java">JLabel label = new JLabel("你好，Swing！");
+// 点击按钮后动态修改
+label.setText("按钮被点击了！");
+</code></pre></div>
+
+<h3 id="ch4-3">4.3 JButton 按钮 + ActionListener 事件监听 🔖</h3>
+<p><strong>定义：</strong> JButton 是可点击的按钮。ActionListener 是 Swing 的事件监听接口，用于处理按钮点击等"动作事件"。</p>
+
+<h4>核心要点：</h4>
+<ol>
+  <li><strong>创建按钮：</strong> <code>JButton btn = new JButton("点击我");</code></li>
+  <li><strong>注册监听器：</strong> 通过匿名内部类实现 ActionListener 接口</li>
+  <li><strong>事件响应：</strong> 点击按钮时，系统自动调用 <code>actionPerformed(ActionEvent e)</code></li>
+</ol>
+
+<div class="code-block-wrapper"><pre><code class="language-java">JButton btn = new JButton("点击我");
+btn.addActionListener(new ActionListener() {
+    @Override
+    public void actionPerformed(ActionEvent e) {
+        label.setText("按钮被点击了！");
+    }
+});
+</code></pre></div>
+
+<div class="pitfall">
+<h4>⚠️ 避坑指南：事件监听</h4>
+<table>
+  <tr><th>错误</th><th>原因</th><th>正确</th></tr>
+  <tr><td>忘记 <code>@Override</code></td><td>方法签名写错时不报错</td><td>加上 <code>@Override</code> 让编译器检查</td></tr>
+  <tr><td>事件中操作局部变量但没加 final</td><td>Java 8+ 已自动处理</td><td>确保变量在匿名内部类中可访问</td></tr>
+  <tr><td>事件中写耗时操作</td><td>界面会"卡死"</td><td>耗时操作用新线程执行</td></tr>
+</table>
+</div>
+
+<h3 id="ch4-4">4.4 JTextField 文本框 🔖</h3>
+<p><strong>定义：</strong> JTextField 是单行文本输入框，允许用户输入文字。</p>
+
+<h4>核心要点：</h4>
+<ol>
+  <li><strong>创建：</strong> <code>JTextField tf = new JTextField(20);</code> — 参数为列数</li>
+  <li><strong>获取内容：</strong> <code>String input = tf.getText();</code></li>
+  <li><strong>设置内容：</strong> <code>tf.setText("初始值");</code></li>
+</ol>
+
+<div class="pitfall">
+<h4>⚠️ 避坑指南：JTextField</h4>
+<table>
+  <tr><th>错误</th><th>原因</th><th>正确</th></tr>
+  <tr><td><code>tf.getText()</code> 返回类型当数字直接运算</td><td>返回 String，需先解析</td><td><code>Double.parseDouble(tf.getText())</code></td></tr>
+  <tr><td>不校验输入直接 parse</td><td>输入为空或非数字会报错</td><td>用 try-catch 捕获 NumberFormatException</td></tr>
+</table>
+</div>
+
+<h3 id="ch4-5">4.5 FlowLayout 布局管理器 🔖</h3>
+<p><strong>定义：</strong> FlowLayout 是最简单的布局管理器，组件从左到右、从上到下自然排列。</p>
+
+<h4>核心要点：</h4>
+<ol>
+  <li><strong>设置：</strong> <code>frame.setLayout(new FlowLayout());</code></li>
+  <li><strong>对齐方式：</strong> <code>new FlowLayout(FlowLayout.LEFT)</code> — LEFT/CENTER/RIGHT</li>
+  <li><strong>间距：</strong> <code>new FlowLayout(FlowLayout.CENTER, 10, 10)</code> — 水平/垂直间距</li>
+</ol>
+
+<div class="pitfall">
+<h4>⚠️ 避坑指南：FlowLayout</h4>
+<p>JFrame 默认使用 BorderLayout，直接 add 多个组件会相互覆盖。必须先 <code>setLayout(new FlowLayout())</code>。</p>
+</div>
+
+<h3 id="ch4-6">4.6 JOptionPane 消息框 🔖</h3>
+<p><strong>定义：</strong> JOptionPane 是 Swing 提供的标准弹窗工具类。</p>
+
+<h4>核心要点：</h4>
+<ol>
+  <li><strong>消息弹窗：</strong> <code>JOptionPane.showMessageDialog(null, "欢迎！");</code></li>
+  <li><strong>消息类型：</strong> INFORMATION_MESSAGE / WARNING_MESSAGE / ERROR_MESSAGE</li>
+  <li><strong>带标题：</strong> <code>showMessageDialog(frame, "内容", "标题", JOptionPane.INFORMATION_MESSAGE);</code></li>
+</ol>
+
+<h3 id="ch4-7">4.7 JPasswordField 密码框 🔖</h3>
+<p><strong>定义：</strong> JPasswordField 是 JTextField 的子类，输入内容被隐藏显示。</p>
+
+<h4>核心要点：</h4>
+<ol>
+  <li><strong>创建：</strong> <code>JPasswordField pf = new JPasswordField(15);</code></li>
+  <li><strong>获取密码：</strong> <code>char[] pwd = pf.getPassword();</code></li>
+  <li><strong>转字符串：</strong> <code>new String(pf.getPassword())</code></li>
+</ol>
+
+<h3 id="ch4-8">4.8 Swing 线程安全（了解）🔖</h3>
+<p><strong>定义：</strong> Swing 组件不是线程安全的，所有 UI 操作必须在<strong>事件调度线程（EDT）</strong>中执行。</p>
+
+<h4>核心要点：</h4>
+<ol>
+  <li><strong>EDT 规则：</strong> 创建、修改 Swing 组件都应在 EDT 中</li>
+  <li><strong>标准写法：</strong> 用 <code>SwingUtilities.invokeLater()</code> 将 UI 代码提交到 EDT</li>
+  <li><strong>本实训简化：</strong> 由于所有代码在 main 中顺序执行，可以省去 invokeLater。但了解这个概念对后续深入很重要</li>
+</ol>
+
+<div class="code-block-wrapper"><pre><code class="language-java">public static void main(String[] args) {
+    SwingUtilities.invokeLater(new Runnable() {
+        @Override
+        public void run() {
+            // 所有 Swing 操作放在这里
+            new SwingDemo().createAndShowGUI();
+        }
+    });
+}
+</code></pre></div>
+</div>
+
+<!-- ===== CH5: 实训流程设计 ===== -->
+<div class="chapter" id="ch5">
+<h2>5. 🌳 实训流程设计</h2>
+
+<h3>阶段总览表</h3>
+<table>
+  <tr><th>阶段</th><th>名称</th><th>核心任务</th><th>时间</th></tr>
+  <tr><td>1</td><td>需求分析与理解</td><td>理解Swing是什么，Demo功能概览</td><td>15min</td></tr>
+  <tr><td>2</td><td>系统设计</td><td>阅读 UML 类图 + 方法签名确认</td><td>15min</td></tr>
+  <tr><td>3</td><td>编码实现</td><td>5个Demo递增编码（F01→F02→F04→F03→F05）</td><td>150min</td></tr>
+  <tr><td>4</td><td>测试与验证</td><td>运行每个Demo，验证交互效果</td><td>40min</td></tr>
+  <tr><td>5</td><td>部署与交付</td><td>代码提交 + 编写实训报告</td><td>20min</td></tr>
+</table>
+
+<div class="time-bar">
+  <div class="tb1" style="width:6%">15min</div>
+  <div class="tb2" style="width:6%">15min</div>
+  <div class="tb3" style="width:63%">150min</div>
+  <div class="tb4" style="width:17%">40min</div>
+  <div class="tb5" style="width:8%">20min</div>
+</div>
+
+<h3>阶段详细设计</h3>
+
+<h4>第一阶段：需求分析与理解（15min）</h4>
+<ol>
+  <li><strong>认识Swing：</strong> 了解 Swing 是 Java 内置的 GUI 工具包，对比控制台 vs 图形界面</li>
+  <li><strong>功能概览：</strong> 阅读功能树，理解 5 个 Demo 从简到难的递增关系（F01→F02→F04→F03→F05）</li>
+  <li><strong>环境确认：</strong> JDK 17+，Swing 无需额外配置</li>
+</ol>
+
+<h4>第二阶段：系统设计（15min）</h4>
+<ol>
+  <li><strong>阅读 UML 类图：</strong> 理解 SwingDemo 类的结构（1个类 + 6个静态方法）</li>
+  <li><strong>方法签名分析：</strong> 所有 Demo 方法返回 void、无参数</li>
+  <li><strong>编码顺序规划：</strong> F01 → F02 → F04 → F03 → F05</li>
+</ol>
+
+<h4>第三阶段：编码实现（150min）</h4>
+<table>
+  <tr><th>顺序</th><th>Demo</th><th>知识点</th><th>新增技能</th><th>建议用时</th></tr>
+  <tr><td>1</td><td>F01 第一个窗口</td><td>JFrame</td><td>窗口创建三要素</td><td>20min</td></tr>
+  <tr><td>2</td><td>F02 按钮+标签</td><td>JButton + ActionListener + JLabel</td><td>事件驱动编程</td><td>30min</td></tr>
+  <tr><td>3</td><td>F04 计数器</td><td>状态变量 + 实时更新</td><td>变量与UI联动</td><td>30min</td></tr>
+  <tr><td>4</td><td>F03 登录界面</td><td>JTextField + JPasswordField + JOptionPane</td><td>获取输入 + 弹窗</td><td>30min</td></tr>
+  <tr><td>5</td><td>F05 加法计算器</td><td>多组件 + 数字解析 + 异常处理</td><td>try-catch + 综合</td><td>40min</td></tr>
+</table>
+
+<h4>第四阶段：测试与验证（40min）</h4>
+<p>运行每个 Demo，按测试用例验证功能、交互和异常处理。</p>
+
+<h4>第五阶段：部署与交付（20min）</h4>
+<p>提交源代码 + 运行截图 + 实训报告。</p>
+</div>
+
+<!-- ===== CH6: 编码实训流程 ===== -->
+<div class="chapter" id="ch6">
+<h2>6. 💻 编码实训流程</h2>
+
+<p><strong>编码策略：</strong> 采用<strong>自底向上</strong>方式，从最简单的 Demo（F01 单个窗口）开始，逐步增加组件和交互复杂度。</p>
+
+<h3 id="ch6-1">步骤1：创建项目与包结构</h3>
+<p><strong>操作指引：</strong></p>
+<ol>
+  <li>打开 IntelliJ IDEA → <strong>New Project</strong> → Java → 项目名 <code>SwingDemo_实训8</code> → JDK 17+</li>
+  <li>在 <code>src</code> 上右键 → <strong>New → Package</strong> → <code>com.swingdemo</code></li>
+  <li>在包上右键 → <strong>New → Java Class</strong> → 名称：<code>SwingDemo</code></li>
+</ol>
+
+<div class="code-block-wrapper"><pre><code class="language-java">package com.swingdemo;
+
+/**
+ * Swing图形界面入门
+ * 5个递增Demo：窗口→按钮→登录→计数器→计算器
+ */
+public class SwingDemo {
+    public static void main(String[] args) {
+        // 控制台菜单选择
+    }
+}
+</code></pre></div>
+
+<p><strong>💡 IDEA 快捷键：</strong></p>
+<table>
+  <tr><th>操作</th><th>快捷键</th></tr>
+  <tr><td>创建新项目</td><td><kbd>Ctrl+Shift+N</kbd></td></tr>
+  <tr><td>新建包/类</td><td><kbd>Alt+Insert</kbd></td></tr>
+  <tr><td>格式化代码</td><td><kbd>Ctrl+Alt+L</kbd></td></tr>
+  <tr><td>运行程序</td><td><kbd>Ctrl+Shift+F10</kbd></td></tr>
+</table>
+
+<h3 id="ch6-2">步骤2：F01 —— 创建第一个窗口</h3>
+<p><strong>操作目标：</strong> 创建 <code>demoFirstWindow()</code> 方法，生成一个 400×300 像素的空白窗口。</p>
+
+<div class="code-block-wrapper"><pre><code class="language-java">public static void demoFirstWindow() {
+    // 1. 创建窗口
+    JFrame frame = new JFrame("我的第一个Swing窗口");
+
+    // 2. 设置窗口大小（宽度 × 高度）
+    frame.setSize(400, 300);
+
+    // 3. 点击关闭按钮时退出程序
+    frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+
+    // 4. 窗口居中显示
+    frame.setLocationRelativeTo(null);
+
+    // 5. 让窗口可见（默认不可见！）
+    frame.setVisible(true);
+}
+</code></pre></div>
+
+<div class="code-analysis">
+<h4>📝 代码解析</h4>
+<h5>① 导入 Swing 包</h5>
+<p class="point">所有 Swing 组件都在 <code>javax.swing</code> 包中。需要手动 <code>import javax.swing.JFrame;</code> 或在 IDEA 中按 <kbd>Alt+Enter</kbd> 自动导入。</p>
+
+<h5>② 创建窗口对象</h5>
+<p class="point"><code>new JFrame("标题")</code> 创建窗口，标题显示在标题栏上。JFrame 是 Swing 最顶层的窗口容器。</p>
+
+<h5>③ 设置退出行为</h5>
+<p class="point"><code>EXIT_ON_CLOSE</code> 表示点击关闭按钮时结束整个 JVM 进程。如果不设置，关闭窗口后程序仍在后台运行。</p>
+
+<h5>④ 显示窗口</h5>
+<p class="point">创建 JFrame 后默认<strong>不可见</strong>。忘记 <code>setVisible(true)</code> 是初学者最常犯的错误——"为什么运行了却看不到窗口？"</p>
+</div>
+
+<h3 id="ch6-3">步骤3：F02 —— 按钮与标签互动</h3>
+<p><strong>操作目标：</strong> 创建 <code>demoButtonLabel()</code> 方法，实现点击按钮后标签文字变化。</p>
+
+<div class="code-block-wrapper"><pre><code class="language-java">public static void demoButtonLabel() {
+    JFrame frame = new JFrame("按钮与标签");
+    frame.setSize(400, 200);
+    frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+    frame.setLocationRelativeTo(null);
+
+    // 设置流式布局（组件从左到右排列）
+    frame.setLayout(new FlowLayout());
+
+    // 创建标签，显示初始文字
+    JLabel label = new JLabel("你好，Swing！");
+
+    // 创建按钮
+    JButton btn = new JButton("点击我");
+
+    // 注册事件监听器（匿名内部类）
+    btn.addActionListener(new ActionListener() {
+        @Override
+        public void actionPerformed(ActionEvent e) {
+            // 点击按钮后，修改标签文字
+            label.setText("按钮被点击了！");
+        }
+    });
+
+    // 将组件添加到窗口
+    frame.add(label);
+    frame.add(btn);
+
+    // 显示窗口（必须在添加组件之后）
+    frame.setVisible(true);
+}
+</code></pre></div>
+
+<div class="code-analysis">
+<h4>📝 代码解析</h4>
+<h5>① 设置布局</h5>
+<p class="point"><code>frame.setLayout(new FlowLayout())</code> — JFrame 默认是 BorderLayout，如果不改为 FlowLayout，后添加的组件会覆盖前面的。</p>
+
+<h5>② 事件监听器（核心）</h5>
+<p class="point">这是 Swing 事件编程的<strong>核心模式</strong>——<strong>回调机制</strong>：调用 <code>addActionListener()</code> 注册监听器，点击按钮时 Swing 框架自动调用 <code>actionPerformed()</code> 方法。使用匿名内部类可以省去单独创建实现类的步骤。</p>
+
+<h5>③ 先添加后显示</h5>
+<p class="point">组件必须先用 <code>add()</code> 添加到窗口，最后调用 <code>setVisible(true)</code>。</p>
+</div>
+
+<h3 id="ch6-4">步骤4：F04 —— 计数器实现</h3>
+<p><strong>操作目标：</strong> 创建 <code>demoCounter()</code> 方法，实现点击"+1"按钮数字递增。</p>
+
+<div class="code-block-wrapper"><pre><code class="language-java">public static void demoCounter() {
+    JFrame frame = new JFrame("计数器");
+    frame.setSize(300, 150);
+    frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+    frame.setLocationRelativeTo(null);
+    frame.setLayout(new FlowLayout(FlowLayout.CENTER, 20, 30));
+
+    // 计数器变量（使用数组包装，以便在匿名内部类中修改）
+    int[] count = {0};
+
+    // 显示数字的标签
+    JLabel label = new JLabel("0");
+    label.setFont(new Font("微软雅黑", Font.BOLD, 48));
+
+    // "+1"按钮
+    JButton btn = new JButton("+1");
+    btn.addActionListener(new ActionListener() {
+        @Override
+        public void actionPerformed(ActionEvent e) {
+            count[0]++;                           // 自增
+            label.setText(String.valueOf(count[0]));  // 更新显示
+        }
+    });
+
+    frame.add(label);
+    frame.add(btn);
+    frame.setVisible(true);
+}
+</code></pre></div>
+
+<div class="code-analysis">
+<h4>📝 代码解析</h4>
+<h5>① 数组包装技巧</h5>
+<p class="point">为什么用 <code>int[] count = {0}</code> 而不是 <code>int count = 0</code>？因为匿名内部类中访问的外部局部变量必须是 <code>final</code> 或 effectively final。<code>count++</code> 改变了变量值，所以不能用普通 int。使用长度为 1 的数组引用是 final 的，但数组元素可以修改。</p>
+
+<h5>② 设置字体</h5>
+<p class="point"><code>label.setFont(new Font("微软雅黑", Font.BOLD, 48))</code> — 设置字体名称、样式（BOLD/PLAIN/ITALIC）、字号。</p>
+</div>
+
+<h3 id="ch6-5">步骤5：F03 —— 简单登录界面</h3>
+<p><strong>操作目标：</strong> 创建 <code>demoLogin()</code> 方法，实现用户名密码输入+登录弹窗。</p>
+
+<div class="code-block-wrapper"><pre><code class="language-java">public static void demoLogin() {
+    JFrame frame = new JFrame("登录界面");
+    frame.setSize(300, 200);
+    frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+    frame.setLocationRelativeTo(null);
+    frame.setLayout(new FlowLayout(FlowLayout.CENTER, 10, 15));
+
+    // 用户名
+    JLabel lblUser = new JLabel("用户名：");
+    JTextField tfUser = new JTextField(15);
+
+    // 密码框
+    JLabel lblPass = new JLabel("密  码：");
+    JPasswordField pfPass = new JPasswordField(15);
+
+    // 登录按钮
+    JButton btnLogin = new JButton("登录");
+    btnLogin.addActionListener(new ActionListener() {
+        @Override
+        public void actionPerformed(ActionEvent e) {
+            String username = tfUser.getText().trim();
+            if (username.isEmpty()) {
+                JOptionPane.showMessageDialog(frame,
+                    "请输入用户名！", "提示",
+                    JOptionPane.WARNING_MESSAGE);
+            } else {
+                JOptionPane.showMessageDialog(frame,
+                    "欢迎，" + username + "！", "登录成功",
+                    JOptionPane.INFORMATION_MESSAGE);
+            }
+        }
+    });
+
+    frame.add(lblUser);
+    frame.add(tfUser);
+    frame.add(lblPass);
+    frame.add(pfPass);
+    frame.add(btnLogin);
+    frame.setVisible(true);
+}
+</code></pre></div>
+
+<div class="code-analysis">
+<h4>📝 代码解析</h4>
+<h5>① 密码框</h5>
+<p class="point"><code>JPasswordField</code> 是 <code>JTextField</code> 的子类，输入的内容被隐藏（显示为圆点）。获取密码用 <code>getPassword()</code> 返回 <code>char[]</code> 数组。</p>
+
+<h5>② 弹窗提示</h5>
+<p class="point"><code>JOptionPane.showMessageDialog(frame, "内容", "标题", JOptionPane.INFORMATION_MESSAGE)</code> — 第一个参数传当前窗口对象，弹窗会相对于该窗口居中且是模态的（必须关掉弹窗才能操作原窗口）。</p>
+</div>
+
+<h3 id="ch6-6">步骤6：F05 —— 加法计算器</h3>
+<p><strong>操作目标：</strong> 创建 <code>demoCalculator()</code> 方法，实现两个数字相加 + 异常处理。</p>
+
+<div class="code-block-wrapper"><pre><code class="language-java">public static void demoCalculator() {
+    JFrame frame = new JFrame("加法计算器");
+    frame.setSize(400, 150);
+    frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+    frame.setLocationRelativeTo(null);
+    frame.setLayout(new FlowLayout(FlowLayout.CENTER, 10, 30));
+
+    // 两个输入框
+    JTextField tfNum1 = new JTextField(8);
+    JTextField tfNum2 = new JTextField(8);
+
+    // 运算符和等号标签
+    JLabel lblPlus = new JLabel("  +  ");
+    JLabel lblEqual = new JLabel("  =  ");
+
+    // 结果显示标签（初始为空）
+    JLabel lblResult = new JLabel("?");
+    lblResult.setFont(new Font("微软雅黑", Font.BOLD, 24));
+
+    // 相加按钮
+    JButton btnAdd = new JButton("相加");
+    btnAdd.addActionListener(new ActionListener() {
+        @Override
+        public void actionPerformed(ActionEvent e) {
+            try {
+                double num1 = Double.parseDouble(tfNum1.getText().trim());
+                double num2 = Double.parseDouble(tfNum2.getText().trim());
+                double sum = num1 + num2;
+                lblResult.setText(String.format("%.2f", sum));
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(frame,
+                    "请输入有效的数字！", "输入错误",
+                    JOptionPane.ERROR_MESSAGE);
+            }
+        }
+    });
+
+    frame.add(tfNum1);
+    frame.add(lblPlus);
+    frame.add(tfNum2);
+    frame.add(lblEqual);
+    frame.add(lblResult);
+    frame.add(btnAdd);
+    frame.setVisible(true);
+}
+</code></pre></div>
+
+<div class="code-analysis">
+<h4>📝 代码解析</h4>
+<h5>① 字符串转数字</h5>
+<p class="point"><code>Double.parseDouble(tfNum1.getText().trim())</code> — <code>getText()</code> 返回 String，必须转换为数字才能计算。<code>trim()</code> 去掉前后空格。</p>
+
+<h5>② 异常处理（必考重点）</h5>
+<p class="point">如果用户输入的不是数字（如"abc"），<code>parseDouble</code> 会抛出 <code>NumberFormatException</code>。这是<strong>未受检异常</strong>（RuntimeException），编译器不强制处理，但实际运行时必须捕获，否则程序崩溃。</p>
+
+<h5>③ 格式化输出</h5>
+<p class="point"><code>String.format("%.2f", sum)</code> — 将数字格式化为保留两位小数的字符串。</p>
+</div>
+
+<h3 id="ch6-7">步骤7：main() 控制台菜单 + 运行验证</h3>
+<p><strong>操作目标：</strong> 在 <code>main()</code> 方法中添加控制台菜单，让用户选择要运行的 Demo。</p>
+
+<div class="code-block-wrapper"><pre><code class="language-java">import java.util.Scanner;
+
+public static void main(String[] args) {
+    Scanner sc = new Scanner(System.in);
+    while (true) {
+        System.out.println("===== Swing图形界面入门 =====");
+        System.out.println("1. 第一个窗口 (F01)");
+        System.out.println("2. 按钮与标签 (F02)");
+        System.out.println("3. 登录界面   (F03)");
+        System.out.println("4. 计数器     (F04)");
+        System.out.println("5. 加法计算器 (F05)");
+        System.out.println("0. 退出");
+        System.out.print("请选择：");
+
+        int choice = sc.nextInt();
+        switch (choice) {
+            case 1: demoFirstWindow(); break;
+            case 2: demoButtonLabel(); break;
+            case 3: demoLogin();       break;
+            case 4: demoCounter();     break;
+            case 5: demoCalculator();  break;
+            case 0: System.out.println("再见！"); return;
+            default: System.out.println("输入错误，请重新选择");
+        }
+    }
+}
+</code></pre></div>
+
+<h3>运行效果（图形界面模拟）</h3>
+
+<h4>F01：第一个窗口</h4>
+<div class="gui-output">
+<span class="gui-titlebar">我的第一个Swing窗口</span>
+&nbsp;<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;（空白窗口，居中显示）<br/>
+&nbsp;<br/>
+</div>
+
+<h4>F02：按钮与标签</h4>
+<div class="gui-output">
+<span class="gui-titlebar">按钮与标签</span>
+<span class="swing-label">你好，Swing！</span>&nbsp;&nbsp;<span class="swing-btn">点击我</span>
+</div>
+<p>点击后 → 标签变为"按钮被点击了！"</p>
+
+<h4>F03：登录界面</h4>
+<div class="gui-output">
+<span class="gui-titlebar">登录界面</span>
+用户名：[___________]<br/>
+密  码：[___________]<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[ 登录 ]
+</div>
+
+<h4>F04：计数器</h4>
+<div class="gui-output">
+<span class="gui-titlebar">计数器</span>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0<br/>
+&nbsp;&nbsp;&nbsp;[ +1 ]
+</div>
+
+<h4>F05：加法计算器</h4>
+<div class="gui-output">
+<span class="gui-titlebar">加法计算器</span>
+[______] &nbsp;+&nbsp; [______] &nbsp;=&nbsp; ? &nbsp;[相加]
+</div>
+</div>
+
+<!-- ===== CH7: 系统测试步骤 ===== -->
+<div class="chapter" id="ch7">
+<h2>7. 🧪 系统测试步骤</h2>
+
+<h3>测试环境与前置条件</h3>
+<table>
+  <tr><th>项目</th><th>内容</th></tr>
+  <tr><td>操作系统</td><td>Windows 10/11 / macOS / Linux</td></tr>
+  <tr><td>JDK版本</td><td>JDK 17 以上</td></tr>
+  <tr><td>测试方式</td><td>人工运行 + 视觉确认</td></tr>
+  <tr><td>前置条件</td><td>SwingDemo.java 编译通过，无语法错误</td></tr>
+</table>
+
+<h3>测试用例清单</h3>
+<table>
+  <tr><th>TC-ID</th><th>测试名称</th><th>关联Demo</th><th>类型</th><th>优先级</th></tr>
+  <tr><td>TC-01</td><td>窗口创建与基本属性检查</td><td>F01</td><td>normal</td><td>P0</td></tr>
+  <tr><td>TC-02</td><td>按钮点击改变标签文字</td><td>F02</td><td>normal</td><td>P0</td></tr>
+  <tr><td>TC-03</td><td>登录界面——正常登录</td><td>F03</td><td>normal</td><td>P1</td></tr>
+  <tr><td>TC-04</td><td>登录界面——用户名为空</td><td>F03</td><td>boundary</td><td>P1</td></tr>
+  <tr><td>TC-05</td><td>计数器——连续点击</td><td>F04</td><td>normal</td><td>P1</td></tr>
+  <tr><td>TC-06</td><td>加法计算器——正常计算</td><td>F05</td><td>normal</td><td>P2</td></tr>
+  <tr><td>TC-07</td><td>加法计算器——输入非数字</td><td>F05</td><td>exception</td><td>P2</td></tr>
+  <tr><td>TC-08</td><td>加法计算器——输入空值</td><td>F05</td><td>boundary</td><td>P2</td></tr>
+</table>
+
+<h3>测试用例详细设计</h3>
+
+<h4>TC-01：窗口创建与基本属性检查</h4>
+<table>
+  <tr><th>字段</th><th>内容</th></tr>
+  <tr><td>用例ID</td><td>TC-01</td></tr>
+  <tr><td>关联功能</td><td>F01 创建第一个窗口</td></tr>
+  <tr><td>测试类型</td><td>normal</td></tr>
+  <tr><td>测试步骤</td><td>1. 运行程序 → 2. 选择 Demo 1 → 3. 观察窗口</td></tr>
+  <tr><td>预期结果</td><td>1. 出现 400×300 窗口；2. 标题为"我的第一个Swing窗口"；3. 居中显示；4. 关闭按钮后程序退出</td></tr>
+</table>
+
+<h4>TC-02：按钮点击改变标签文字</h4>
+<table>
+  <tr><th>字段</th><th>内容</th></tr>
+  <tr><td>用例ID</td><td>TC-02</td></tr>
+  <tr><td>关联功能</td><td>F02 按钮与标签互动</td></tr>
+  <tr><td>测试类型</td><td>normal</td></tr>
+  <tr><td>测试步骤</td><td>1. 观察标签初始文字 → 2. 点击按钮 → 3. 观察文字变化</td></tr>
+  <tr><td>预期结果</td><td>1. 初始显示"你好，Swing！"；2. 点击后变为"按钮被点击了！"</td></tr>
+</table>
+
+<h4>TC-03：登录界面——正常登录</h4>
+<table>
+  <tr><th>字段</th><th>内容</th></tr>
+  <tr><td>测试步骤</td><td>1. 输入用户名"张三" → 2. 输入任意密码 → 3. 点击登录</td></tr>
+  <tr><td>预期结果</td><td>弹出"登录成功"消息框，显示"欢迎，张三！"</td></tr>
+</table>
+
+<h4>TC-04：登录界面——用户名为空</h4>
+<table>
+  <tr><th>字段</th><th>内容</th></tr>
+  <tr><td>测试步骤</td><td>1. 保持用户名为空 → 2. 直接点击登录</td></tr>
+  <tr><td>预期结果</td><td>弹出"提示"警告框，显示"请输入用户名！"</td></tr>
+</table>
+
+<h4>TC-05：计数器——连续点击</h4>
+<table>
+  <tr><th>字段</th><th>内容</th></tr>
+  <tr><td>测试步骤</td><td>1. 点击"+1"按钮 5 次 → 2. 观察数字</td></tr>
+  <tr><td>预期结果</td><td>每次点击数字 +1，5次后显示 5</td></tr>
+</table>
+
+<h4>TC-06：加法计算器——正常计算</h4>
+<table>
+  <tr><th>字段</th><th>内容</th></tr>
+  <tr><td>测试步骤</td><td>1. 输入"3.5"和"2.7" → 2. 点击相加</td></tr>
+  <tr><td>预期结果</td><td>结果标签显示"6.20"</td></tr>
+</table>
+
+<h4>TC-07：加法计算器——输入非数字</h4>
+<table>
+  <tr><th>字段</th><th>内容</th></tr>
+  <tr><td>测试步骤</td><td>1. 输入"abc"和"2" → 2. 点击相加</td></tr>
+  <tr><td>预期结果</td><td>弹出"输入错误"错误框，程序不崩溃</td></tr>
+</table>
+
+<h4>TC-08：加法计算器——输入空值</h4>
+<table>
+  <tr><th>字段</th><th>内容</th></tr>
+  <tr><td>测试步骤</td><td>1. 两个框都为空 → 2. 点击相加</td></tr>
+  <tr><td>预期结果</td><td>弹出"输入错误"错误框（空字符串不能解析为数字），程序不崩溃</td></tr>
+</table>
+
+<h3>通过标准</h3>
+<table>
+  <tr><th>标准</th><th>要求</th></tr>
+  <tr><td>P0 功能</td><td>F01-F02 正常执行，无编译错误</td></tr>
+  <tr><td>P1 功能</td><td>F03-F04 正常执行，边界情况正确处理</td></tr>
+  <tr><td>P2 功能</td><td>F05 正常执行，异常输入正确处理</td></tr>
+  <tr><td>代码规范</td><td>符合驼峰命名、类名首字母大写、必要注释</td></tr>
+  <tr><td>界面表现</td><td>窗口大小适中、组件排列整齐、文字清晰可见</td></tr>
+</table>
+</div>
+
+<!-- ===== CH8: 进阶实训挑战 ===== -->
+<div class="chapter" id="ch8">
+<h2>8. 🚀 进阶实训挑战</h2>
+
+<h3>⭐ 挑战1：美化计算器（界面优化）</h3>
+<table>
+  <tr><th>属性</th><th>内容</th></tr>
+  <tr><td>难度</td><td>⭐ 简单（预计用时15min）</td></tr>
+  <tr><td>涉及知识点</td><td>Color类、setBackground、setForeground、setOpaque</td></tr>
+  <tr><td>修改文件</td><td>SwingDemo.java → demoCalculator()</td></tr>
+  <tr><td>挑战要求</td><td>1. 设置按钮背景色为蓝色，文字白色；2. 结果标签字体36px红色；3. 增加"清空"按钮</td></tr>
+</table>
+
+<div class="code-block-wrapper"><pre><code class="language-java">// 设置按钮颜色
+btn.setBackground(new Color(59, 130, 246));  // 蓝色
+btn.setForeground(Color.WHITE);               // 白色文字
+btn.setOpaque(true);
+btn.setBorderPainted(false);
+</code></pre></div>
+
+<h3>⭐⭐ 挑战2：多功能计算器</h3>
+<table>
+  <tr><th>属性</th><th>内容</th></tr>
+  <tr><td>难度</td><td>⭐⭐ 中等（预计用时25min）</td></tr>
+  <tr><td>涉及知识点</td><td>JComboBox、switch-case 多分支</td></tr>
+  <tr><td>修改文件</td><td>SwingDemo.java → demoCalculator() 扩展</td></tr>
+  <tr><td>挑战要求</td><td>增加 JComboBox 下拉选择 + - × ÷，根据运算符做不同运算；除法除数为0时提示错误</td></tr>
+</table>
+
+<div class="code-block-wrapper"><pre><code class="language-java">// 下拉选择框
+String[] ops = {"+", "-", "×", "÷"};
+JComboBox&lt;String&gt; cbOp = new JComboBox&lt;&gt;(ops);
+
+// 在 btnAdd.addActionListener 中根据运算符运算
+String op = (String) cbOp.getSelectedItem();
+switch (op) {
+    case "+":  result = n1 + n2; break;
+    case "-":  result = n1 - n2; break;
+    case "×":  result = n1 * n2; break;
+    case "÷":
+        if (Math.abs(n2) &lt; 0.0001) {
+            JOptionPane.showMessageDialog(frame, "除数不能为0！", "错误", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        result = n1 / n2;
+        break;
+}
+</code></pre></div>
+
+<h3>⭐⭐ 挑战3：GridLayout 网格布局计算器</h3>
+<table>
+  <tr><th>属性</th><th>内容</th></tr>
+  <tr><td>难度</td><td>⭐⭐ 中等（预计用时30min）</td></tr>
+  <tr><td>涉及知识点</td><td>GridLayout、JPanel、setLayout 嵌套布局</td></tr>
+  <tr><td>挑战要求</td><td>使用 GridLayout 创建一个4×4按钮网格的简单计算器界面</td></tr>
+</table>
+
+<div class="code-block-wrapper"><pre><code class="language-java">// 网格布局
+JPanel panel = new JPanel(new GridLayout(4, 4, 5, 5));
+String[] btnLabels = {
+    "7", "8", "9", "÷",
+    "4", "5", "6", "×",
+    "1", "2", "3", "-",
+    "0", ".", "=", "+"
+};
+for (String label : btnLabels) {
+    panel.add(new JButton(label));
+}
+frame.add(panel, BorderLayout.CENTER);
+</code></pre></div>
+</div>
+
+<!-- ===== CH9: 提交要求 ===== -->
+<div class="chapter" id="ch9">
+<h2>9. 📝 提交要求</h2>
+
+<h3>提交说明</h3>
+<p>按实训报告模板填写，提交至职教云。</p>
+<ul>
+  <li><strong>提交时间：</strong>当天 23:59 之前</li>
+  <li><strong>提交格式：</strong><code>学号_姓名_实训8.docx</code> 或 <code>学号_姓名_实训8.pdf</code></li>
+  <li><strong>提交内容：</strong>仅提交实训报告（Word / PDF），无需提交源文件</li>
+</ul>
+
+<h3>实训报告应包含以下内容</h3>
+<ol>
+  <li><strong>项目概述与需求分析</strong>——简要说明Swing图形界面入门的功能需求及GUI编程目标</li>
+  <li><strong>类设计与UML类图</strong>——展示 SwingDemo 的类结构及与 javax.swing、java.awt 标准库的关系</li>
+  <li><strong>核心代码片段</strong>——demoWindow()、demoButton()、demoCounter()、demoLogin()、demoCalculator() 方法代码</li>
+  <li><strong>运行结果验证</strong>——运行 SwingDemo main 方法的控制台窗口截图（至少展示3个功能窗口）</li>
+  <li><strong>界面截图验证</strong>——展示 F01~F05 共5个窗口的截图</li>
+  <li><strong>实训总结与心得体会</strong>——重点阐述对 JFrame、JButton、ActionListener、JTextField、JOptionPane 的理解</li>
+</ol>
+</div>
+
+</div> <!-- .container end -->
+
+<!-- ===== JavaScript ===== -->
+<script>
+// ===== Sidebar toggle =====
+function toggleToc() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('show');
+}
+
+// ===== 复制代码按钮 =====
+document.querySelectorAll('.code-block-wrapper').forEach(function(wrapper) {
+  var btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = '📋 复制代码';
+  wrapper.prepend(btn);
+  btn.addEventListener('click', function() {
+    var code = wrapper.querySelector('code');
+    var ta = document.createElement('textarea');
+    ta.value = code.textContent;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    btn.textContent = '✅ 已复制';
+    btn.classList.add('copied');
+    setTimeout(function() {
+      btn.textContent = '📋 复制代码';
+      btn.classList.remove('copied');
+    }, 2000);
+  });
+});
+
+// ===== Scrollspy =====
+document.addEventListener('scroll', function() {
+  var links = document.querySelectorAll('.sidebar a');
+  links.forEach(function(a) { a.classList.remove('active'); });
+  var current = '';
+  document.querySelectorAll('.chapter[id]').forEach(function(ch) {
+    var rect = ch.getBoundingClientRect();
+    if (rect.top <= 140) { current = ch.id; }
+  });
+  if (current) {
+    var activeLink = document.querySelector('.sidebar a[href="#' + current + '"]');
+    if (activeLink) activeLink.classList.add('active');
+  }
+});
+
+// ===== Mermaid 初始化 =====
+mermaid.initialize({
+  startOnLoad: false,
+  theme: 'base',
+  themeVariables: {
+    primaryColor: '#7c3aed',
+    primaryTextColor: '#1e293b',
+    primaryBorderColor: '#5b21b6',
+    lineColor: '#64748b',
+    secondaryColor: '#f1f5f9',
+    tertiaryColor: '#f8fafc'
+  },
+  flowchart: { useMaxWidth: false, htmlLabels: true },
+  classDiagram: { useMaxWidth: false }
+});
+
+mermaid.run({ nodes: document.querySelectorAll('.mermaid') }).then(function() {
+  document.querySelectorAll('.mermaid svg').forEach(function(svg, idx) {
+    var container = svg.closest('.mermaid-container');
+    if (container) container.style.minHeight = '300px';
+    if (svg.getAttribute('viewBox')) {
+      svg.setAttribute('data-original-viewbox', svg.getAttribute('viewBox'));
+    }
+    svg.style.overflow = 'visible';
+    var pristineClone = svg.cloneNode(true);
+    container._pristineSvg = pristineClone;
+    try {
+      svgPanZoom(svg, {
+        zoomEnabled: true, controlIconsEnabled: false,
+        fit: true, center: true, minZoom: 0.3, maxZoom: 5,
+        preventMouseEventsDefault: false
+      });
+      svg.style.overflow = 'visible';
+    } catch(e) { console.warn('svg-pan-zoom #' + idx, e.message); }
+  });
+}).catch(function(err) { console.warn('Mermaid:', err); });
+</script>
+
+<!-- ===== Mermaid 全屏叠加层 ===== -->
+<div id="mermaid-overlay" class="mermaid-overlay">
+  <div class="overlay-content">
+    <button class="overlay-close" title="关闭 (ESC)">✕</button>
+    <div class="overlay-svg-wrap"></div>
+  </div>
+</div>
+
+<script>
+// ===== highlight.js 高亮 =====
+(function() {
+  document.addEventListener('DOMContentLoaded', function() {
+    var codeBlocks = document.querySelectorAll('pre code');
+    for (var i = 0; i < codeBlocks.length; i++) {
+      var cb = codeBlocks[i];
+      hljs.highlightElement(cb);
+    }
+    // 自动注入语言标签到代码画布标题栏
+    document.querySelectorAll('pre code[class*="language-"]').forEach(function(code) {
+      var m = code.className.match(/language-(\w+)/);
+      if (m) {
+        var tag = document.createElement('span');
+        tag.className = 'lang-tag';
+        tag.textContent = m[1];
+        code.closest('pre').insertBefore(tag, code);
+      }
+    });
+  });
+})();
+
+// ===== 代码悬停解析（高亮关键字悬浮提示） =====
+(function() {
+  var kwMap = {
+    'public':    '访问修饰符：所有类均可访问',
+    'private':   '访问修饰符：仅当前类内部可访问',
+    'static':    '静态修饰符：属于类而非实例，无需创建对象即可调用',
+    'final':     '不可变修饰符：变量只读 / 类不可继承 / 方法不可重写',
+    'void':      '返回类型：方法不返回任何值',
+    'boolean':   '布尔类型：值只有 true 和 false',
+    'int':       '整数类型，32 位有符号，范围 -2³¹ ~ 2³¹-1',
+    'long':      '长整数类型，64 位有符号，字面量后加 L',
+    'String':    '字符串类型（java.lang.String），不可变对象',
+    'new':       '关键字：创建对象实例，调用构造方法',
+    'return':    '返回语句：结束方法并将值返回给调用者',
+    'if':        '条件分支：if (条件) { ... } 条件为 true 时执行',
+    'else':      '条件分支：与 if 配合，条件为 false 时执行',
+    'for':       '循环语句：for (初始化; 条件; 步进) { ... }',
+    'while':     '循环语句：while (条件) { ... } 条件为 true 时反复执行',
+    'try':       '异常尝试：try { 可能抛异常的代码 } catch (异常类型 e) { 处理 }',
+    'catch':     '异常捕获：catch 块定义如何处理特定类型的异常',
+    'class':     '类定义关键字：class 类名 { ... } 定义对象的模板',
+    'extends':   '继承关键字：子类 extends 父类 { ... }',
+    'implements':'实现接口：类 implements 接口名 { ... }',
+    'import':    '导入语句：import 包名.类名; 引入外部类',
+    'package':   '包声明：文件第一行，声明该类属于哪个包',
+    'null':      '空引用：表示对象引用不指向任何内存地址',
+    'true':      '布尔字面量：表示真值',
+    'false':     '布尔字面量：表示假值',
+    'this':      '当前对象引用：在实例方法中引用调用该方法的对象',
+    'JFrame':    'javax.swing.JFrame：Swing最顶层窗口容器，代表桌面应用程序窗口',
+    'JLabel':    'javax.swing.JLabel：用于显示不可编辑文本或图标的Swing组件',
+    'JButton':   'javax.swing.JButton：可点击的按钮，支持ActionListener事件监听',
+    'JTextField':'javax.swing.JTextField：单行文本输入框，接收用户键盘输入',
+    'JPasswordField':'javax.swing.JPasswordField：密码输入框，输入内容被隐藏（圆点/星号）',
+    'JOptionPane':'javax.swing.JOptionPane：标准弹窗工具类，消息/警告/错误/确认对话框',
+    'FlowLayout':'java.awt.FlowLayout：最简布局管理器，组件从左到右流式排列',
+    'ActionListener':'java.awt.event.ActionListener：动作事件监听接口，处理按钮点击等事件',
+    'ActionEvent':'java.awt.event.ActionEvent：动作事件对象，包含事件源信息',
+    'Color':     'java.awt.Color：颜色类，RGB值定义颜色',
+    'Font':      'java.awt.Font：字体类，定义文本的字体/样式/字号',
+    'Dimension': 'java.awt.Dimension：尺寸类，封装宽度和高度',
+    'SwingUtilities':'javax.swing.SwingUtilities：Swing工具类，invokeLater提交任务到EDT',
+    'NumberFormatException':'运行时异常：字符串无法解析为数字时抛出',
+    'Exception': '所有受检异常的基类，必须处理（try-catch 或 throws）',
+    'RuntimeException':'运行时异常基类，不强制处理',
+    'System':    'java.lang.System：系统类，提供标准 输入/输出/错误流',
+    'main':      'Java 程序入口：public static void main(String[] args)',
+    'args':      '命令行参数数组：java MyClass arg1 arg2 ...'
+  };
+
+  var TIP;
+
+  document.addEventListener('DOMContentLoaded', function() {
+    TIP = document.getElementById('code-hover-tip');
+    if (!TIP) return;
+    var codeSpans = document.querySelectorAll('pre code[class*="language-"] .hljs-keyword, pre code[class*="language-"] .hljs-type, pre code[class*="language-"] .hljs-built_in');
+    for (var i = 0; i < codeSpans.length; i++) {
+      (function(span) {
+        var text = span.textContent.trim();
+        var desc = kwMap[text];
+        if (desc) {
+          span.classList.add('hljs-kw-hover');
+          span.addEventListener('mouseenter', function(e) {
+            TIP.innerHTML = '<span class="tip-kw">' + text + '</span> ' + desc;
+            TIP.style.display = 'block';
+            positionTip(e);
+          });
+          span.addEventListener('mousemove', function(e) {
+            positionTip(e);
+          });
+          span.addEventListener('mouseleave', function() {
+            TIP.style.display = 'none';
+          });
+        }
+      })(codeSpans[i]);
+    }
+  });
+
+  function positionTip(e) {
+    var x = e.clientX + 16;
+    var y = e.clientY + 16;
+    var w = parseInt(TIP.style.minWidth) || 200;
+    var h = parseInt(TIP.style.minHeight) || 60;
+    var pw = TIP.offsetWidth || 260;
+    var ph = TIP.offsetHeight || 80;
+    if (x + pw > window.innerWidth - 10) x = e.clientX - pw - 16;
+    if (y + ph > window.innerHeight - 10) y = e.clientY - ph - 16;
+    TIP.style.left = x + 'px';
+    TIP.style.top = y + 'px';
+  }
+})();
+
+// ===== Mermaid 全屏 =====
+(function() {
+  var overlay = document.getElementById('mermaid-overlay');
+  if (!overlay) return;
+  window.maximizeMermaid = function(btn) {
+    var container = btn.closest('.mermaid-container');
+    if (!container) return;
+    var srcSvg = container._pristineSvg || container.querySelector('svg');
+    if (!srcSvg) return;
+    var clone = srcSvg.cloneNode(true);
+    var vp = clone.querySelector('.svg-pan-zoom_viewport');
+    if (vp && vp.parentNode === clone) {
+      while (vp.firstChild) clone.insertBefore(vp.firstChild, vp);
+      clone.removeChild(vp);
+    }
+    clone.removeAttribute('width');
+    clone.removeAttribute('height');
+    clone.removeAttribute('style');
+    clone.removeAttribute('data-original-viewbox');
+    clone.style.overflow = 'visible';
+    if (!clone.getAttribute('viewBox')) {
+      var origVb = clone.getAttribute('data-original-viewbox');
+      if (origVb) clone.setAttribute('viewBox', origVb);
+    }
+    var wrap = overlay.querySelector('.overlay-svg-wrap');
+    if (wrap) {
+      wrap.innerHTML = '';
+      wrap.appendChild(clone);
+    }
+    overlay.classList.add('show');
+    document.body.style.overflow = 'hidden';
+    setTimeout(function() {
+      try {
+        var instance = svgPanZoom(clone, {
+          zoomEnabled: true, controlIconsEnabled: false,
+          fit: true, center: true, minZoom: 0.3, maxZoom: 8,
+          preventMouseEventsDefault: false
+        });
+        overlay._instance = instance;
+      } catch(e) { console.warn('overlay svg-pan-zoom:', e.message); }
+    }, 100);
+  };
+  function closeOverlay() {
+    if (!overlay.classList.contains('show')) return;
+    overlay.classList.remove('show');
+    document.body.style.overflow = '';
+    if (overlay._instance) { overlay._instance.destroy(); overlay._instance = null; }
+    var wrap = overlay.querySelector('.overlay-svg-wrap');
+    if (wrap) wrap.innerHTML = '';
+  }
+  overlay.querySelector('.overlay-close').addEventListener('click', closeOverlay);
+  overlay.addEventListener('click', function(e) {
+    if (e.target === overlay) closeOverlay();
+  });
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closeOverlay();
+  });
+})();
+</script>
+
+<!-- ===== 代码悬停解析浮层 ===== -->
+<div id="code-hover-tip"></div>
+
+</body>
+</html>

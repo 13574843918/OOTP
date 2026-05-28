@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>实训1：自助借阅系统 —— 课堂讲解PPT</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100vh;overflow:hidden;background:#000}
+body{font-family:'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif;display:flex;flex-direction:column;align-items:center;background:#000}
+
+/* ===== 幻灯片（固定上部区域） ===== */
+.slides{width:100%;flex:1;display:flex;align-items:center;justify-content:center;position:relative;min-height:0}
+.slide{position:absolute;width:100%;height:100%;display:none;padding:18px 44px 20px;background:linear-gradient(160deg,#14142a 0%,#0a0a1e 50%,#0f0a22 100%);color:#e0e0ee;overflow:hidden}
+.slide.active{display:flex;flex-direction:column;z-index:5}
+
+/* ===== 光晕 ===== */
+.slide::before{content:'';position:absolute;width:500px;height:500px;background:radial-gradient(circle,rgba(124,58,237,.07) 0%,transparent 60%);top:-20%;right:-10%;pointer-events:none;animation:g1 12s ease-in-out infinite alternate}
+.slide::after{content:'';position:absolute;width:400px;height:400px;background:radial-gradient(circle,rgba(59,130,246,.05) 0%,transparent 60%);bottom:-25%;left:-8%;pointer-events:none;animation:g2 15s ease-in-out infinite alternate}
+@keyframes g1{0%{transform:translate(0,0)scale(1);opacity:.6}50%{transform:translate(-30px,20px)scale(1.1);opacity:.8}100%{transform:translate(20px,-20px)scale(.95);opacity:.5}}
+@keyframes g2{0%{transform:translate(0,0)scale(1);opacity:.5}50%{transform:translate(25px,-15px)scale(1.15);opacity:.7}100%{transform:translate(-20px,10px)scale(.9);opacity:.4}}
+
+/* ===== 粒子 ===== */
+.particles{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.p{position:absolute;border-radius:50%;background:rgba(124,58,237,.1);animation:fp linear infinite}
+.p:nth-child(1){width:4px;height:4px;left:10%;top:20%;animation-duration:18s}
+.p:nth-child(2){width:6px;height:6px;left:30%;top:60%;animation-duration:22s;animation-delay:2s;background:rgba(59,130,246,.08)}
+.p:nth-child(3){width:3px;height:3px;left:55%;top:30%;animation-duration:16s;animation-delay:4s}
+.p:nth-child(4){width:5px;height:5px;left:75%;top:70%;animation-duration:20s;animation-delay:1s;background:rgba(167,139,250,.07)}
+.p:nth-child(5){width:4px;height:4px;left:85%;top:15%;animation-duration:24s;animation-delay:3s}
+.p:nth-child(6){width:7px;height:7px;left:20%;top:85%;animation-duration:19s;animation-delay:5s;background:rgba(59,130,246,.06)}
+.p:nth-child(7){width:3px;height:3px;left:65%;top:10%;animation-duration:21s;animation-delay:6s}
+.p:nth-child(8){width:5px;height:5px;left:45%;top:45%;animation-duration:17s;animation-delay:2.5s;background:rgba(167,139,250,.07)}
+@keyframes fp{0%{transform:translateY(0)translateX(0);opacity:.3}25%{transform:translateY(-30px)translateX(15px);opacity:.6}50%{transform:translateY(-15px)translateX(-8px);opacity:.4}75%{transform:translateY(-40px)translateX(12px);opacity:.7}100%{transform:translateY(0)translateX(0);opacity:.3}}
+
+/* ===== 标题栏 ===== */
+.slide-header{display:flex;align-items:center;gap:10px;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid rgba(124,58,237,.18);flex-shrink:0;position:relative;z-index:1}
+.slide-num{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;background:linear-gradient(135deg,#7c3aed,#a78bfa);color:#fff;border-radius:50%;font-size:11px;font-weight:700;box-shadow:0 0 8px rgba(124,58,237,.25)}
+.slide-title{font-size:18px;font-weight:700;color:#eeeef8;letter-spacing:.3px}
+.slide-subtitle{font-size:10px;color:rgba(255,255,255,.25);margin-left:auto}
+
+/* ===== 主体 ===== */
+.slide-body{flex:1;font-size:14px;line-height:1.5;color:#c8c8dc;position:relative;z-index:1;display:flex;flex-direction:column;justify-content:center;overflow-y:auto}
+.slide-body h3{font-size:15px;color:#ddddf8;margin:2px 0 3px;border-left:3px solid #7c3aed;padding-left:10px}
+.slide-body h4{font-size:14px;color:#c8c8ee;margin:3px 0 2px}
+.slide-body p{margin:2px 0}
+.slide-body ul{padding-left:20px;margin:2px 0}
+.slide-body li{margin:1px 0;line-height:1.5}
+.slide-body li::marker{color:#a78bfa}
+.slide-body code{background:rgba(124,58,237,.1);padding:1px 4px;border-radius:3px;font-size:12px;color:#c8b8ff;font-family:'Cascadia Code','Consolas',monospace}
+
+/* ===== 表格 ===== */
+.slide-body table{width:100%;border-collapse:separate;border-spacing:0;margin:3px 0;font-size:12px;border-radius:6px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.slide-body th,.slide-body td{border:1px solid rgba(255,255,255,.05);padding:2px 7px;text-align:left}
+.slide-body th{background:linear-gradient(135deg,rgba(124,58,237,.22),rgba(99,102,241,.12));font-weight:600;color:#d8d8f0;font-size:11px}
+.slide-body td{background:rgba(255,255,255,.02);color:#c8c8dc}
+.slide-body tr:nth-child(even) td{background:rgba(255,255,255,.01)}
+
+/* ===== 代码块 ===== */
+.code-block{background:#08081a;color:#e2e8f0;padding:5px 10px;border-radius:7px;font-size:11px;line-height:1.35;font-family:'Cascadia Code','Fira Code','Consolas',monospace;overflow-x:auto;margin:2px 0;border:1px solid rgba(124,58,237,.1);box-shadow:inset 0 0 12px rgba(0,0,0,.25)}
+.code-block.c{font-size:10px;line-height:1.25;padding:4px 8px}
+
+/* ===== 底部 ===== */
+.slide-footer{height:28px;display:flex;align-items:center;justify-content:space-between;margin-top:5px;padding-top:4px;border-top:1px solid rgba(255,255,255,.03);flex-shrink:0;z-index:2;position:relative}
+.page-indicator{font-size:10px;color:rgba(255,255,255,.18);font-family:'Cascadia Code',monospace}
+.footer-nav{display:flex;gap:5px}
+.footer-nav button{padding:2px 12px;border:1px solid rgba(124,58,237,.2);background:rgba(124,58,237,.06);border-radius:4px;cursor:pointer;font-size:10px;color:#c0c0e0;transition:all .15s}
+.footer-nav button:hover{background:rgba(124,58,237,.2);border-color:#7c3aed;color:#fff;box-shadow:0 0 10px rgba(124,58,237,.15)}
+.footer-nav button:disabled{opacity:.2;cursor:not-allowed}
+.footer-nav button:disabled:hover{background:rgba(124,58,237,.06);color:#c0c0e0;border-color:rgba(124,58,237,.2);box-shadow:none}
+
+/* ===== 封面 ===== */
+.slide-cover{justify-content:center;align-items:center;text-align:center;background:linear-gradient(135deg,#0d0d30 0%,#1a1045 40%,#0a0a20 100%)}
+.slide-cover::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 20% 50%,rgba(124,58,237,.1) 0%,transparent 50%),radial-gradient(ellipse at 80% 50%,rgba(59,130,246,.06) 0%,transparent 50%);animation:cb 8s ease-in-out infinite alternate}
+@keyframes cb{0%{opacity:.6;transform:scale(1)}100%{opacity:1;transform:scale(1.02)}}
+.slide-cover .slide-title{font-size:34px;color:#fff;margin-bottom:4px;position:relative;z-index:1;text-shadow:0 0 30px rgba(124,58,237,.2);animation:ft 6s ease-in-out infinite}
+@keyframes ft{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.slide-cover .slide-sub{font-size:15px;color:rgba(255,255,255,.5);position:relative;z-index:1;margin-bottom:12px}
+.slide-cover .slide-meta{font-size:11px;color:rgba(255,255,255,.28);position:relative;z-index:1}
+.slide-cover .slide-meta span{margin:0 8px}
+.slide-cover .cover-badge{display:inline-block;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);padding:3px 12px;border-radius:12px;font-size:10px;color:rgba(255,255,255,.3);margin-bottom:12px;position:relative;z-index:1}
+.slide-cover .slide-tagline{margin-top:14px;font-size:14px;color:rgba(255,255,255,.35);position:relative;z-index:1;font-style:italic}
+.slide-cover .slide-tagline::before{content:'" ';color:rgba(124,58,237,.4)}
+.slide-cover .slide-tagline::after{content:' "';color:rgba(124,58,237,.4)}
+
+/* ===== 图解说明文字 ===== */
+.desc-box{
+  background:rgba(255,255,255,.015);border:1px solid rgba(255,255,255,.04);
+  border-radius:6px;padding:5px 10px;margin:2px 0;
+  font-size:11px;line-height:1.4;color:rgba(255,255,255,.5);
+}
+.desc-box strong{color:rgba(255,255,255,.7)}
+
+/* ===== 高亮框 ===== */
+.highlight-box{background:linear-gradient(135deg,rgba(22,163,74,.06),rgba(22,163,74,.01));border-left:3px solid #22c55e;padding:4px 10px;border-radius:0 5px 5px 0;margin:2px 0;font-size:13px;color:#a8d8b8}
+.warn-box{background:linear-gradient(135deg,rgba(202,138,4,.06),rgba(202,138,4,.01));border-left:3px solid #eab308;padding:4px 10px;border-radius:0 5px 5px 0;margin:2px 0;font-size:13px;color:#d8c890}
+.tip-box{background:linear-gradient(135deg,rgba(59,130,246,.06),rgba(59,130,246,.01));border-left:3px solid #3b82f6;padding:4px 10px;border-radius:0 5px 5px 0;margin:2px 0;font-size:13px;color:#90b8d8}
+
+/* ===== 两栏 ===== */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:2px 0}
+.two-col .col{background:rgba(255,255,255,.015);border:1px solid rgba(255,255,255,.04);border-radius:7px;padding:8px;transition:border-color .3s,transform .3s}
+.two-col .col:hover{border-color:rgba(124,58,237,.18);transform:translateY(-1px)}
+.two-col .col h4{margin:0 0 3px;font-size:13px;color:#d8d8f0;display:flex;align-items:center;gap:5px}
+.two-col .col ul{font-size:12px;padding-left:16px;margin:0}
+.two-col .col li{margin:1px 0}
+
+/* ===== 分步 ===== */
+.steps{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:2px 0}
+.steps li{counter-increment:step;padding:4px 7px 4px 24px;position:relative;background:rgba(255,255,255,.01);border:1px solid rgba(255,255,255,.03);border-radius:4px;margin:0;font-size:11px;line-height:1.3}
+.steps li::before{content:counter(step);position:absolute;left:-6px;top:50%;transform:translateY(-50%);width:18px;height:18px;background:linear-gradient(135deg,#7c3aed,#a78bfa);color:#fff;border-radius:50%;font-size:9px;text-align:center;line-height:18px;font-weight:700;box-shadow:0 0 5px rgba(124,58,237,.18)}
+.steps li strong{color:#d8d8f0;font-size:11px}
+
+/* ===== 标签 ===== */
+.tag{display:inline-block;padding:1px 6px;border-radius:7px;font-size:9px;font-weight:600}
+.tag-red{background:rgba(239,68,68,.16);color:#fca5a5}
+.tag-yellow{background:rgba(234,179,8,.13);color:#fde68a}
+.tag-green{background:rgba(34,197,94,.13);color:#86efac}
+.tag-blue{background:rgba(59,130,246,.13);color:#93c5fd}
+
+/* ===== 入场 ===== */
+@keyframes fu{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.slide.active .slide-body>*{animation:fu .25s ease-out forwards;opacity:0}
+.slide.active .slide-body>:nth-child(1){animation-delay:.02s}
+.slide.active .slide-body>:nth-child(2){animation-delay:.04s}
+.slide.active .slide-body>:nth-child(3){animation-delay:.06s}
+.slide.active .slide-body>:nth-child(4){animation-delay:.08s}
+.slide.active .slide-body>:nth-child(5){animation-delay:.10s}
+
+/* ===== 进度条 ===== */
+.progress-bar{position:absolute;top:0;left:0;height:2px;background:linear-gradient(90deg,#667eea,#764ba2,#a78bfa);transition:width .25s ease;z-index:10}
+
+/* ===================================================== */
+/*                  可视化图表面板                         */
+/* ===================================================== */
+
+/* --- 功能树（大尺寸）--- */
+.d-tree{display:flex;flex-direction:column;align-items:center;gap:10px;padding:8px 0}
+.d-tree .root{padding:10px 36px;background:linear-gradient(135deg,#7c3aed,#a78bfa);border-radius:10px;color:#fff;font-size:22px;font-weight:700;box-shadow:0 0 24px rgba(124,58,237,.35);letter-spacing:1px;position:relative}
+.d-tree .root::after{content:'▼';position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);color:rgba(124,58,237,.3);font-size:12px}
+.d-tree .branches{display:flex;gap:10px;position:relative;padding-top:16px;width:100%}
+.d-tree .branches::before{content:'';position:absolute;top:0;left:4%;right:4%;height:3px;background:linear-gradient(90deg,transparent,rgba(124,58,237,.3),transparent);border-radius:2px}
+.d-tree .branch{display:flex;flex-direction:column;align-items:center;gap:5px;position:relative;flex:1}
+.d-tree .branch::before{content:'';position:absolute;top:-16px;width:2px;height:16px;background:rgba(124,58,237,.2)}
+.d-tree .node{padding:8px 10px;border-radius:8px;font-size:15px;text-align:center;line-height:1.4;width:100%;border:2px solid rgba(255,255,255,.06);background:rgba(255,255,255,.02);transition:all .2s;cursor:default}
+.d-tree .node:hover{transform:translateY(-2px) scale(1.04);box-shadow:0 4px 16px rgba(0,0,0,.15)}
+.d-tree .node .fn{font-weight:700;display:block;font-size:16px}
+.d-tree .node .fp{font-size:11px;color:rgba(255,255,255,.45);margin-top:2px}
+.d-tree .node.rd{border-color:rgba(239,68,68,.3);background:rgba(239,68,68,.05)}
+.d-tree .node.rd .fc{color:#fca5a5}
+.d-tree .node.yw{border-color:rgba(234,179,8,.25);background:rgba(234,179,8,.04)}
+.d-tree .node.yw .fc{color:#fde68a}
+.d-tree .node.gr{border-color:rgba(34,197,94,.22);background:rgba(34,197,94,.04)}
+.d-tree .node.gr .fc{color:#86efac}
+
+/* --- 三层架构图（宽敞大气 + 细节可读）--- */
+.d-layers{display:flex;align-items:stretch;gap:0;padding:8px 0;flex:1;min-height:0}
+.d-layers .l-arrow{display:flex;align-items:center;color:rgba(255,255,255,.2);font-size:32px;padding:0 6px}
+.d-layers .layer{flex:1;display:flex;flex-direction:column;border-radius:10px;overflow:hidden;border:1.5px solid rgba(255,255,255,.07);box-shadow:0 4px 12px rgba(0,0,0,.12);transition:all .2s}
+.d-layers .layer:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.18)}
+.d-layers .layer .l-head{padding:10px 12px 6px;font-size:17px;font-weight:700;text-align:center;letter-spacing:.5px}
+.d-layers .layer .l-desc{padding:2px 14px 8px;font-size:12px;text-align:center;color:rgba(255,255,255,.4);border-bottom:1px solid rgba(255,255,255,.05);line-height:1.4;font-weight:500}
+.d-layers .layer .l-body{flex:1;padding:8px 14px;font-size:12px;line-height:1.7;color:rgba(255,255,255,.6);display:flex;flex-direction:column;justify-content:center}
+.d-layers .layer .l-body b{color:#e0e0f0}
+.d-layers .layer .l-body .l-note{font-size:10px;color:rgba(255,255,255,.25);margin-top:2px;padding-top:6px;border-top:1px solid rgba(255,255,255,.03)}
+.d-layers .layer.l1 .l-head{background:linear-gradient(135deg,rgba(239,68,68,.25),rgba(239,68,68,.1));color:#fca5a5}
+.d-layers .layer.l1{border-color:rgba(239,68,68,.15);background:rgba(239,68,68,.02)}
+.d-layers .layer.l2 .l-head{background:linear-gradient(135deg,rgba(59,130,246,.25),rgba(59,130,246,.1));color:#93c5fd}
+.d-layers .layer.l2{border-color:rgba(59,130,246,.15);background:rgba(59,130,246,.02)}
+.d-layers .layer.l3 .l-head{background:linear-gradient(135deg,rgba(34,197,94,.25),rgba(34,197,94,.1));color:#86efac}
+.d-layers .layer.l3{border-color:rgba(34,197,94,.15);background:rgba(34,197,94,.02)}
+.d-layers .layer.l4 .l-head{background:linear-gradient(135deg,rgba(234,179,8,.2),rgba(234,179,8,.08));color:#fde68a}
+.d-layers .layer.l4{border-color:rgba(234,179,8,.12);background:rgba(234,179,8,.015)}
+
+/* --- UML 类图 --- */
+.d-uml{display:flex;align-items:center;justify-content:center;gap:6px;padding:3px 0;flex:1}
+.d-uml .u-box{width:220px;border-radius:8px;overflow:hidden;border:2px solid rgba(255,255,255,.12);background:rgba(10,10,30,.6);flex-shrink:0}
+.d-uml .u-box .u-name{padding:4px 8px;font-size:12px;font-weight:700;text-align:center;border-bottom:2px solid rgba(255,255,255,.12);background:rgba(124,58,237,.12);color:#e0d0ff}
+.d-uml .u-box .u-sec{padding:3px 8px;font-size:9px;font-family:'Cascadia Code','Consolas',monospace;line-height:1.4;border-bottom:1px solid rgba(255,255,255,.06);color:rgba(255,255,255,.55)}
+.d-uml .u-box .u-sec:last-child{border-bottom:none}
+.d-uml .u-box .u-sec.u-fields{color:#fca5a5}
+.d-uml .u-box .u-sec.u-methods{color:#93c5fd}
+.d-uml .u-box.u-k{border-color:rgba(239,68,68,.25)}
+.d-uml .u-box.u-k .u-name{background:rgba(239,68,68,.12);color:#fca5a5}
+.d-uml .u-box.u-l{border-color:rgba(59,130,246,.25)}
+.d-uml .u-box.u-l .u-name{background:rgba(59,130,246,.12);color:#93c5fd}
+.d-uml .u-box.u-t{border-color:rgba(34,197,94,.25)}
+.d-uml .u-box.u-t .u-name{background:rgba(34,197,94,.12);color:#86efac}
+.d-uml .u-arrow{display:flex;flex-direction:column;align-items:center;color:rgba(255,255,255,.35);font-size:18px;line-height:1}
+.d-uml .u-arrow .u-label{font-size:9px;color:rgba(255,255,255,.25)}
+.d-uml .u-arrow .u-rel{font-size:7px;color:rgba(255,255,255,.2)}
+
+/* ===== 代码块语法高亮 ===== */
+.code-block{background:#08081a;border-radius:7px;font-size:11px;line-height:1.35;font-family:'Cascadia Code','Fira Code','Consolas',monospace;overflow-x:auto;margin:2px 0;border:1px solid rgba(124,58,237,.1);box-shadow:inset 0 0 12px rgba(0,0,0,.25);counter-reset:ln}
+.code-block .cl{display:flex;counter-increment:ln;padding:0;transition:background .12s}
+.code-block .cl:hover{background:rgba(124,58,237,.04)}
+.code-block .cl::before{content:counter(ln);width:34px;text-align:right;padding:0 8px 0 0;color:rgba(255,255,255,.12);font-size:10px;user-select:none;flex-shrink:0}
+.code-block .lc{white-space:pre-wrap;padding:0 8px 0 0;flex:1}
+.code-block .kw{color:#c084fc;font-weight:600}
+.code-block .tp{color:#67e8f9}
+.code-block .str{color:#86efac}
+.code-block .num{color:#fde68a}
+.code-block .cm{color:rgba(255,255,255,.25);font-style:italic}
+.code-block .fn{color:#fca5a5}
+.code-block .op{color:rgba(255,255,255,.35)}
+
+/* ===== 悬浮语法解析弹窗 ===== */
+.syn-tip{position:relative;cursor:help;border-bottom:1px dashed rgba(167,139,250,.25);transition:all .15s}
+.syn-tip:hover{border-color:#a78bfa;color:#fff}
+.syn-tip::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%) translateY(2px);background:linear-gradient(135deg,#1e1b4b,#2e1065);color:#e0e0f0;font-size:11px;font-weight:400;padding:5px 10px;border-radius:6px;white-space:nowrap;border:1px solid rgba(124,58,237,.2);box-shadow:0 4px 16px rgba(0,0,0,.3);pointer-events:none;opacity:0;transition:all .15s;z-index:100;font-family:'Segoe UI','PingFang SC',sans-serif;line-height:1.3}
+.syn-tip:hover::after{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ===== 响应式 ===== */
+@media(max-width:900px){
+  .slide{padding:12px 16px 14px;height:82vh}
+  .slide-title{font-size:15px}
+  .slide-cover .slide-title{font-size:22px}
+  .slide-cover .slide-sub{font-size:12px}
+  .slide-body{font-size:13px}
+  .d-uml{flex-direction:column;gap:4px}
+  .d-uml .u-box{width:90%}
+  .d-uml .u-arrow{flex-direction:row;font-size:14px}
+  .d-layers{flex-direction:column;gap:3px}
+  .d-layers .l-arrow{transform:rotate(90deg);padding:0}
+  .d-tree .branches{flex-wrap:wrap}
+  .two-col,.steps{grid-template-columns:1fr}
+}/* ===== 字幕区域（幻灯片下方） ===== */
+.subtitle-area {
+  width: 100%; max-width: 100vw;
+  background: linear-gradient(180deg, #0a0a1e 0%, #050510 100%);
+  border-top: 1px solid rgba(124,58,237,.12);
+  padding: 18px 30px 28px;
+  flex-shrink: 0;
+  text-align: center;
+  min-height: 80px;
+  position: relative;
+  z-index: 2;
+}
+.subtitle-area .sub-text {
+  font-size: 24px; font-weight: 500; line-height: 1.7;
+  color: #e0e0f0; text-shadow: 0 0 20px rgba(124,58,237,.15);
+  min-height: 2.2em;
+  font-family: 'PingFang SC','Microsoft YaHei',system-ui,sans-serif;
+  transition: opacity 0.15s;
+}
+.subtitle-area .sub-text .t-line {
+  display: block; opacity: 0; transform: translateY(6px);
+  animation: subIn 0.2s ease forwards;
+}
+.subtitle-area .sub-text .t-line + .t-line { margin-top: 2px; }
+@keyframes subIn {
+  to { opacity: 1; transform: translateY(0); }
+}
+.subtitle-area .sub-placeholder {
+  color: rgba(255,255,255,.15); font-weight: 400;
+}
+
+/* ===== 底部音频控制栏（固定） ===== */
+.audio-bar {
+  width: 100%; flex-shrink: 0;
+  background: linear-gradient(0deg, #0f0f1a 0%, #1a1a2e 100%);
+  border-top: 1px solid rgba(124,58,237,.15);
+  padding: 8px 30px 8px;
+  z-index: 100;
+  display: flex; align-items: center; gap: 14px;
+  position: relative;
+}
+.audio-bar .btn {
+  background: #2a2a44; color: #c8c8ee; border: none;
+  width: 36px; height: 36px; border-radius: 50%;
+  cursor: pointer; font-size: 14px;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s; flex-shrink: 0;
+}
+.audio-bar .btn:hover { background: #3b3b66; transform: scale(1.06); }
+.audio-bar .btn:active { transform: scale(0.94); }
+.audio-bar .btn.play { background: linear-gradient(135deg,#7c3aed,#a78bfa); color: #fff; }
+.audio-bar .btn.play:hover { background: linear-gradient(135deg,#6d28d9,#8b5cf6); }
+.audio-bar .progress-wrap {
+  flex: 1; height: 5px; background: #1e1e38; border-radius: 3px;
+  cursor: pointer; position: relative; min-width: 60px;
+}
+.audio-bar .progress-wrap:hover { height: 7px; }
+.audio-bar .progress-bar {
+  height: 100%; background: linear-gradient(90deg, #7c3aed, #a78bfa);
+  border-radius: 3px; width: 0%; transition: width 0.05s;
+}
+.audio-bar .time-display {
+  font-size: 12px; color: #94a3b8; font-variant-numeric: tabular-nums;
+  white-space: nowrap; min-width: 70px;
+}
+.audio-bar .speed-badge {
+  background: rgba(124,58,237,.15); color: #a78bfa;
+  font-size: 11px; font-weight: 600; padding: 2px 8px;
+  border-radius: 6px; border: 1px solid rgba(124,58,237,.2);
+  white-space: nowrap; cursor: pointer; transition: all 0.15s;
+  user-select: none;
+}
+.audio-bar .speed-badge:hover {
+  background: rgba(124,58,237,.25); border-color: #7c3aed;
+}
+
+@media(max-width:900px){
+  .subtitle-area { padding: 12px 16px 20px; min-height: 60px; }
+  .subtitle-area .sub-text { font-size: 18px; }
+  .audio-bar { padding: 6px 12px; gap: 8px; }
+  .audio-bar .btn { width: 30px; height: 30px; font-size: 12px; }
+  .audio-bar .time-display { font-size: 10px; min-width: 50px; }
+}
+
+</style>
+</head>
+<body>
+<div class="slides" id="slides"></div>
+
+<!-- ===== 字幕区域 ===== -->
+<div class="subtitle-area" id="subtitleArea">
+  <div class="sub-text" id="subtitleText">
+    <span class="sub-placeholder">▶ 点击播放按钮开始</span>
+  </div>
+</div>
+
+<!-- ===== 音频控制栏 ===== -->
+<div class="audio-bar" id="audioBar">
+  <button class="btn play" id="playBtn" onclick="toggleAudio()">▶</button>
+  <div class="progress-wrap" id="audioProgressWrap" onclick="seekAudio(event)">
+    <div class="progress-bar" id="audioProgressBar"></div>
+  </div>
+  <span class="time-display" id="audioTimeDisplay">00:00 / 01:15</span>
+  <span class="speed-badge" id="speedBadge" onclick="cycleSpeed()" title="点击切换语速">1.2x</span>
+</div>
+
+<audio id="audioPlayer" preload="auto" style="display:none"></audio>
+
+<script>
+const slides = [
+  // 1 — 封面
+  {
+    title: '📚 实训1：自助借阅系统', subtitle: '长沙高校自助借阅终端 · 核心服务模块原型开发',
+    meta: '<span>⏱ 180分钟</span><span>🎓 Java SE</span><span>📅 2026 · 智慧校园</span>',
+    tagline: '用代码为图书馆打造新一代自助借阅终端', badge: '面向对象编程 · 第1次实训', type: 'cover'
+  },
+
+  // 2 — 课程目标
+  {
+    title: '🎯 本次课程目标', items: [
+      '<b>掌握类与对象</b> — 独立设计数据类Book，理解对象创建与内存分布',
+      '<b>理解封装思想</b> — <code>private</code> + getter/setter 保护数据安全',
+      '<b>构造方法重载</b> — 写出无参/有参构造，理解 <code>this</code> 用法',
+      '<b>对象数组管理</b> — <code>Book[]</code> 存储 + <code>count</code> 遍历控制',
+      '<b>控制台交互</b> — Scanner 读取 + try-catch 异常处理',
+      '<b>三层架构思维</b> — 数据层 / 业务层 / 表现层 职责分离',
+      '<b>工程化流程</b> — 需求→设计→编码→测试→交付 完整SDLC'
+    ]
+  },
+
+  // 3 — 项目背景（详细）
+  {
+    title: '📖 项目背景 · 智慧校园图书馆升级', content: [
+      {type:'p', value:'2026年底，"智慧校园"建设在长沙高校全面铺开。图书馆作为校园核心场景，首批启动数字化转型——自助借阅终端（约50台）硬件已部署到位，但后台系统仍运行着 XP 时代用 VB 6.0 编写的遗留程序：界面简陋、不支持多用户、Bug 频出、无法扩展新功能。'},
+      {type:'p', value:'学校信息化办公室决定重建该系统，以 Java SE 17 为基础、面向对象思想为指导，从零构建一个模块清晰、易于扩展、异常处理完善的自助借阅核心服务。你所在的软件研发中心接到了这个任务——不仅要在 180 分钟内完成核心功能编码，还需要交付完整的实训报告，展示"需求→设计→编码→测试→交付"全流程的工程化能力。'},
+      {type:'p', value:'这不是演练——新系统将在下学期替换掉老程序，部署到图书馆 50 台终端上。每一行代码的质量，都直接影响全校师生的借阅体验。'}
+    ], items: [
+      '<b>🏢 场景</b>：长沙某高校 · 图书馆自助借阅终端（50台）',
+      '<b>👤 角色</b>：软件研发中心 · 初级Java开发工程师（就是你）',
+      '<b>⏱ 工期</b>：180分钟完成核心业务编码 + 自测 + 报告',
+      '<b>📤 交付</b>：可运行的 Java SE 程序 + 实训报告（Word/PDF）',
+      '<b>🔧 技术约束</b>：纯 Java SE 17 · 对象数组（禁止ArrayList）· 控制台交互 · 三层架构',
+      '<b>📐 核心挑战</b>：① 用类与对象建模图书 ② 用对象数组代替数据库做持久化 ③ 用 try-catch 覆盖所有异常路径'
+    ]
+  },
+
+  // 4 — 技术栈
+  {
+    title: '🛠️ 技术栈一览', table: {
+      headers: ['技术点','用途','实训关联'],
+      rows: [
+        ['类与对象','数据建模','Book类封装书名/作者/状态'],
+        ['封装 private','数据保护','getTitle() / setBorrowed()'],
+        ['构造方法','对象初始化','new Book("书名","作者")'],
+        ['对象数组','集合管理','Book[] books 存储馆藏'],
+        ['Scanner','交互输入','nextLine() 读取指令'],
+        ['while+switch','流程控制','主循环 + 功能分发'],
+        ['try-catch','异常防护','捕获 NumberFormatException']
+      ]
+    }, warn: '⚠️ 禁止 ArrayList/HashMap — 必须用对象数组，核心考核点'
+  },
+
+  // 5 — 功能结构（可视化树图）
+  {
+    title: '🧩 六大核心功能',
+    diagram: 'tree',
+    table: {
+      headers: ['编号','功能','优先级','说明','技术点'],
+      rows: [
+        ['F01','📚 陈列图书','<span class="tag tag-red">高</span>','显示馆内图书(编号/书名/作者/状态)','数组遍历+toString()'],
+        ['F02','📤 借阅图书','<span class="tag tag-red">高</span>','输入书名→可借则改为已借出','equals()+if-else'],
+        ['F03','📥 归还图书','<span class="tag tag-red">高</span>','输入书名→已借出则改为可借','equals()+if-else'],
+        ['F04','🔍 搜索图书','<span class="tag tag-yellow">中</span>','按书名/作者模糊搜索','contains()+toLowerCase()'],
+        ['F05','📊 统计信息','<span class="tag tag-green">低</span>','总数/可借/已借出/借出率','循环+百分比'],
+        ['F06','🚪 退出系统','<span class="tag tag-red">高</span>','安全退出程序','System.exit(0)']
+      ]
+    }, treeData: [
+      {id:'F01',label:'📚 陈列',tech:'数组遍历',cls:'rd'},
+      {id:'F02',label:'📤 借阅',tech:'equals()',cls:'rd'},
+      {id:'F03',label:'📥 归还',tech:'equals()',cls:'rd'},
+      {id:'F04',label:'🔍 搜索',tech:'contains()',cls:'yw'},
+      {id:'F05',label:'📊 统计',tech:'循环计算',cls:'gr'},
+      {id:'F06',label:'🚪 退出',tech:'exit(0)',cls:'rd'}
+    ],
+    desc: '功能结构图以 <strong>"自助借阅系统"</strong> 为根节点，向下展开 <strong>6 个核心功能模块</strong>。按实训优先级用不同颜色区分：<span style="color:#fca5a5">红色=高优先级</span>（陈列/借阅/归还/退出，必须完成）、<span style="color:#fde68a">黄色=中优先级</span>（搜索，尽力完成）、<span style="color:#86efac">绿色=低优先级</span>（统计，选做）。每个节点下方标注了对应的 <strong>关键技术点</strong>，帮助学生理解每个功能用什么语法实现。'
+  },
+
+  // 6 — 三层架构（可视化）
+  {
+    title: '🏛️ 三层架构设计（分层解耦）',
+    diagram: 'layers',
+    layers: [
+      {name:'TestSystem',cls:'l1',desc:'🎯 表现层 · 菜单+输入+异常',items:['-Scanner scanner','-Library library','+main(String[])','-printMenu()','while(true){switch}','try-catch']},
+      {name:'Library',cls:'l2',desc:'⚙️ 业务层 · 借阅+归还+统计',items:['-Book[] books','-int count','+showAllBooks()','+borrowBook(String)','+returnBook(String)','+showStats()']},
+      {name:'Book',cls:'l3',desc:'🗃️ 数据层 · 书名+作者+状态',items:['-String title','-String author','-boolean isBorrowed','+getTitle()','+setBorrowed()','+toString()']}
+    ],
+    highlight: '依赖规则：TestSystem → Library → Book（上层调用下层，下层不依赖上层）',
+    desc: '三层架构将系统按职责划分为 <strong>三个独立层</strong>，从左到右箭头 <strong>"▶"</strong> 表示依赖方向。左侧 <span style="color:#fca5a5">红色层=TestSystem（表现层）</span>，负责菜单显示和用户输入，是最顶层；中间 <span style="color:#93c5fd">蓝色层=Library（业务层）</span>，负责借阅/归还等核心逻辑；右侧 <span style="color:#86efac">绿色层=Book（数据层）</span>，负责图书数据的封装。关键规则：<strong>上层只能调用下层</strong>，下层不依赖上层——这就是"分层解耦"的核心思想。'
+  },
+
+  // 7 — UML 类图（可视化）
+  {
+    title: '📐 UML 类图与符号说明',
+    diagram: 'uml',
+    umlData: {
+      classes: [
+        {name:'Book',cls:'u-k',
+         fields:['- title : String','- author : String','- isBorrowed : boolean'],
+         methods:['+ Book(title, author)','+ getTitle() : String','+ isBorrowed() : boolean','+ setBorrowed(b) : void','+ toString() : String']},
+        {name:'Library',cls:'u-l',
+         fields:['- books : Book[]','- count : int'],
+         methods:['+ Library()','+ showAllBooks() : void','+ borrowBook(String) : void','+ returnBook(String) : void','+ searchBook(String) : void','+ showStats() : void']},
+        {name:'TestSystem',cls:'u-t',
+         fields:['- scanner : Scanner','- library : Library'],
+         methods:['+ main(String[]) : void','- printMenu() : void']}
+      ],
+      rels: [
+        {from:2,to:1,arrow:'..>','label':'依赖'},
+        {from:1,to:0,arrow:'*--','label':'组合'}
+      ]
+    },
+    desc: 'UML 类图展示了系统的 <strong>三个核心类</strong> 及其静态关系。每个类盒子分三部分：<strong>类名</strong>（顶部）、<strong>字段</strong>（中间，红色，前缀"-"表示private）、<strong>方法</strong>（底部，蓝色，前缀"+"表示public）。类之间用箭头连接：<span style="color:#93c5fd">TestSystem ..> Library</span> 表示<strong>依赖</strong>（TestSystem调用Library），<span style="color:#86efac">Library *-- Book</span> 表示<strong>组合</strong>（Library包含Book数组，图书馆由多本书组成）——这是面向对象设计中最核心的"has-a"关系。',
+    table: {
+      headers: ['符号','含义','示例'],
+      rows: [
+        ['-','private私有','-String title（仅Book内访问）'],
+        ['+','public公有','+borrowBook(String) void'],
+        ['..>','依赖关系','TestSystem ..> Library'],
+        ['*--','组合关系','Library *-- Book : 包含']
+      ]
+    }
+  },
+
+  // 8 — ①②
+  {
+    title: '📖 核心语法 ① 类与对象  &  ② 封装', twoCol: [
+      {title:'① 类与对象',
+       content:'<ul><li><b>类</b>=蓝图 / <b>对象</b>=实例</li><li><code>Book b1=new Book("书名","作者")</code></li><li>内存：类→方法区(1份)，对象→堆(N份)</li><li><span style="color:#fca5a5">⚠️ 没new就使用→空指针异常</span></li><li><span style="color:#fca5a5">⚠️ 类名首字母大写(PascalCase)</span></li></ul>'},
+      {title:'② 封装 private',
+       content:'<ul><li><b>目的</b>：保护数据，对外隐藏内部</li><li><code>private String title;</code></li><li><code>public String getTitle(){return title;}</code></li><li><span style="color:#fca5a5">⚠️ getter返回void→错</span></li><li><span style="color:#fca5a5">⚠️ setter中title=title→漏this</span></li></ul>'}
+    ],
+    code: 'public class Book {                                           // 【类声明】定义Book类——每本书的"设计图纸"\n    private String title, author;                              // 【封装】私有属性：书名、作者\n    private boolean isBorrowed;                                // 【标志位】true=已借出，false=可借\n    public Book(String title, String author) {                 // 【构造方法】创建对象时自动初始化属性\n        this.title = title;  this.author = author;             // 【this关键字】区分成员变量和参数变量\n    }\n    public String getTitle() { return title; }                 // 【getter】外部获取书名的唯一通道\n    public boolean isBorrowed() { return isBorrowed; }         // 【状态查询】返回当前借阅状态\n    public void setBorrowed(boolean b) { isBorrowed = b; }     // 【setter】借阅/归还时修改isBorrowed\n    @Override                                                  // 【重写注解】检查父类方法拼写是否一致\n    public String toString() {                                 // 【toString】打印对象时自动调用\n        return String.format("《%s」- %s | 状态: %s",          // 【格式化】%s为占位符，依次替换\n            title, author, isBorrowed?"🔴已借出":"🟢可借阅"); // 【三目运算】条件?真值:假值\n    }\n}'
+  },
+
+  // 9 — ③④
+  {
+    title: '📖 核心语法 ③ 构造方法  &  ④ 对象数组', twoCol: [
+      {title:'③ 构造方法',
+       content:'<ul><li>创建对象时<u>自动调用</u>，负责初始化</li><li><code>new Book("Java编程思想","Bruce Eckel")</code></li><li><b>重载</b>：同名不同参</li><li><span style="color:#fca5a5">⚠️ 写了有参→默认无参消失</span></li><li>推荐：显式写出无参+全参</li></ul>'},
+      {title:'④ 对象数组',
+       content:'<ul><li>存的是对象<u>引用地址</u></li><li><code>Book[] books = new Book[10]</code></li><li><span style="color:#86efac">✅ 用count记录实际数量</span></li><li><span style="color:#fca5a5">❌ 用length遍历→空元素报错</span></li><li><span style="color:#fca5a5">⚠️ 先new再使用</span></li></ul>'}
+    ],
+    code: 'public class Library {                                           // 【业务层】图书馆管理类——封装核心业务逻辑\n    private Book[] books = new Book[10];                        // 【对象数组】存储Book引用，长度=最大容量\n    private int count = 0;                                       // 【计数器】记录实际馆藏数量（≤books.length）\n    public Library() {                                           // 【无参构造】初始化预设数据——程序启动时自动填充\n        books[0] = new Book("Java编程思想", "Bruce Eckel");      // 【new对象】创建《Java编程思想》实例，存入数组0号\n        books[1] = new Book("深入理解计算机系统", "Randal E. Bryant"); // 存入1号——经典计算机导论\n        books[2] = new Book("算法导论", "Thomas H. Cormen");     // 存入2号——算法圣经\n        books[3] = new Book("设计模式", "Erich Gamma");          // 存入3号——GoF设计模式\n        books[4] = new Book("代码整洁之道", "Robert C. Martin");  // 存入4号——代码规范必读\n        count = 5;                                               // 已存5本书，后续添加从索引5开始\n        books[0].setBorrowed(true); books[1].setBorrowed(true);  // 模拟数据：前两本已借出\n    }\n    public void showAllBooks() {                                 // 【陈列功能】遍历数组，打印所有图书信息\n        for (int i = 0; i < count; i++)                          // for循环：i从0到count-1（不访问空元素）\n            System.out.println(books[i]);                        // 自动调用Book.toString()输出格式化信息\n    }\n}'
+  },
+
+  // 10 — ⑤⑥
+  {
+    title: '📖 核心语法 ⑤ Scanner  &  ⑥ 循环与分支', twoCol: [
+      {title:'⑤ Scanner 输入',
+       content:'<ul><li><code>Scanner sc = new Scanner(System.in)</code></li><li>读整行：<code>sc.nextLine()</code> ← <b>推荐统一使用</b></li><li>读数字：<code>Integer.parseInt(sc.nextLine())</code></li><li><span style="color:#fca5a5">⚠️ nextInt()+nextLine()→换行符残留</span></li><li><span style="color:#86efac">✅ 统一nextLine()+parseInt()</span></li></ul>'},
+      {title:'⑥ 循环与分支',
+       content:'<ul><li>主循环：<code>while(true)</code> 持续监听</li><li>分支：<code>switch(choice)+case n:</code></li><li>退出：<code>System.exit(0)</code></li><li><span style="color:#fca5a5">⚠️ switch缺break→穿透</span></li><li><span style="color:#fca5a5">⚠️ 必须try-catch NumberFormatException</span></li></ul>'}
+    ],
+    code: 'public static void main(String[] args) {                       // 【入口】JVM从这里启动整个程序\n    while (true) {                                                      // 【死循环】持续显示菜单，直到用户选6退出\n        printMenu();                                                    // 调用静态方法——打印功能菜单到控制台\n        try {                                                           // 【try块】包裹可能抛出异常的代码\n            int choice = Integer.parseInt(scanner.nextLine());          // 【整数解析】读取键盘输入并转int，可能抛异常\n            switch (choice) {                                           // 【switch分支】根据用户输入的编号跳转执行\n                case 1: library.showAllBooks(); break;                  // 陈列图书——遍历数组调用Book.toString()\n                case 2: library.borrowBook(scanner.nextLine()); break; // 借阅——读取书名后调用业务层方法\n                case 3: library.returnBook(scanner.nextLine()); break;  // 归还——对称逻辑，修改isBorrowed为false\n                case 4: library.searchBook(scanner.nextLine()); break;  // 搜索——按书名/作者模糊匹配\n                case 5: library.showStats(); break;                     // 统计——总数/可借/已借/借出率\n                case 6: System.exit(0);                                 // 安全退出——0表示正常结束\n                default: System.out.println("⚠️ 请输入1-6");            // 非法输入提示\n            }\n        } catch (NumberFormatException e) {                             // 【catch】捕获数字格式异常\n            System.out.println("⚠️ 请输入数字！");                       // 输入非数字时提示，不崩溃\n        }\n    }\n}'
+  },
+
+  // 11 — 实验步骤
+  {
+    title: '📋 实验步骤（SDLC标准流程 — 180分钟）',
+    table: {
+      headers: ['阶段','名称','核心任务','产出物','用时'],
+      rows: [
+        ['①','📋 需求分析','明确做什么','需求理解确认','15min'],
+        ['②','📐 系统设计','规划怎么做','UML类图+接口定义','20min'],
+        ['③','💻 编码实现','设计→代码','Book/Library/TestSystem','<b>100min</b>'],
+        ['④','🧪 测试验证','确保做对了','7个用例全部通过','25min'],
+        ['⑤','📦 部署交付','成果提交总结','实训报告+截图','20min']
+      ]
+    }, h3: '编码阶段（100min）分步指南',
+    steps: [
+      {title:'Step 1',desc:'IDEA创建项目→包 <code>com.library</code>（5min）'},
+      {title:'Step 2',desc:'Book.java：属性+构造+getter/setter+toString（20min）'},
+      {title:'Step 3',desc:'Library.java：数组管理+借/还/搜索/统计（40min）'},
+      {title:'Step 4',desc:'TestSystem.java：菜单+while+switch+Scanner（30min）'},
+      {title:'Step 5',desc:'运行验证6个功能正常+异常输入不崩溃（5min）'}
+    ]
+  },
+
+  // 12 — Book.java
+  {
+    title: '💻 Book.java 代码详解（数据层）', h3: '职责：封装单本图书的全部信息',
+    code: 'package com.library;\npublic class Book {\n    // ===== 属性（私有=封装）=====\n    private String title;        // 书名\n    private String author;       // 作者\n    private boolean isBorrowed;  // 已借出？\n    // ===== 构造方法 =====\n    public Book(String title, String author) {\n        this.title = title;  this.author = author;\n    }\n    // ===== getter / setter =====\n    public String getTitle() { return title; }\n    public String getAuthor() { return author; }\n    public boolean isBorrowed() { return isBorrowed; }\n    public void setBorrowed(boolean b) { isBorrowed = b; }\n    // ===== 重写 toString =====\n    @Override\n    public String toString() {\n        String s = isBorrowed ? "🔴 已借出" : "🟢 可借阅";\n        return String.format("《%s」- 作者: %s | 状态: %s", title, author, s);\n    }\n}',
+    highlight: '📌 学生易错TOP3：①忘记构造 ②setter漏this ③toString拼写'
+  },
+
+  // 13 — Library + TestSystem
+  {
+    title: '💻 Library — 业务逻辑 &  TestSystem — 菜单', h3: '⚙️ Library.java — 借阅核心',
+    code: 'public class Library {                                           // 【业务层】Library类的完整核心功能实现\n    private Book[] books = new Book[10];                        // 【对象数组】存放所有Book引用的容器\n    private int count = 0;                                       // 【计数器】实际馆藏数量，控制遍历范围\n    public void borrowBook(String title) {                       // 【借阅功能】按书名借书\n        for (int i = 0; i < count; i++) {                        // 遍历数组，i只到count-1（跳过空位）\n            if (books[i].getTitle().equals(title)) {             // 【equals】比较书名是否完全匹配\n                if (books[i].isBorrowed()) System.out.println("❌ 已被借走！"); // 已借出→拒绝\n                else { books[i].setBorrowed(true); System.out.println("✅ 借阅成功！"); } // 可借→修改状态\n                return;                                          // 找到即返回，不再继续遍历\n            }\n        }\n        System.out.println("❌ 馆内无此书");                      // 遍历完毕没找到→提示无此书\n    }\n    // returnBook 对称 / searchBook:contains() / showStats:循环\n}',
+    h4: '🖥️ TestSystem.java — 菜单输出',
+    code2: 'static void printMenu() {                                             // 【静态方法】打印操作菜单，不依赖实例变量\n    System.out.println("\\n========== 📖 菜单 ==========");                 // 分隔线+标题\n    System.out.println("1. 📚 陈列所有图书");                              // 选项1——查看全部馆藏\n    System.out.println("2. 📤 借阅图书");                                  // 选项2——按书名借阅\n    System.out.println("3. 📥 归还图书");                                  // 选项3——按书名归还\n    System.out.println("4. 🔍 搜索图书");                                  // 选项4——模糊搜索\n    System.out.println("5. 📊 统计信息");                                  // 选项5——借阅统计\n    System.out.println("6. 🚪 退出系统");                                  // 选项6——安全退出\n    System.out.println("==============================");                  // 底部装饰线\n}'
+  },
+
+  // 14 — 测试
+  {
+    title: '🧪 系统测试（7个用例）', h3: 'JDK 17+ | 5本预装图书（2本已借出）',
+    table: {
+      headers: ['用例','测试名称','类型','输入','预期结果'],
+      rows: [
+        ['TC-01','系统启动','界面','运行程序','显示菜单6个选项'],
+        ['TC-02','陈列图书','功能','选1','显示5本图书信息'],
+        ['TC-03','借阅图书','流程','选2→输入"设计模式"','借阅成功，变已借出'],
+        ['TC-04','归还图书','流程','选3→输入"Java编程思想"','归还成功，变可借阅'],
+        ['TC-05','搜索图书','功能','选4→输入"Java"','显示含Java的图书'],
+        ['TC-06','统计信息','功能','选5','5本/2本借出/借出率40%'],
+        ['TC-07','异常输入','异常','输入abc','提示格式错误不崩溃']
+      ]
+    },
+    highlight: '✅ 通过：7用例一致 | 正常/异常不崩溃 | 截图留存',
+    warn: '⚠️ 重点测TC-07！忘记try-catch是扣分重灾区'
+  },
+
+  // 15 — 提交
+  {
+    title: '📝 提交要求 & 🏆 进阶挑战', h3: '📎 提交规范',
+    items: [
+      '📤 <b>平台</b>：职教云 &ensp;|&ensp; ⏰ <b>截止</b>：当天 23:59',
+      '📄 <b>格式</b>：<code>学号_姓名_实训1.docx</code> 或 <code>.pdf</code>',
+      '📋 <b>结构</b>：项目概述→UML类图→核心代码→测试截图→总结'
+    ],
+    warn: '⚠️ 仅提交Word/PDF报告，无需提交源文件',
+    h4: '🏆 进阶挑战',
+    table: {
+      headers: ['','挑战','描述','技术点'],
+      rows: [
+        ['🥇','挑战一','模糊搜索：contains()+toLowerCase()','String API'],
+        ['🥇','挑战二','双轮查找：0→未找到/1→操作/≥2→歧义','逻辑设计'],
+        ['🥇','挑战三','ArrayList<Book>替代Book[]动态扩容','集合框架']
+      ]
+    },
+    tip: '💡 完成挑战并在报告"进阶实现"中展示可获加分'
+  }
+];
+
+// ===========================================
+// 渲染引擎
+// ===========================================
+let current = 0;
+const $ = id => document.getElementById(id);
+const container = document.getElementById('slides');
+
+function particles() {
+  return '<div class="particles"><div class="p"></div><div class="p"></div><div class="p"></div><div class="p"></div><div class="p"></div><div class="p"></div><div class="p"></div><div class="p"></div></div>';
+}
+
+function buildTree(data) {
+  let html = '<div class="d-tree"><div class="root">📚 自助借阅系统</div><div class="branches">';
+  data.forEach(n => {
+    html += `<div class="branch"><div class="node ${n.cls}"><span class="fn">${n.label}</span><span class="fp ${n.cls==='rd'?'fc':''}">${n.tech}</span></div></div>`;
+  });
+  html += '</div></div>';
+  return html;
+}
+
+function buildLayers(data) {
+  let html = '<div class="d-layers">';
+  data.forEach((l,i) => {
+    if (i>0) html += '<div class="l-arrow">▶</div>';
+    html += `<div class="layer ${l.cls}"><div class="l-head">${l.name}</div>${l.desc?`<div class="l-desc">${l.desc}</div>`:''}<div class="l-body">`;
+    l.items.forEach((item,idx) => {
+      // 根据前缀颜色标注可见性
+      let prefix = item.startsWith('+') ? 'public' : item.startsWith('-') ? 'private' : '';
+      let display = item;
+      if (prefix) display = `<b>${prefix}</b> ${item.substring(1).trim()}`;
+      html += `<div style="padding:1px 0">${display}</div>`;
+    });
+    html += '<div class="l-note">' + (['表现层：用户交互入口','业务层：核心逻辑调度','数据层：图书信息封装'][i]||'') + '</div>';
+    html += '</div></div>';
+  });
+  html += '</div>';
+  return html;
+}
+
+function buildUML(d) {
+  let html = '<div class="d-uml">';
+  d.classes.forEach((c,i) => {
+    if (i>0 && d.rels) {
+      const rel = d.rels.find(r => r.from===i);
+      html += `<div class="u-arrow"><span class="u-label">${rel?rel.label:''}</span><span>${rel?rel.arrow:'──▶'}</span></div>`;
+    }
+    html += `<div class="u-box ${c.cls}"><div class="u-name">${c.name}</div><div class="u-sec u-fields">`;
+    c.fields.forEach(f => { html += `${f}<br>`; });
+    html += `</div><div class="u-sec u-methods">`;
+    c.methods.forEach(m => { html += `${m}<br>`; });
+    html += `</div></div>`;
+  });
+  html += '</div>';
+  return html;
+}
+
+// ========== 语法高亮 + 悬浮解析引擎 ==========
+const synTips = {
+  'public class': '定义一个公开类——类是所有Java程序的蓝图',
+  'class Book': 'Book类——封装图书数据的模型类',
+  'class Library': 'Library类——管理所有图书的业务逻辑类',
+  'class TestSystem': 'TestSystem类——控制台交互的入口类',
+  'private String': '私有属性——数据封装的核心语法',
+  'private boolean': '私有布尔属性——标志位封装',
+  'private Book[]': '私有对象数组——管理多个对象',
+  'private int': '私有整数属性——记录数量等数值',
+  'this.title =': 'this区分成员变量和参数变量',
+  'public Book(': '构造方法——创建对象时自动初始化属性',
+  'public Library()': '无参构造——填充预设数据的入口',
+  'new Book(': 'new创建对象——在堆内存中分配空间',
+  'new Book[': '创建对象数组——每个元素都是对象引用',
+  '@Override': '重写注解——声明这是重写父类方法',
+  'System.out.println': '控制台输出——打印文本并换行',
+  'return title': 'getter标准写法——返回私有属性的值',
+  'return String.format': '格式化返回——组合多字段为字符串',
+  'try {': 'try块开始——包裹可能抛出异常的代码',
+  'catch (NumberFormatException': '捕获数字格式异常——防止输入非数字崩溃',
+  'while (true)': '死循环——持续监听用户操作直到退出',
+  'switch (choice)': '分支选择——根据choice执行对应case',
+  'System.exit(0)': '正常退出——关闭JVM，0表示正常',
+  'scanner.nextLine()': '读取控制台输入——读取一整行文本',
+  'Integer.parseInt(': '字符串转整数——解析数字字符串为int',
+  'equals(title)': '字符串比较——比较书名是否相等',
+  '.getTitle().equals': '链式调用——先获书名再比较',
+  'for (int i = 0': 'for循环遍历——i从0到count-1',
+  'books[i]': '数组下标访问——获取第i个Book引用',
+  'books[i].setBorrowed(true)': '调用方法修改对象状态',
+  'books[0] = new Book(': '存储对象——将新对象存入数组',
+  'count++': '自增运算——计数器加1',
+  'i < count': '循环条件——确保不访问空元素',
+  'String.format(': '格式化字符串——%s做占位符替换',
+  '.contains(': '包含判断——检查字符串是否含子串',
+  '.toLowerCase()': '转小写——统一忽略大小写比较',
+  'default: System.out.println': 'switch默认分支——处理无效输入',
+  'return books[i]': '返回数组元素——泛型方法返回值'
+};
+
+function highlightCode(code) {
+  let h = code.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  let lines = h.split('\n');
+  let out = '<div class="code-block">';
+  lines.forEach(line => {
+    if (!line.trim()) { out += '<div class="cl"><span class="lc">&nbsp;</span></div>'; return; }
+    // 单次正则匹配语法高亮（优先级：注释>字符串>注解>数字>关键字>类型）
+    let hl = line.replace(
+      /(\/\/.*)|("(?:[^"\\]|\\.)*")|(@\w+)|(\b\d+\b)|(\b(?:public|private|protected|class|static|void|return|if|else|for|while|switch|case|break|default|try|catch|finally|new|this|super|import|package|throw|throws|instanceof|extends|implements|interface|enum|continue|do|true|false|null|int|boolean|double|float|long|short|byte|char)\b)|(\b(?:String\[\]|Book\[\]|int\[\]|boolean\[\]|double\[\]|String|Book|Library|Scanner|System|Object|Integer|Output|Input|PrintStream)\b)/g,
+      (m,c1,c2,c3,c4,c5,c6) =>
+        c1?`<span class="cm">${c1}</span>`
+        :c2?`<span class="str">${c2}</span>`
+        :c3?`<span class="fn">${c3}</span>`
+        :c4?`<span class="num">${c4}</span>`
+        :c5?`<span class="kw">${c5}</span>`
+        :c6?`<span class="tp">${c6}</span>`
+        :m
+    );
+    // 悬浮解析：在语法高亮结果中查找关键词并包裹弹窗
+    for (let [kw, tip] of Object.entries(synTips)) {
+      let ekw = kw.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      let esc = ekw.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+      hl = hl.replace(new RegExp(`(<span[^>]*>)?(${esc})(<\\/span>)?`,'g'),
+        `$1<span class="syn-tip" data-tip="${tip.replace(/"/g,'&quot;')}">$2</span>$3`);
+    }
+    out += `<div class="cl"><span class="lc">${hl}</span></div>`;
+  });
+  out += '</div>';
+  return out;
+}
+
+function renderSlide(idx) {
+  const s = slides[idx];
+  if (!s) return;
+  let html = '';
+  const p = particles();
+
+  if (s.type==='cover') {
+    html = `<div class="slide slide-cover active" id="slide-${idx}">${p}<div class="cover-badge">${s.badge||''}</div><div class="slide-title">${s.title}</div><div class="slide-sub">${s.subtitle}</div><div class="slide-meta">${s.meta||''}</div>${s.tagline?`<div class="slide-tagline">${s.tagline}</div>`:''}</div>`;
+  } else {
+    let body = '';
+    if (s.h3) body += `<h3>${s.h3}</h3>`;
+    if (s.content) s.content.forEach(c=>{if(c.type==='p')body+=`<p>${c.value}</p>`});
+    if (s.items) body += '<ul>'+s.items.map(i=>`<li>${i}</li>`).join('')+'</ul>';
+    if (s.code) body += highlightCode(s.code);
+    if (s.code2) body += highlightCode(s.code2);
+    if (s.table) {
+      let tbl = '<table><tr>'+s.table.headers.map(h=>`<th>${h}</th>`).join('')+'</tr>';
+      s.table.rows.forEach(r=>{tbl+='<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>'});
+      tbl+='</table>'; body+=tbl;
+    }
+    if (s.highlight) body += `<div class="highlight-box">${s.highlight}</div>`;
+    if (s.desc) body += `<div class="desc-box">${s.desc}</div>`;
+    if (s.warn) body += `<div class="warn-box">${s.warn}</div>`;
+    if (s.tip) body += `<div class="tip-box">${s.tip}</div>`;
+    if (s.twoCol) {
+      body += '<div class="two-col">';
+      s.twoCol.forEach(c=>{body+=`<div class="col"><h4>${c.title}</h4>${c.content}</div>`});
+      body+='</div>';
+    }
+    if (s.steps) {
+      body += '<ol class="steps">';
+      s.steps.forEach(st=>{body+=`<li><strong>${st.title}</strong>：${st.desc}</li>`});
+      body+='</ol>';
+    }
+    if (s.h4) body += `<h4>${s.h4}</h4>`;
+    // 可视化图表
+    if (s.diagram==='tree' && s.treeData) body = buildTree(s.treeData) + body;
+    if (s.diagram==='layers' && s.layers) body = buildLayers(s.layers) + (s.highlight?`<div class="highlight-box">${s.highlight}</div>`:'') + (s.desc?`<div class="desc-box">${s.desc}</div>`:'');
+    if (s.diagram==='uml' && s.umlData) body = buildUML(s.umlData) + body;
+
+    html = `<div class="slide active" id="slide-${idx}"><div class="progress-bar" style="width:${((idx+1)/slides.length*100).toFixed(1)}%"></div>${p}<div class="slide-header"><span class="slide-num">${idx+1}</span><span class="slide-title">${s.title}</span><span class="slide-subtitle">${s.subtitle||''}</span></div><div class="slide-body">${body}</div><div class="slide-footer"></div></div>`;
+  }
+  container.innerHTML = html;
+  updateFooter(idx);
+}
+
+function updateFooter(idx) {
+  const f=document.querySelector('.slide-footer'); if(!f)return;
+  const t=slides.length;
+  f.innerHTML=`<span class="page-indicator">${idx+1}/${t}</span><div class="footer-nav"><button id="prevBtn" ${idx===0?'disabled':''}>◀ 上一页</button><button id="nextBtn" ${idx===t-1?'disabled':''}>下一页 ▶</button></div>`;
+  $('prevBtn')?.addEventListener('click',()=>goTo(idx-1));
+  $('nextBtn')?.addEventListener('click',()=>goTo(idx+1));
+}
+
+function goTo(idx){if(idx<0||idx>=slides.length)return;current=idx;renderSlide(current);loadSlideAudio()}
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key===' '||e.key==='ArrowDown'){e.preventDefault();if(current<slides.length-1)goTo(current+1)}
+  else if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.preventDefault();if(current>0)goTo(current-1)}
+  else if(e.key==='Home'){e.preventDefault();goTo(0)}
+  else if(e.key==='End'){e.preventDefault();goTo(slides.length-1)}
+});
+renderSlide(0);
+
+// ===========================================
+// 音频播放器 + 字幕同步（每页独立字幕+音频）
+// ===========================================
+const slideSubtitles = [
+  [ // page 1
+    { start: 0.100, end: 10.912, lines: ["欢迎来到Java面向对象编程的第一次实训。", "今天我们要完成一个真实场景下的项目：长沙某高校的自助借阅系统。"] },
+    { start: 10.912, end: 22.550, lines: ["这个项目会用到类与对象、封装、对象数组等核心知识。", "180分钟后，你要交出一份可运行的Java程序加上实训报告。"] },
+    { start: 22.550, end: 25.487, lines: ["准备好了吗？", "我们开始。"] },
+  ],
+  [ // page 2
+    { start: 0.100, end: 28.300, lines: ["首先来看本次课程的目标。大家要掌握七个核心技能：第一，用类与对象设计Book类；第二，用封装思想保护数据安全；第三，写出构造方法重载；第四，用对象数组管理多本图书。", "第五，用Scanner实现控制台交互；第六，理解三层架构的职责分离；第七，走完从需求到交付的完整工程流程。"] },
+    { start: 28.300, end: 30.950, lines: ["这是今天必须完成的目标。", ""] },
+  ],
+  [ // page 3
+    { start: 0.100, end: 10.200, lines: ["项目背景是这样的。", "2026年底，长沙高校的智慧校园建设全面铺开，图书馆首批启动数字化转型。"] },
+    { start: 10.200, end: 23.837, lines: ["五十台自助借阅终端已部署到位，但后台系统还是XP时代的VB程序，", "Bug频出，无法扩展。学校决定用Java SE17从零重建。"] },
+    { start: 23.837, end: 34.087, lines: ["你们所在的软件研发中心接到这个任务，", "要在180分钟内完成核心功能编码。这是真项目，不是演练。"] },
+  ],
+  [ // page 4
+    { start: 0.100, end: 7.050, lines: ["来看技术栈。", "类与对象是基础，用Book类封装书名、作者和状态。"] },
+    { start: 7.050, end: 13.200, lines: ["封装用private加getter和setter。", "构造方法用来初始化对象。"] },
+    { start: 13.200, end: 18.887, lines: ["对象数组用来管理馆藏。", "Scanner负责读取用户输入。"] },
+    { start: 18.887, end: 24.475, lines: ["while加switch做流程控制。", "最后用try-catch处理异常。"] },
+    { start: 24.475, end: 30.625, lines: ["注意，禁止使用ArrayList，必须用对象数组，", "这是核心考核点。"] },
+  ],
+  [ // page 5
+    { start: 0.100, end: 6.337, lines: ["系统有六大核心功能。", "陈列图书，显示馆内所有图书信息。"] },
+    { start: 6.337, end: 15.362, lines: ["借阅图书，输入书名，可借就改成已借出。", "归还图书，对称操作，已借出就改成可借。"] },
+    { start: 15.362, end: 24.562, lines: ["搜索图书，按书名或作者模糊匹配。", "统计信息，计算总数、可借、已借出和借出率。"] },
+    { start: 24.562, end: 32.300, lines: ["最后退出系统，安全结束程序。", "红颜色标记的是高优先级功能，必须完成。"] },
+  ],
+  [ // page 6
+    { start: 0.100, end: 10.925, lines: ["系统采用三层架构设计。", "最上层是表现层TestSystem类，负责菜单显示和用户输入，调用中间层。"] },
+    { start: 10.925, end: 24.312, lines: ["中间层是业务层Library类，负责借阅归还搜索统计等核心逻辑，调用数据层。", "最下层是数据层Book类，封装每本图书的信息。"] },
+    { start: 24.312, end: 32.075, lines: ["记住关键规则：上层调用下层，下层不依赖上层，", "这就是分层解耦的核心思想。"] },
+  ],
+  [ // page 7
+    { start: 0.100, end: 4.612, lines: ["来看UML类图。", "系统有三个核心类。"] },
+    { start: 4.612, end: 17.525, lines: ["Book类有私有的书名、作者和借阅状态属性，加上公有方法。", "Library类有Book对象数组和计数器，提供陈列借阅归还等方法。"] },
+    { start: 17.525, end: 34.687, lines: ["TestSystem类有Scanner和Library引用，负责菜单交互。类图中有两种关系：", "TestSystem依赖Library，Library组合Book，表示图书馆由多本书组成，这是面向对象中最重要的has-a关系。"] },
+  ],
+  [ // page 8
+    { start: 0.100, end: 6.775, lines: ["来学两个核心语法。", "第一个是类与对象，类是蓝图，对象是实例。"] },
+    { start: 6.775, end: 16.762, lines: ["用new关键字创建对象，对象存在堆内存，类存在方法区。", "忘记new就直接使用会报空指针异常。"] },
+    { start: 16.762, end: 27.075, lines: ["第二个是封装，用private保护属性，对外提供getter和setter方法。", "注意setter里面不要忘记this关键字。"] },
+  ],
+  [ // page 9
+    { start: 0.100, end: 8.262, lines: ["继续学习两个语法。", "第三个是构造方法，创建对象时自动调用，用来初始化属性。"] },
+    { start: 8.262, end: 20.087, lines: ["支持重载，同名不同参数。", "注意，写了有参构造后默认无参构造就消失了，推荐显式写出无参和全参两个版本。"] },
+    { start: 20.087, end: 32.600, lines: ["第四个是对象数组，数组里存的是对象的引用地址。", "用count记录实际数量，遍历时用count而不是length，避免访问空元素。"] },
+  ],
+  [ // page 10
+    { start: 0.100, end: 9.487, lines: ["最后两个语法。", "第五个是Scanner输入，用nextLine读取整行，再用Integer.parseInt转换成数字。"] },
+    { start: 9.487, end: 21.237, lines: ["不要混用nextInt和nextLine，否则有换行符残留问题。", "第六个是循环与分支，用while true构建主循环，switch做功能分发。"] },
+    { start: 21.237, end: 30.662, lines: ["每个case后面要加break防止穿透。", "所有输入转换必须包在try-catch里，捕获NumberFormatException。"] },
+  ],
+  [ // page 11
+    { start: 0.100, end: 6.912, lines: ["接下来说实验步骤，一共五个阶段。", "需求分析十五分钟，明确要做什么。"] },
+    { start: 6.912, end: 16.262, lines: ["系统设计二十分钟，规划怎么实现，画出UML类图。", "编码实现一百分钟，是整个项目的核心。"] },
+    { start: 16.262, end: 26.312, lines: ["测试验证二十五分钟，确保七个测试用例全部通过。", "最后部署交付二十分钟，提交实训报告和截图。"] },
+    { start: 26.312, end: 33.437, lines: ["编码阶段又分五步，按顺序完成", "Book、Library和TestSystem三个类的编写。"] },
+  ],
+  [ // page 12
+    { start: 0.100, end: 7.687, lines: ["来看Book.java的具体实现。", "Book类有私有属性：书名、作者和借阅状态。"] },
+    { start: 7.687, end: 19.262, lines: ["构造方法接收书名和作者，用this区分参数和成员变量。", "getter返回属性值，setter修改借阅状态。"] },
+    { start: 19.262, end: 29.125, lines: ["最后重写toString方法，用三目运算判断状态显示借出还是可借。", "这个是数据层，是整个系统的基础。"] },
+    { start: 29.125, end: 36.275, lines: ["学生最容易犯的三个错误：", "忘记写构造、setter漏了this、toString拼写错误。"] },
+  ],
+  [ // page 13
+    { start: 0.100, end: 8.587, lines: ["来看Library和TestSystem。", "Library是业务层，维护一个Book对象数组和一个计数器。"] },
+    { start: 8.587, end: 21.400, lines: ["构造方法预设五本书，其中两本设为已借出状态。", "borrowBook遍历数组用equals匹配书名，找到后检查状态决定是否借出。"] },
+    { start: 21.400, end: 35.962, lines: ["returnBook是对称操作，修改状态为可借。", "TestSystem是表现层，main方法里用while循环监听，switch分发功能，所有输入用try-catch保护。"] },
+  ],
+  [ // page 14
+    { start: 0.100, end: 8.350, lines: ["最后是系统测试，一共七个测试用例。", "TC01测试系统启动，看菜单是否正常。"] },
+    { start: 8.350, end: 18.375, lines: ["TC02测试陈列功能，验证五本书信息。", "TC03测试借阅，输入设计模式，应显示借阅成功。"] },
+    { start: 18.375, end: 25.575, lines: ["TC04测试归还，输入Java编程思想。", "TC05测试搜索功能。"] },
+    { start: 25.575, end: 35.512, lines: ["TC06测试统计信息。", "TC07最关键，输入abc看程序是否崩溃，不崩溃才算通过。"] },
+    { start: 35.512, end: 39.662, lines: ["忘记try-catch是扣分重灾区，", "一定要检查。"] },
+  ],
+  [ // page 15
+    { start: 0.100, end: 7.900, lines: ["最后看提交要求。", "实验报告通过职教云提交，当天晚上十一点五十九分截止。"] },
+    { start: 7.900, end: 22.212, lines: ["文件命名格式是学号下划线姓名下划线实训1，Word或PDF都可以。", "报告结构包含项目概述、UML类图、核心代码、测试截图和总结。"] },
+    { start: 22.212, end: 35.787, lines: ["还有三个进阶挑战，完成可获得加分：", "模糊搜索、双轮查找和用ArrayList替换对象数组。好了，大家开始动手吧。"] },
+  ],
+];
+
+const audioEl = document.getElementById('audioPlayer');
+const playBtn = document.getElementById('playBtn');
+const progressBar = document.getElementById('audioProgressBar');
+const progressWrap = document.getElementById('audioProgressWrap');
+const timeDisplay = document.getElementById('audioTimeDisplay');
+const speedBadge = document.getElementById('speedBadge');
+const subtitleText = document.getElementById('subtitleText');
+const speeds = [1.0, 1.2, 1.5, 1.8];
+let speedIdx = 1; // 默认 1.2x
+
+// 设置默认倍速 1.2x
+audioEl.playbackRate = 1.2;
+
+/** 加载当前页的音频 */
+function loadSlideAudio() {
+  const idx = current;
+  const audioFile = `voice1/slide_${String(idx+1).padStart(2,'0')}.mp3`;
+  // 检查是否已加载该音频
+  if (audioEl.getAttribute('data-slide') == idx) return;
+  audioEl.pause();
+  playBtn.textContent = '▶';
+  audioEl.src = audioFile;
+  audioEl.load();
+  audioEl.playbackRate = speeds[speedIdx];  // 重新应用用户选择的倍速
+  audioEl.setAttribute('data-slide', idx);
+  // 重置字幕
+  rafSubIdx = -1;
+  subtitleText.innerHTML = '<span class="sub-placeholder">▶ 点击播放按钮开始</span>';
+  progressBar.style.width = '0%';
+  timeDisplay.textContent = '00:00 / 00:30';
+}
+
+function toggleAudio() {
+  if (audioEl.paused) {
+    if (!audioEl.src) { loadSlideAudio(); }
+    if (audioEl.ended) { audioEl.currentTime = 0; }
+    audioEl.play().then(() => {
+      playBtn.textContent = '⏸';
+    }).catch(e => console.warn('Play:', e));
+  } else {
+    audioEl.pause();
+    playBtn.textContent = '▶';
+  }
+}
+
+function seekAudio(e) {
+  const rect = progressWrap.getBoundingClientRect();
+  const pct = (e.clientX - rect.left) / rect.width;
+  audioEl.currentTime = pct * audioEl.duration;
+}
+
+function cycleSpeed() {
+  speedIdx = (speedIdx + 1) % speeds.length;
+  const rate = speeds[speedIdx];
+  audioEl.playbackRate = rate;
+  speedBadge.textContent = rate.toFixed(1) + 'x';
+}
+
+audioEl.addEventListener('timeupdate', () => {
+  if (!audioEl.duration) return;
+  const pct = (audioEl.currentTime / audioEl.duration * 100).toFixed(1);
+  progressBar.style.width = pct + '%';
+  timeDisplay.textContent = formatTime(audioEl.currentTime) + ' / ' + formatTime(audioEl.duration);
+});
+
+// 高精度字幕同步：requestAnimationFrame (60fps)，无惧加速
+let rafId = null;
+let rafSubIdx = -1;
+function subtitlesSyncLoop() {
+  const subs = slideSubtitles[current] || [];
+  if (subs.length && audioEl.duration) {
+    let found = -1;
+    for (let i = 0; i < subs.length; i++) {
+      if (audioEl.currentTime >= subs[i].start && audioEl.currentTime < subs[i].end) {
+        found = i; break;
+      }
+    }
+    if (found !== rafSubIdx) {
+      rafSubIdx = found;
+      if (found >= 0) {
+        subtitleText.innerHTML = subs[found].lines.map(l => `<span class="t-line">${l}</span>`).join('');
+      } else {
+        subtitleText.innerHTML = '';
+      }
+    }
+  }
+  rafId = requestAnimationFrame(subtitlesSyncLoop);
+}
+
+// 在 loadSlideAudio 中重置同步状态
+const origLoad = loadSlideAudio;
+loadSlideAudio = function() {
+  rafSubIdx = -1;
+  origLoad.call(this);
+};
+// 启动循环
+subtitlesSyncLoop();
+
+audioEl.addEventListener('ended', () => {
+  playBtn.textContent = '▶';
+  subtitleText.innerHTML = '<span style="color:rgba(255,255,255,.3)">✅ 播放完成</span>';
+});
+
+function formatTime(s) {
+  const m = Math.floor(s / 60);
+  const sec = Math.floor(s % 60);
+  return String(m).padStart(2,'0') + ':' + String(sec).padStart(2,'0');
+}
+</script>
+</body>
+</html>

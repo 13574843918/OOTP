@@ -1,0 +1,11 @@
+进入第一个知识点：异常分类，受检异常和运行时异常。
+Java的异常分为两大阵营。
+受检异常继承Exception，但不包括RuntimeException。
+它的特点是编译器强制处理，方法签名必须用throws声明。
+运行时异常继承RuntimeException，调用方可选处理，编译时不检查。
+那么如何选择呢？记住这个原则。
+外部因素导致的、业务可恢复的情况，用受检异常。
+编程错误、不可恢复的情况，用运行时异常。
+看代码示例，withdraw方法抛出受检异常InsufficientBalanceException。
+deposit方法抛出运行时异常IllegalArgumentException。
+易错点要特别注意：把该受检的做成运行时，调用方就不知道要处理了。

@@ -1,0 +1,1 @@
+来看 GradeManager.java 核心业务类。它是整个程序的大脑，持有两个核心容器：studentMap 存学生信息，scoreMap 存多科成绩。addStudent 方法用 containsKey 检查学号是否重复，防重复添加。addScore 方法先用 containsKey 检查学号是否存在，再检查分数范围零到一百，最后用 computeIfAbsent 自动初始化内层 Map。rankByTotalScore 方法遍历 scoreMap 计算总分，然后用 List 排序。注意业务类的所有方法都返回布尔值，调用方通过返回值就知道操作是否成功。
