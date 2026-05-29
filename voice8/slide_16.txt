@@ -1,0 +1,5 @@
+接下来是F02——按钮与标签互动。
+这个Demo要实现的交互很简单：窗口里有一个标签显示"你好，Swing！"，还有一个按钮写着"点击我"。用户点击按钮，标签就变成"按钮被点击了！"。
+核心模式是：创建组件→注册监听器→事件响应。首先，创建 JFrame 窗口，然后注意——必须调用 setLayout(new FlowLayout())，否则默认的 BorderLayout 会让组件叠在一起。然后创建 JLabel 和 JButton，最关键的一步来了——调用 btn.addActionListener()，传入一个匿名内部类，在 actionPerformed 方法中调用 label.setText() 改变标签文字。
+这里有两个坑：第一，@Override 注解不能省——我之前已经强调过了。第二，不要在 actionPerformed 里写 Thread.sleep()——界面会卡死。
+大家理解这个模式之后，后面所有的Demo其实都在反复使用这个模式。

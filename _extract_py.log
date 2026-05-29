@@ -1,0 +1,26 @@
+=== START ===
+md exists: True
+Read 10527 chars
+Split into 22 parts
+  Page 01: 305 chars -> slide_01.txt
+  Page 02: 344 chars -> slide_02.txt
+  Page 03: 733 chars -> slide_03.txt
+  Page 04: 442 chars -> slide_04.txt
+  Page 05: 772 chars -> slide_05.txt
+  Page 06: 571 chars -> slide_06.txt
+  Page 07: 575 chars -> slide_07.txt
+  Page 08: 533 chars -> slide_08.txt
+  Page 09: 640 chars -> slide_09.txt
+  Page 10: 546 chars -> slide_10.txt
+  Page 11: 264 chars -> slide_11.txt
+  Page 12: 350 chars -> slide_12.txt
+  Page 13: 243 chars -> slide_13.txt
+  Page 14: 352 chars -> slide_14.txt
+  Page 15: 411 chars -> slide_15.txt
+  Page 16: 434 chars -> slide_16.txt
+  Page 17: 352 chars -> slide_17.txt
+  Page 18: 394 chars -> slide_18.txt
+  Page 19: 559 chars -> slide_19.txt
+  Page 20: 304 chars -> slide_20.txt
+  Page 21: 486 chars -> slide_21.txt
+Done! 21 pages

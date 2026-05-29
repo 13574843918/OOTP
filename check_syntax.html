@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><title>JS语法验证</title></head>
+<body>
+<h2>JS语法验证</h2>
+<div id="result">检查中...</div>
+<script>
+try {
+  var xhr = new XMLHttpRequest();
+  xhr.open('GET', '实训10_课堂演示.js?v=' + Date.now(), false);
+  xhr.overrideMimeType('text/plain; charset=utf-8');
+  xhr.send(null);
+  var code = xhr.responseText;
+  
+  // 语法检查：用 Function 只解析不执行（但会执行顶层的 renderAllSlides()）
+  try {
+    var fn = new Function(code);
+    document.getElementById('result').textContent = '✅ 语法正确，准备执行...';
+    
+    // 现在实际执行（捕获运行时错误）
+    try {
+      fn();
+      document.getElementById('result').textContent = '✅ 执行成功';
+    } catch(e) {
+      document.getElementById('result').textContent = '❌ 运行时错误: ' + e.message;
+    }
+  } catch(e) {
+    document.getElementById('result').textContent = '❌ 语法错误: ' + e.message;
+  }
+} catch(e) {
+  document.getElementById('result').textContent = '❌ XHR失败: ' + e.message;
+}
+</script>
+</body>
+</html>

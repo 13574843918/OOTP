@@ -1,0 +1,3 @@
+那通过今天这堂课，大家能学到什么呢？我给大家列了七个明确的目标。
+第一，学会用 JFrame 创建第一个桌面窗口。第二，掌握 JButton 按钮和 ActionListener 事件驱动编程——这是GUI编程最核心的思想。第三，会用 JLabel、JTextField、JPasswordField 这些常用的界面组件。第四，理解 FlowLayout 布局管理器——它决定了组件在窗口中怎么排列。第五，学会用 JOptionPane 弹出消息框。第六，掌握 try-catch 来处理 NumberFormatException 异常。第七，也是最后的检验——能独立完成从空白窗口到加法计算器的5个Demo开发。
+这七个目标环环相扣，每完成一个，你就离"能自己写GUI程序"更近一步。

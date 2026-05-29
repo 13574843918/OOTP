@@ -1,0 +1,9 @@
+来看第一步的具体操作。
+
+环境准备分三步。第一步，MySQL里执行建库语句CREATE DATABASE、建表语句CREATE TABLE，再插入五条初始数据的INSERT。第二步，IDEA创建Java项目，包名叫com.bookstore，然后把mysql-connector-java的jar包导入到项目依赖里。第三步，创建四个Java类文件：Book、DBUtils、BookManager、TestSystem。
+
+建数据库时注意：字符集用utf8mb4，不然中文会变成乱码。JDBC驱动版本必须和MySQL版本匹配——MySQL 8用8.x驱动，MySQL 5.7用5.x驱动。版本对不上连不上数据库，这是新手最容易犯的第一个环境错误。
+
+Book实体类本身不复杂：五个私有属性，对应books表的五列。构造方法两个——无参构造和带四个参数的构造（ID是自增的不需要传）。getter、setter各五个，加上toString。IDEA里Alt+Insert快捷键一键生成，十秒钟搞定。
+
+另外提一句，所有类的第一行package com.bookstore别忘了。没有包名，类之间互相找不到。

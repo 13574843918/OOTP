@@ -3,13 +3,12 @@ import subprocess, sys, time
 from pathlib import Path
 
 voice_dir = Path(__file__).resolve().parent
-prefix = "实训3_课堂演示"
 
 for i in range(1, 20):
     n = f"{i:02d}"
-    txt = voice_dir / f"{prefix}_slide_{n}.txt"
-    mp3 = voice_dir / f"{prefix}_slide_{n}.mp3"
-    srt = voice_dir / f"{prefix}_slide_{n}.srt"
+    txt = voice_dir / f"slide_{n}.txt"
+    mp3 = voice_dir / f"slide_{n}.mp3"
+    srt = voice_dir / f"slide_{n}.srt"
 
     if not txt.exists():
         print(f"  [跳过] {txt.name} 不存在")

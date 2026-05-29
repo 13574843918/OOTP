@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>实训9：医院挂号系统（文件版）—— 课堂讲解PPT</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+/* ===== 全局重置 ===== */
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100vh;overflow:hidden;background:#000}
+body{font-family:'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif;display:flex;flex-direction:column;align-items:center;background:#000}
+
+/* ===== 幻灯片容器 ===== */
+.slides{width:100%;flex:1;display:flex;align-items:center;justify-content:center;position:relative;min-height:0;overflow:hidden}
+.slide{position:absolute;width:100%;height:100%;display:none;padding:18px 44px 20px;background:linear-gradient(160deg,#14142a 0%,#0a0a1e 50%,#0f0a22 100%);color:#e0e0ee;overflow:hidden;will-change:transform,opacity;transition:transform .35s cubic-bezier(.4,0,.2,1),opacity .35s cubic-bezier(.4,0,.2,1)}
+.slide.active{display:flex;flex-direction:column;z-index:5}
+.slides.paging{pointer-events:none}
+
+/* ===== 光晕效果 ===== */
+.slide::before{content:'';position:absolute;width:500px;height:500px;background:radial-gradient(circle,rgba(124,58,237,.07) 0%,transparent 60%);top:-20%;right:-10%;pointer-events:none;animation:g1 12s ease-in-out infinite alternate}
+.slide::after{content:'';position:absolute;width:400px;height:400px;background:radial-gradient(circle,rgba(59,130,246,.05) 0%,transparent 60%);bottom:-25%;left:-8%;pointer-events:none;animation:g2 15s ease-in-out infinite alternate}
+@keyframes g1{0%{transform:translate(0,0)scale(1);opacity:.6}50%{transform:translate(-30px,20px)scale(1.1);opacity:.8}100%{transform:translate(20px,-20px)scale(.95);opacity:.5}}
+@keyframes g2{0%{transform:translate(0,0)scale(1);opacity:.5}50%{transform:translate(25px,-15px)scale(1.15);opacity:.7}100%{transform:translate(-20px,10px)scale(.9);opacity:.4}}
+
+/* ===== 粒子效果 ===== */
+.particles{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.p{position:absolute;border-radius:50%;background:rgba(124,58,237,.1);animation:fp linear infinite}
+.p:nth-child(1){width:4px;height:4px;left:10%;top:20%;animation-duration:18s}
+.p:nth-child(2){width:6px;height:6px;left:30%;top:60%;animation-duration:22s;animation-delay:2s;background:rgba(59,130,246,.08)}
+.p:nth-child(3){width:3px;height:3px;left:55%;top:30%;animation-duration:16s;animation-delay:4s}
+.p:nth-child(4){width:5px;height:5px;left:75%;top:70%;animation-duration:20s;animation-delay:1s;background:rgba(167,139,250,.07)}
+.p:nth-child(5){width:4px;height:4px;left:85%;top:15%;animation-duration:24s;animation-delay:3s}
+.p:nth-child(6){width:7px;height:7px;left:20%;top:85%;animation-duration:19s;animation-delay:5s;background:rgba(59,130,246,.06)}
+.p:nth-child(7){width:3px;height:3px;left:65%;top:10%;animation-duration:21s;animation-delay:6s}
+.p:nth-child(8){width:5px;height:5px;left:45%;top:45%;animation-duration:17s;animation-delay:2.5s;background:rgba(167,139,250,.07)}
+@keyframes fp{0%{transform:translateY(0)translateX(0);opacity:.3}25%{transform:translateY(-30px)translateX(15px);opacity:.6}50%{transform:translateY(-15px)translateX(-8px);opacity:.4}75%{transform:translateY(-40px)translateX(12px);opacity:.7}100%{transform:translateY(0)translateX(0);opacity:.3}}
+
+/* ===== 标题栏 ===== */
+.slide-header{display:flex;align-items:center;gap:10px;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid rgba(124,58,237,.18);flex-shrink:0;position:relative;z-index:1}
+.slide-num{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;background:linear-gradient(135deg,#7c3aed,#a78bfa);color:#fff;border-radius:50%;font-size:20px;font-weight:700;box-shadow:0 0 8px rgba(124,58,237,.25)}
+.slide-title{font-size:20px;font-weight:700;color:#eeeef8;letter-spacing:.3px}
+.slide-subtitle{font-size:20px;color:rgba(255,255,255,.25);margin-left:auto}
+
+/* ===== 主体 ===== */
+.slide-body{flex:1;font-size:20px;line-height:1.55;color:#c8c8dc;position:relative;z-index:1;display:flex;flex-direction:column;justify-content:center;overflow-y:auto}
+.slide-body h3{font-size:22px;color:#ddddf8;margin:4px 0 5px;border-left:3px solid #7c3aed;padding-left:12px}
+.slide-body h4{font-size:20px;color:#c8c8ee;margin:5px 0 4px}
+.slide-body p{margin:3px 0}
+.slide-body ul{padding-left:24px;margin:3px 0}
+.slide-body li{margin:2px 0;line-height:1.55}
+.slide-body li::marker{color:#a78bfa}
+.slide-body table{width:100%;border-collapse:collapse;margin:6px 0;font-size:20px}
+.slide-body th,.slide-body td{border:1px solid rgba(255,255,255,.08);padding:5px 10px;text-align:left}
+.slide-body th{background:rgba(124,58,237,.12);font-weight:600;color:#e0d0ff}
+.slide-body tr:nth-child(even){background:rgba(255,255,255,.015)}
+
+/* ===== 代码块 ===== */
+[data-hl="code-block"]{background:#0a0a1a;border-radius:6px;padding:8px 6px;margin:4px 0;border:1px solid rgba(255,255,255,.04);overflow-x:auto;font-size:20px;line-height:1.5;font-family:'Cascadia Code','Fira Code','Consolas',monospace}
+[data-hl="cl"]{display:flex;white-space:pre}
+[data-hl="cl"] [data-hl="ln"]{display:inline-block;width:36px;flex-shrink:0;color:#546e7a;text-align:right;padding-right:14px;user-select:none;font-size:18px}
+[data-hl="cl"] [data-hl="lc"]{flex:1;white-space:pre}
+[data-hl="code-block"] [data-hl="kw"]{color:#c792ea;font-weight:600}
+[data-hl="code-block"] [data-hl="tp"]{color:#ffcb8b}
+[data-hl="code-block"] [data-hl="str"]{color:#c3e88d}
+[data-hl="code-block"] [data-hl="cm"]{color:#546e7a;font-style:italic}
+[data-hl="code-block"] [data-hl="fn"]{color:#82aaff}
+[data-hl="code-block"] [data-hl="op"]{color:#89ddff}
+[data-hl="code-block"] [data-hl="num"]{color:#f78c6c}
+
+/* ===== Mermaid UML 类图 ===== */
+.mermaid-container{background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.06);border-radius:8px;padding:8px;margin:4px 0;position:relative;overflow:hidden}
+.mermaid-container .mermaid{text-align:center;overflow:visible}
+.mermaid-container svg{max-width:100%;height:auto;display:block;margin:0 auto;background:transparent}
+.mermaid-container .zoom-hint{position:absolute;top:6px;right:10px;font-size:12px;color:rgba(255,255,255,.25);background:rgba(0,0,0,.4);padding:1px 8px;border-radius:4px;pointer-events:none;z-index:5}
+.mermaid-loading{text-align:center;font-size:14px;color:#a78bfa;padding:20px;display:none}
+.mermaid-error{display:none;background:rgba(220,38,38,.12);border:1px solid rgba(220,38,38,.3);border-radius:6px;padding:8px 12px;margin:6px 0;font-size:14px;color:#fca5a5}
+
+/* ===== 底部导航栏 ===== */
+.slide-footer{display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-top:1px solid rgba(255,255,255,.04);flex-shrink:0;position:relative;z-index:1;min-height:40px}
+.page-indicator{font-size:18px;color:rgba(255,255,255,.2);font-family:'Cascadia Code',monospace}
+.footer-nav{display:flex;gap:8px}
+.footer-nav button{padding:4px 14px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.02);border-radius:6px;cursor:pointer;font-size:18px;color:rgba(255,255,255,.45);transition:all .15s}
+.footer-nav button:hover{background:rgba(124,58,237,.2);color:#c8c8ee;border-color:rgba(124,58,237,.3)}
+.footer-nav button:disabled{opacity:.25;cursor:not-allowed}
+
+/* ===== 进度条 ===== */
+.progress-bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,#7c3aed,#a78bfa);z-index:200;transition:width .3s ease}
+
+/* ===== 字幕浮层 ===== */
+.subtitle-container{position:fixed;bottom:15px;left:0;width:100%;z-index:100;pointer-events:none;text-align:center;display:none}
+.subtitle-text{display:block;width:100%;font-size:22px;font-weight:500;line-height:1.5;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,0.9),0 0 4px rgba(0,0,0,0.8);min-height:78px;font-family:'Microsoft YaHei','PingFang SC',system-ui,sans-serif;background:rgba(0,0,0,0.5);padding:6px 0;box-sizing:border-box}
+.subtitle-text .sub-line{display:block;opacity:0;transform:translateY(8px);animation:subFadeIn 0.25s ease forwards}
+.subtitle-text .sub-line+.sub-line{margin-top:4px}
+@keyframes subFadeIn{to{opacity:1;transform:translateY(0)}}
+
+/* ===== 音频控制栏 ===== */
+.voice-controls{position:fixed;bottom:63px;right:24px;z-index:101;display:flex;align-items:center;gap:10px;pointer-events:auto;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.06);border-radius:10px;padding:6px 14px}
+.audio-btn{background:rgba(124,58,237,.15);border:1px solid rgba(124,58,237,.25);border-radius:6px;color:#a78bfa;cursor:pointer;font-size:20px;padding:4px 12px;transition:all .15s;font-family:inherit}
+.audio-btn:hover{background:rgba(124,58,237,.25)}
+.audio-btn.playing{background:rgba(34,197,94,.15);border-color:rgba(34,197,94,.25);color:#86efac}
+.speed-group{display:flex;align-items:center;gap:4px;border-left:1px solid rgba(255,255,255,.08);padding-left:10px}
+.speed-btn{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:4px;color:rgba(255,255,255,.5);cursor:pointer;font-size:20px;padding:2px 8px;transition:all .12s;white-space:nowrap;font-family:inherit}
+.speed-btn:hover{background:rgba(124,58,237,.18);color:#c8c8ee}
+.speed-btn.active{background:rgba(124,58,237,.25);border-color:rgba(124,58,237,.4);color:#a78bfa;font-weight:600}
+
+/* ===== 封面 ===== */
+.slide-cover{justify-content:center;align-items:center;text-align:center;background:linear-gradient(135deg,#0f0a22 0%,#1a0a30 50%,#0a0a1e 100%)}
+.slide-cover .slide-title{font-size:36px;color:#eeeef8;margin-bottom:8px;position:relative;z-index:1}
+.slide-cover .slide-sub{font-size:22px;color:rgba(255,255,255,.55);margin-bottom:20px;position:relative;z-index:1}
+.slide-cover .slide-meta{font-size:18px;color:rgba(255,255,255,.25);position:relative;z-index:1;letter-spacing:2px}
+.slide-cover .slide-tagline{margin-top:30px;font-size:16px;color:rgba(167,139,250,.45);font-style:italic;position:relative;z-index:1}
+.cover-badge{display:inline-block;padding:4px 18px;border-radius:20px;background:rgba(124,58,237,.15);border:1px solid rgba(124,58,237,.25);color:#a78bfa;font-size:18px;margin-bottom:16px;position:relative;z-index:1}
+
+/* ===== 高亮/警告/提示/说明框 ===== */
+.highlight-box{background:linear-gradient(135deg,rgba(34,197,94,.06),rgba(34,197,94,.02));border-left:3px solid #22c55e;padding:10px 16px;border-radius:0 8px 8px 0;margin:8px 0;font-size:18px;color:#86efac;box-shadow:0 1px 4px rgba(0,0,0,.15);transition:all .2s}
+.highlight-box:hover{background:rgba(34,197,94,.09);border-left-color:#4ade80;color:#a7f3d0}
+.highlight-box strong{color:#d0f0e0;font-weight:700}
+.warn-box{background:rgba(234,179,8,.06);border-left:3px solid #eab308;padding:8px 14px;border-radius:0 5px 5px 0;margin:4px 0;font-size:20px;color:#fde68a}
+.tip-box{background:rgba(59,130,246,.06);border-left:3px solid #3b82f6;padding:8px 14px;border-radius:0 5px 5px 0;margin:4px 0;font-size:20px;color:#93c5fd}
+.desc-box{background:rgba(124,58,237,.05);border:1px solid rgba(124,58,237,.1);border-left:3px solid #7c3aed;padding:8px 14px;border-radius:0 5px 5px 0;margin:4px 0;font-size:20px;color:rgba(255,255,255,.55)}
+
+/* ===== 功能树 ===== */
+.d-tree{display:flex;flex-direction:column;align-items:center;gap:10px;padding:4px 0}
+.d-tree .root{padding:10px 30px;background:linear-gradient(135deg,#7c3aed,#a78bfa);border-radius:10px;color:#fff;font-size:24px;font-weight:700;box-shadow:0 0 24px rgba(124,58,237,.35);position:relative}
+.d-tree .root::after{content:'▼';position:absolute;bottom:-16px;left:50%;transform:translateX(-50%);color:rgba(124,58,237,.3);font-size:18px}
+.d-tree .branches{display:flex;gap:10px;position:relative;padding-top:16px;width:100%}
+.d-tree .branches::before{content:'';position:absolute;top:0;left:4%;right:4%;height:2px;background:linear-gradient(90deg,transparent,rgba(124,58,237,.3),transparent)}
+.d-tree .branch{display:flex;flex-direction:column;align-items:center;gap:4px;position:relative;flex:1}
+.d-tree .branch::before{content:'';position:absolute;top:-16px;width:1px;height:16px;background:rgba(124,58,237,.2)}
+.d-tree .node{padding:8px 10px;border-radius:8px;font-size:20px;text-align:center;line-height:1.4;width:100%;border:2px solid rgba(255,255,255,.06);background:rgba(255,255,255,.02);transition:all .2s}
+.d-tree .node:hover{transform:translateY(-2px) scale(1.04);box-shadow:0 4px 16px rgba(0,0,0,.15)}
+.d-tree .node .fn{font-weight:600;display:block}
+.d-tree .node .d{font-size:16px;color:rgba(255,255,255,.35);margin-top:2px}
+.d-tree .node.p-high{border-color:rgba(239,68,68,.25);background:rgba(239,68,68,.04)}
+.d-tree .node.p-high .fn{color:#fca5a5}
+.d-tree .node.p-mid{border-color:rgba(234,179,8,.2);background:rgba(234,179,8,.03)}
+.d-tree .node.p-mid .fn{color:#fde68a}
+.d-tree .node.p-green{border-color:rgba(34,197,94,.2);background:rgba(34,197,94,.03)}
+.d-tree .node.p-green .fn{color:#86efac}
+.d-tree .branch-children{display:flex;gap:6px;width:100%;margin-top:4px}
+.d-tree .branch-child{flex:1;padding:6px 8px;border-radius:6px;font-size:18px;text-align:center;line-height:1.3;border:1px solid rgba(255,255,255,.04);background:rgba(255,255,255,.015);color:rgba(255,255,255,.45);min-width:0}
+
+/* ===== 特性列表（features） ===== */
+.feature-list{margin:6px 0}
+.feature-item{padding:5px 12px;margin:3px 0;border-left:3px solid rgba(124,58,237,.2);background:rgba(255,255,255,.01);border-radius:0 4px 4px 0;font-size:20px;line-height:1.4}
+.feature-item .fn{font-weight:600;color:#ddddf8}
+.feature-item .d{color:rgba(255,255,255,.5);margin-left:10px}
+.feature-item.f-high{border-left-color:#ef4444}
+.feature-item.f-mid{border-left-color:#eab308}
+.feature-item.f-low{border-left-color:#22c55e}
+
+/* ===== 面板卡片网格 ===== */
+.panel-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0;flex:1;align-content:center}
+.panel-card{background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.05);border-radius:8px;padding:8px 12px;border-left:3px solid rgba(124,58,237,.3);display:flex;flex-direction:column;gap:4px}
+.panel-card .panel-header{display:flex;align-items:center;gap:6px;font-weight:600;color:#ddddf8;font-size:20px}
+.panel-card .panel-icon{font-size:22px}
+.panel-card .panel-body{font-size:20px;color:#c8c8dc;line-height:1.5}
+.panel-card .panel-body p{margin:2px 0}
+.panel-card .panel-body ul{padding-left:0;margin:2px 0;list-style:none}
+.panel-card .panel-body li{position:relative;padding-left:18px;margin:2px 0;line-height:1.5;color:#c8c8dc}
+.panel-card .panel-body li::before{content:'';position:absolute;left:0;top:10px;width:6px;height:6px;border-radius:50%}
+.panel-card.panel-red{border-left-color:#ef4444}
+.panel-card.panel-red .panel-body li::before{background:#ef4444}
+.panel-card.panel-yellow{border-left-color:#eab308}
+.panel-card.panel-yellow .panel-body li::before{background:#eab308}
+.panel-card.panel-blue{border-left-color:#3b82f6}
+.panel-card.panel-blue .panel-body li::before{background:#3b82f6}
+.panel-card.panel-purple{border-left-color:#7c3aed}
+.panel-card.panel-purple .panel-body li::before{background:#7c3aed}
+
+/* ===== 步骤列表 ===== */
+.steps{display:flex;flex-direction:column;gap:4px;margin:4px 0}
+.step-item{display:flex;gap:10px;padding:6px 12px;background:rgba(255,255,255,.01);border-radius:6px;border:1px solid rgba(255,255,255,.04)}
+.step-item .s-time{flex-shrink:0;width:50px;font-size:16px;color:rgba(255,255,255,.25);font-family:'Cascadia Code',monospace;padding-top:2px}
+.step-item .s-body{flex:1}
+.step-item .s-title{font-weight:600;color:#ddddf8;font-size:20px}
+.step-item .s-desc{font-size:20px;color:rgba(255,255,255,.45);margin-top:1px}
+
+/* ===== 分值卡 ===== */
+.score-card{display:flex;gap:10px;margin:6px 0}
+.score-card .sc{flex:1;text-align:center;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,.06);background:rgba(255,255,255,.02)}
+.score-card .sc .sc-num{font-size:28px;font-weight:700;color:#a78bfa}
+.score-card .sc .sc-label{font-size:16px;color:rgba(255,255,255,.35);margin-top:2px}
+
+/* ===== 进度条时间轴 ===== */
+.time-bar{display:flex;gap:2px;margin:6px 0;height:22px}
+.time-bar .tb{display:flex;align-items:center;justify-content:center;font-size:14px;color:rgba(255,255,255,.6);border-radius:4px;padding:0 4px}
+.tb1{background:rgba(59,130,246,.15)}
+.tb2{background:rgba(124,58,237,.18)}
+.tb3{background:rgba(34,197,94,.12)}
+.tb4{background:rgba(234,179,8,.12)}
+.tb5{background:rgba(239,68,68,.12)}
+
+/* ===== UML 类图 ===== */
+.uml-container{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;padding:6px 0}
+.uml-class{border:2px solid rgba(124,58,237,.25);border-radius:8px;background:rgba(10,10,30,.5);min-width:200px;max-width:280px;flex:1}
+.uml-class .uml-head{padding:6px 12px;background:linear-gradient(135deg,rgba(124,58,237,.15),rgba(167,139,250,.08));border-bottom:2px solid rgba(124,58,237,.2);font-weight:700;font-size:20px;color:#ddddf8;text-align:center}
+.uml-class .uml-section{padding:4px 8px;border-bottom:1px solid rgba(255,255,255,.04);font-size:18px;color:rgba(255,255,255,.5)}
+.uml-class .uml-field{padding:2px 10px;font-size:18px;color:#e0e0ee;font-family:'Cascadia Code','Consolas',monospace}
+.uml-class .uml-field .acc{color:#7c3aed;font-weight:700;margin-right:4px}
+.uml-class .uml-method{padding:2px 10px;font-size:18px;color:#c8c8dc;font-family:'Cascadia Code','Consolas',monospace}
+.uml-class .uml-method .acc{color:#7c3aed;font-weight:700;margin-right:4px}
+.uml-class .uml-method .note{color:rgba(255,255,255,.3);font-size:16px;margin-left:6px;font-family:inherit}
+.uml-lines{margin:6px 0;text-align:center;font-size:18px;color:rgba(255,255,255,.35)}
+.uml-lines .ul{display:inline-block;margin:2px 8px}
+.uml-lines .arr{color:#a78bfa;font-weight:700}
+
+/* ===== 全屏提示 ===== */
+.fullscreen-hint{position:fixed;bottom:70px;left:50%;transform:translateX(-50%);z-index:99;font-size:16px;color:rgba(255,255,255,.08);pointer-events:none}
+</style>
+</head>
+<body>
+
+<!-- ===== 进度条 ===== -->
+<div class="progress-bar" id="progress-bar"></div>
+
+<!-- ===== 粒子效果 ===== -->
+<div class="particles">
+  <div class="p"></div><div class="p"></div><div class="p"></div>
+  <div class="p"></div><div class="p"></div><div class="p"></div>
+  <div class="p"></div><div class="p"></div>
+</div>
+
+<!-- ===== 幻灯片容器 ===== -->
+<div class="slides" id="slides"></div>
+
+<!-- ===== 字幕浮层 ===== -->
+<div class="subtitle-container" id="subtitle-container">
+  <div class="subtitle-text" id="subtitle-text"></div>
+</div>
+
+<!-- ===== 音频控制栏 ===== -->
+<div class="voice-controls" id="global-voice-controls">
+  <button class="audio-btn" id="global-audio-btn" title="播放/暂停讲解">▶ 讲解</button>
+  <div class="speed-group" id="global-speed-group">
+    <button class="speed-btn" data-speed="0.5">0.5×</button>
+    <button class="speed-btn" data-speed="0.75">0.75×</button>
+    <button class="speed-btn active" data-speed="1.0">1×</button>
+    <button class="speed-btn" data-speed="1.25">1.25×</button>
+    <button class="speed-btn" data-speed="1.5">1.5×</button>
+    <button class="speed-btn" data-speed="2.0">2×</button>
+  </div>
+</div>
+
+<!-- ===== 全屏提示 ===== -->
+<div class="fullscreen-hint">← → 翻页 · F11 全屏 · ▶ 讲解</div>
+
+<!-- ===== 错误诊断 ===== -->
+<script>
+window.addEventListener('error', function(e) {
+  document.body.innerHTML = '<div style="color:#f00;background:#fff;padding:20px;font-size:18px;font-family:sans-serif">'
+    + '<h2>JS 运行时错误</h2>'
+    + '<p><b>消息:</b> ' + e.message + '</p>'
+    + '<p><b>文件:</b> ' + e.filename + '</p>'
+    + '<p><b>行号:</b> ' + e.lineno + ':' + e.colno + '</p>'
+    + '</div>';
+});
+window.onerror = function(msg, url, line, col, err) {
+  document.body.innerHTML = '<div style="color:#f00;background:#fff;padding:20px;font-size:18px;font-family:sans-serif">'
+    + '<h2>JS 错误 (onerror)</h2>'
+    + '<p><b>消息:</b> ' + msg + '</p>'
+    + '<p><b>行号:</b> ' + line + ':' + col + '</p>'
+    + (err ? '<p><b>堆栈:</b><pre>' + err.stack + '</pre></p>' : '')
+    + '</div>';
+  return true;
+};
+setTimeout(function() {
+  if (typeof window._slidesReady === 'undefined') {
+    document.body.innerHTML = '<div style="color:#f00;background:#fff;padding:40px;font-size:18px;font-family:sans-serif;line-height:1.8">'
+      + '<h2>⚠️ 页面加载失败</h2>'
+      + '<p><b>原因：</b>JavaScript 主脚本存在语法错误，未能正常加载。</p>'
+      + '<p>请按 <kbd>F12</kbd> 打开开发者工具 → Console（控制台）查看具体错误。</p>'
+      + '</div>';
+  }
+}, 3000);
+</script>
+
+<script src="voice9/slide_subtitles9.js"></script>
+<script src="实训9_医院挂号系统_课堂演示.js"></script>
+
+</body>
+</html>

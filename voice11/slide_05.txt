@@ -1,0 +1,21 @@
+好，进入今天第一个知识点——JDBC的概述和它的核心六步流程。
+
+JDBC全称是Java Database Connectivity，Java数据库连接。它是Java访问数据库的标准API。不管你用的是MySQL、Oracle还是PostgreSQL，JDBC这套接口都一样。换数据库只需要换一个驱动jar包，Java代码几乎不用改——这就是面向接口编程的好处。
+
+那这六步流程到底是哪六步呢？我编了一个口诀，可以记一下：加载驱动连数据库，创建语句执行它，处理结果关资源。
+
+来，一步一步看。
+
+第一步，加载驱动。代码是Class.forName("com.mysql.cj.jdbc.Driver")。这一步的作用是把MySQL的驱动程序类加载到JVM中。JDBC 4.0之后，如果驱动jar包里包含了META-INF/services的自动注册文件，这一步可以省略。但对于初学者，我还是建议写上去，明确表达"我在加载驱动"。
+
+第二步，获取连接。调DriverManager.getConnection，传入三个参数——数据库URL、用户名、密码。URL的格式是固定的：jdbc:mysql://主机地址:端口号/数据库名。
+
+第三步，创建预编译语句。调conn.prepareStatement，把SQL传进去，参数用问号占位。
+
+第四步，执行SQL。查询用executeQuery，返回ResultSet。增删改用executeUpdate，返回int表示影响行数。
+
+第五步，处理结果。while循环调rs.next逐行读取，每一行通过getXxx方法拿到列值。
+
+第六步，关闭资源。先关ResultSet，再关PreparedStatement，最后关Connection——顺序跟创建相反。
+
+我们来看一段完整代码。这段代码展示了从加载驱动到关闭资源的完整六步。大家先有个整体印象，不需要逐行记住，后面会反复用到这个模式。

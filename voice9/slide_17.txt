@@ -1,0 +1,13 @@
+第三步，编写 HospitalSystem 类，五十分钟。这是整个系统的核心，我把它的四个方法分为"读"和"写"两大类给大家串讲。
+
+先看"读"这一类。第一个是 loadDoctors 方法，负责从文件读取医生数据到 ArrayList。流程很清晰：先清空集合、检查文件是否存在，然后用 try-with-resources 创建 Scanner，逐行读取、trim 去空格、跳过空行、按逗号分割、构造 Doctor 对象、添加到集合。大家注意看，这段代码把前面学的知识点全部串联起来了，是实训七到九的一次综合检阅。
+
+第二个"读"的方法是 showAllDoctors，负责在控制台以表格形式显示医生列表。代码很简单：判空，打印表头，增强 for 遍历输出。
+
+再看"写"这一类。最核心的是 registerPatient，负责患者挂号。先自动生成挂号编号，用 String.format 格式化成 R 开头六位数字。然后创建带时间的 Patient 对象。最后用 PrintWriter 追加模式写入文件，记得 flush。
+
+这里我强调三道防线：第一，loadDoctors 中的 trim 和空行跳过，是数据进入内存的第一道关卡。第二，registerPatient 的追加模式 true 千万不能忘——忘了就是覆盖写入，历史记录全丢。第三，写入后一定 flush，否则数据还在缓冲区，程序崩溃就白写了。
+
+最后一个"读"的方法是 showAllRecords，读取 patients.txt 并格式化显示，跟 loadDoctors 流程类似。
+
+好，HospitalSystem 完成后，再加上 TestSystem 表现层串联主菜单，整个系统的骨架就搭好了。接下来我们要用十二个测试用例来验证它。

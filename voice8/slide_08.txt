@@ -1,0 +1,4 @@
+第四个知识点，我们来讲 FlowLayout 布局管理器和 JPasswordField 密码框。
+先问大家一个问题：你把一个 JLabel 和一个 JButton 放进 JFrame，它们会怎么排列？答案是——JFrame 默认使用的是 BorderLayout，如果你直接 add 多个组件，后添加的会把前面的覆盖掉。所以，我们必须显式地告诉JFrame："请用 FlowLayout 来排列我的组件。"
+FlowLayout 是最简单的布局管理器——组件按添加顺序从左到右排列，一行排满了就自动换到下一行。打个比方，就像你在写作文的时候，字从左到右写，一行写满了就换行。有三种对齐方式：左对齐、居中、右对齐，默认是居中。
+讲完了组件在窗口里是怎么排列的，接下来我们再看一个新组件——JPasswordField 密码框。它和 JTextField 长得很像，但功能上有一个关键区别：JTextField 用 getText() 获取输入，但 JPasswordField 用的是 getPassword()——而且返回的是 char 数组，不是 String。这是出于安全考虑的，因为 char 数组在用完之后可以手动清空，而 String 会被保留在内存里。

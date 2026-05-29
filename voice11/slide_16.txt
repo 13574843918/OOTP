@@ -1,0 +1,11 @@
+第二步，写DBUtils和BookManager的前三个方法。
+
+DBUtils的代码在前面知识点部分已经完整展示过了，这里不重复。直接跳到BookManager的F01到F03。
+
+F01，查询所有图书。SQL最简——SELECT * FROM books。try-with-resources包三个资源，executeQuery执行，while循环遍历ResultSet，每一行new一个Book，setter填值，printf格式化输出。这里printf用%-5d、%-30s这样的格式可以让输出对齐，看起来像一张表格。
+
+F02，按ID查询。SQL多了WHERE id = ?。setInt绑定参数。注意这里用的是if(rs.next)而不是while——因为按ID查最多只返回一行。查到就封装成Book对象返回，没查到返回null。调用方通过判断返回值是不是null就知道查没查到。
+
+F03，添加图书。INSERT INTO books (name, author, price, stock) VALUES (?, ?, ?, ?)。四个问号对应四列，用setString、setString、setDouble、setInt绑定。executeUpdate返回int，1表示插入成功，0表示失败。
+
+这里要特别记住：executeQuery返回ResultSet，用于查询；executeUpdate返回int，用于增删改。两个方法用反了会抛SQLException。这个错非常常见，面试也经常考。

@@ -789,7 +789,7 @@ let currentSpeed = 1.0;
 
 function loadSlideAudio(pageNum) {
   if (audioEl) { audioEl.pause(); audioEl = null; }
-  rafSubIdx = 0;
+  rafSubIdx = -1;
   subtitles = slideSubtitles[pageNum - 1] || [];
 
   // 隐藏字幕浮层（翻页时不再处于播放状态）
@@ -856,9 +856,7 @@ function togglePlay() {
     isPlaying = false;
     var btn = document.getElementById('global-audio-btn');
     if (btn) { btn.textContent = '▶ 讲解'; btn.classList.remove('playing'); }
-    // 隐藏字幕浮层
-    var subContainer = document.querySelector('.subtitle-container');
-    if (subContainer) subContainer.classList.remove('active');
+    // 暂停时保留字幕浮层（不隐藏），让用户看到当前讲解的字幕
   }
 }
 

@@ -815,7 +815,7 @@ function loadSlideAudio(pageNum) {
     audioEl.load();
     audioEl = null;
   }
-  rafSubIdx = 0;
+  rafSubIdx = -1;  // 用 -1 确保第一条字幕触发更新
   subtitles = (typeof slideSubtitles !== 'undefined' && slideSubtitles[pageNum - 1]) || [];
 
   // 立刻显示第一段字幕（不等待播放）

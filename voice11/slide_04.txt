@@ -1,0 +1,15 @@
+接下来看一下今天要用到的技术栈。
+
+第一个，JDBC API。核心接口是DriverManager和Connection，用来获取数据库连接。
+
+第二个，PreparedStatement。所有SQL都用这个，问号占位符绑定参数，再强调一遍——禁止字符串拼接。
+
+第三个，ResultSet。调next方法让游标下移一行，然后用getXxx方法读取列值。
+
+第四个，try-with-resources。在try后面的括号里声明连接、语句、结果集，Java自动帮我们调用close，不用手写finally块。
+
+第五个，MySQL。需要建库、建表，插入五条初始数据。
+
+最后是四层的架构安排——Book实体类、DBUtils工具类、BookManager业务类、TestSystem控制类，四层各司其职。
+
+这里有一个重点提醒：整个实训所有SQL一律使用PreparedStatement，发现一处字符串拼接，考核直接扣分。大家一定要记住。

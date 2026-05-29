@@ -1,0 +1,1 @@
+#!/usr/bin/env python3\nimport re\nmd = open('D:/AI项目/面向对象实训/技能文档/实训8_Swing界面入门_逐字稿.md', encoding='utf-8').read()\npages = re.split(r'^## 第(\d+)页.*?$', md, flags=re.MULTILINE)\nprint('Total blocks:', len(pages))\nfor i, p in enumerate(pages[:6]):\n    print(f'  [{i}]: {repr(p[:80])}...')\n

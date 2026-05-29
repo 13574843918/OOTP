@@ -820,7 +820,7 @@ document.addEventListener('keydown', (e) => {
 // ============================================================
 let audioEl = null;
 let audioSubtitles = [];
-let rafSubIdx = 0;
+let rafSubIdx = -1;
 let subPlaying = false;
 let subSpeed = 1.0;
 
@@ -842,7 +842,7 @@ function loadAudio(pageNum) {
     const lines = ov.querySelectorAll('.sub-line');
     lines.forEach(el => el.textContent = '');
   }
-  rafSubIdx = 0;
+  rafSubIdx = -1;
 
   // 创建新 audio
   audioEl = new Audio('voice2/slide_' + String(pageNum).padStart(2, '0') + '.mp3');
@@ -851,7 +851,6 @@ function loadAudio(pageNum) {
 
   // 加载该页字幕
   audioSubtitles = (typeof slideSubtitles !== 'undefined' && slideSubtitles[pageNum - 1]) || [];
-  rafSubIdx = 0;
 
   // 更新页面标签
   document.getElementById('voicePageLabel').textContent = '第 ' + (pageNum) + ' / ' + slides.length + ' 页';

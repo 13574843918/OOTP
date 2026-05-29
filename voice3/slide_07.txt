@@ -1,4 +1,9 @@
-来看知识点三：增强for循环。
-增强for循环可以自动遍历集合，不需要手动维护索引，但是它是只读操作，不能在循环中直接删除元素。
-语法是for括号里写Item item冒号items，然后就可以直接使用item了。这种写法比较简洁，但是一定要注意，如果尝试在增强for里调用items点remove，会抛出ConcurrentModificationException并发修改异常。
-需要安全删除的时候，请使用迭代器来代替增强for。
+第三个知识点：增强for循环——for-each。
+
+增强for循环就像工厂里的传送带——把集合里的元素一个个送到你面前，你只管处理就行，完全不用管索引。
+
+来看代码。showCart方法中，for括号里写Item item冒号items——意思是依次从items集合里取出每一个Item对象，赋给变量item，然后打印。这比普通for循环少写了索引声明和长度判断，代码简洁很多。calculateTotal方法也是一样，用for-each遍历累加每个商品的小计金额。
+
+但是有一个非常重要的注意事项：在for-each遍历的过程中，如果调用items.remove方法删除元素，会抛出ConcurrentModificationException并发修改异常。为什么呢？因为for-each内部使用了迭代器，你在外面直接修改集合结构，迭代器就懵了。那遍历中想删除怎么办？用迭代器的remove方法——这是我们下一个知识点要讲的内容。
+
+好，本实训中showCart和calculateTotal两个方法都用了for-each遍历。接下来我们看迭代器。

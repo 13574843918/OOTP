@@ -1,4 +1,5 @@
-来看本实训用到的技术栈。
-开发模式采用面向对象分析与设计，运行环境是JDK17加IntelliJ IDEA。数据存储使用ArrayList动态集合，核心技术包括ArrayList、泛型、增强for循环、迭代器和Collections排序方法。
-分层架构分为三层：实体层的Item，业务层的ShoppingCart，和UI层的TestSystem。
-核心知识点是本实训考核重点，务必逐个掌握。
+来看技术栈总览。Java SE是编程语言基础，我们用的是JDK17，纯控制台应用，不需要图形界面。
+
+核心数据结构是ArrayList，放在ShoppingCart内部用来存储所有商品。泛型用来限定集合元素类型，写成ArrayList这样，编译时就能检查类型安全。增强for循环用于遍历集合——showCart显示商品、calculateTotal累加总价都用它。迭代器Iterator用于安全删除，在removeItem方法中用到。排序用的是Collections.sort加上Lambda表达式。最后，方法重写Override用在Item的toString方法中，自定义商品表格输出。
+
+技术栈的核心考点就一个：ArrayList集合的增删改查和遍历。好，接下来我们进入知识点讲解。

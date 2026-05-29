@@ -18,6 +18,8 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 .nav-menu{display:flex;gap:2rem;list-style:none}
 .nav-link{text-decoration:none;color:var(--dim);font-size:.82rem;transition:color .2s}
 .nav-link:hover,.nav-link.active{color:var(--purple)}
+.hamburger{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer}
+.bar{width:22px;height:2px;background:var(--text-main,#f1f0ff);border-radius:2px}
 /* ===== 主体 ===== */
 .page-wrap{display:flex;max-width:1400px;margin:0 auto;padding-top:54px;flex:1;width:100%;position:relative;z-index:1}
 /* ===== 左侧导航 ===== */
@@ -86,7 +88,7 @@ table.kc-t tr:hover td{background:rgba(139,92,246,.02)}
 .ft-in{max-width:1100px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.8rem}
 .ft-t{color:var(--muted);font-size:.75rem}
 @media(max-width:960px){.sidebar{width:200px;min-width:200px;padding-left:.5rem}.content{padding:1.2rem}.kg{grid-template-columns:1fr}.page-title{font-size:1.3rem}.footer{margin-left:0;padding:1rem}}
-@media(max-width:700px){.sidebar{display:none}.page-wrap{display:block}.content{padding:.8rem}.nav-menu{display:none}.page-title{font-size:1.1rem}}
+@media(max-width:700px){.sidebar{display:none}.page-wrap{display:block}.content{padding:.8rem}.nav-menu{display:none}.hamburger{display:flex}.page-title{font-size:1.1rem}}
 </style>
 </head>
 <body>
@@ -96,11 +98,15 @@ table.kc-t tr:hover td{background:rgba(139,92,246,.02)}
       <span class="logo-icon">&lt;OOP/&gt;</span>
       <span class="logo-text">实训平台</span>
     </a>
-    <ul class="nav-menu">
+    <ul class="nav-menu" id="navMenu">
       <li><a href="index.html" class="nav-link">首页</a></li>
       <li><a href="index.html#courses" class="nav-link">实训课程</a></li>
+      <li><a href="index.html#syllabus" class="nav-link">课程目录</a></li>
       <li><a href="help.html" class="nav-link active">知识点速查</a></li>
     </ul>
+    <button class="hamburger" id="hamburgerBtn" aria-label="菜单">
+      <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+    </button>
   </nav>
 </header>
 
@@ -463,6 +469,20 @@ return h+'</table>';
 
 // 默认显示模块1
 renderModule(0);
+})();
+
+// 汉堡菜单切换
+(function(){
+  var btn = document.getElementById('hamburgerBtn');
+  var menu = document.getElementById('navMenu');
+  if (btn && menu) {
+    btn.addEventListener('click', function(){
+      menu.classList.toggle('active');
+    });
+    document.querySelectorAll('.nav-link').forEach(function(l){
+      l.addEventListener('click', function(){ menu.classList.remove('active'); });
+    });
+  }
 })();
 </script>
 </body>

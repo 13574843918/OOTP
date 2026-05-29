@@ -1,0 +1,6 @@
+最后一个，也是最复杂的一个——F05 加法计算器。
+这个Demo把所有知识点都串起来了。页面结构是这样：两个文本框输入数字、中间一个"+"号、一个等号、一个结果标签、一个"相加"按钮。
+用户输入两个数字后点击"相加"按钮，程序用 Double.parseDouble() 把字符串解析成 double，计算和然后显示在结果标签里。但如果用户输入的不是数字呢？比如输入了"abc"或者什么都不输入——parseDouble 就会抛出 NumberFormatException，如果不处理，程序就崩溃了。
+所以我们要用 try-catch 把解析代码包起来，在 catch 块中用 JOptionPane 弹出错误提示框。这就是"防御性编程"——你无法控制用户输入什么，但你可以确保程序不会因为非法输入而崩溃。
+我再次强调：NumberFormatException 是必考重点！try-catch 配合 JOptionPane 是标准的防御组合，大家一定要熟练。
+F05完成之后，你就已经掌握了：JFrame、JLabel、JButton、JTextField、FlowLayout、ActionListener、JOptionPane、try-catch……这些东西组合在一起，就是Swing图形界面编程的完整基础。

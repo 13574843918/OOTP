@@ -1,0 +1,1 @@
+import sys, os\nprint("Python OK")\nsys.stdout.flush()\n\nmd_path = "D:\\AI项目\\面向对象实训\\技能文档\\实训8_Swing界面入门_逐字稿.md"\nprint(f"File exists: {os.path.exists(md_path)}")\nsys.stdout.flush()\n\nif os.path.exists(md_path):\n    text = open(md_path, encoding='utf-8').read()\n    print(f"Read {len(text)} chars")\n

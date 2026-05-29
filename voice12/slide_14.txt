@@ -1,0 +1,1 @@
+好，接下来我们看看编码实验的步骤。一共五步，我快速过一遍。第一步，在IDEA里面新建一个Java项目，名字叫MultiThreadTrain，包名叫com.train。第二步，写奇偶打印的三个类——OddPrinter、EvenPrinter和OddEvenTest，理解线程的创建和启动。第三步，写不加锁售票的TicketSeller和TicketSystem，运行观察竞态条件的出现。第四步，写加锁售票的TicketSellerLock和TicketSystemLock，用synchronized解决问题，对比效果。第五步，运行对比分析，做截图，填写测试表格，提交实训报告。整个顺序就是先继承后接口、先不加锁后加锁、先观察后总结。按照这个节奏来，不会乱。接下来我们详细拆解每一步的代码怎么写。

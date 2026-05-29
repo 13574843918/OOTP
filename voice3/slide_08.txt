@@ -1,4 +1,11 @@
-来看知识点四：迭代器。
-Iterator是集合遍历与安全删除的标准方式。首先调用items点iterator获取迭代器，然后用while循环，hasNext判断是否还有下一个元素，next方法获取元素。
-如果需要对元素进行删除，调用it点remove就可以了。但是需要注意，每一次next之后只能remove一次，连续两次remove会抛出IllegalStateException异常。
-迭代器的remove方法是遍历中修改集合的唯一安全方式，一定要记住。
+第四个知识点：迭代器Iterator。
+
+Iterator就像图书馆里的检索员——一次查一本书，查到目标之后可以安全地把那本书抽走，不会把整个书架弄乱。
+
+使用迭代器分为三步：第一步，调用hasNext判断是否还有下一个元素；第二步，调用next获取当前元素；第三步，如果符合条件，调用remove删除当前元素。注意，remove必须在next之后调用，而且一次next之后只能调用一次remove。
+
+来看本实训中removeItem方法的完整代码。先通过items.iterator获取迭代器。然后while循环遍历，每循环一次先hasNext判断，再next取出元素。如果当前元素的ID和传入的ID匹配——这里用equalsIgnoreCase忽略大小写比较——就调用迭代器的remove方法安全删除。删除成功返回true。如果遍历完都没找到，返回false。
+
+这里要特别强调：迭代器的remove方法是遍历过程中删除元素的唯一安全方式。如果用集合自己的remove方法，一定会抛异常。
+
+好，四个核心知识点讲完了。接下来我们看排序和方法重写。

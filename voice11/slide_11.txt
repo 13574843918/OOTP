@@ -1,0 +1,17 @@
+六个知识点讲完了，来看一下整个系统的功能结构。
+
+整个图书管理系统围绕六个核心功能加退出系统展开。来，一个一个看。
+
+查询所有，对应SQL是SELECT星号，while循环遍历所有记录，printf格式化输出成表格。
+
+按ID查询，SELECT加WHERE条件，setInt绑定参数，if判断取单行封装成Book对象。
+
+添加图书，INSERT INTO VALUES，四个问号分别对应书名、作者、价格、库存。
+
+删除图书，DELETE FROM WHERE id等于问号，删之前让用户确认，防止误操作。
+
+修改价格，UPDATE SET price等于问号WHERE id等于问号，两个参数绑定，返回影响行数。
+
+统计报表，五个聚合函数一行输出——COUNT总数、MAX最高价、MIN最低价、AVG平均价、SUM库存总量。
+
+这六个功能覆盖了四种SQL类型：SELECT查询、INSERT新增、DELETE删除、UPDATE修改。增删改查一个都不少。

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><title>实训9 Slide 12 Mermaid诊断</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+body{background:#0a0a1e;color:#e0e0ee;font-family:sans-serif;padding:20px}
+pre{background:#1e1e2e;color:#89ddff;padding:12px;border-radius:6px;overflow:auto}
+.ok{background:rgba(34,197,94,.12);border-left:4px solid #22c55e;padding:10px;margin:8px 0;border-radius:4px}
+.err{background:rgba(220,38,38,.12);border-left:4px solid #dc2626;padding:10px;margin:8px 0;border-radius:4px}
+.mermaid svg{max-width:100%}
+</style>
+</head>
+<body>
+<h2>🔍 实训9 Slide 12 — 生成文本 + Mermaid.parse() 诊断</h2>
+
+<p>以下是从 `buildUMLMermaidText` 生成的完整 Mermaid classDiagram 文本：</p>
+<pre id="rawText" style="white-space:pre-wrap"></pre>
+
+<h3>parse() 结果：</h3>
+<div id="parseResult">⏳ 检测中...</div>
+
+<h3>Mermaid 实际渲染：</h3>
+<div class="mermaid" id="mermaidTarget"></div>
+
+<script>
+// 复制 slide 12 的 umlData
+var umlData = {
+  classes: [
+    { name: 'Doctor', type: 'entity',
+      fields: [
+        { sig: '-String id', note: '医生编号' },
+        { sig: '-String name', note: '姓名' },
+        { sig: '-String department', note: '科室' },
+        { sig: '-boolean isAvailable', note: '出诊状态' }
+      ],
+      methods: [
+        { sig: '+Doctor(id,name,dept,avail)', note: '全参构造' },
+        { sig: '+toString() String', note: 'CSV格式' },
+        { sig: '+formatDisplay() String', note: '表格显示' },
+        { sig: '+gettersAndSetters()', note: '封装访问' }
+      ]
+    },
+    { name: 'Patient', type: 'entity',
+      fields: [
+        { sig: '-String regId', note: '挂号编号' },
+        { sig: '-String name', note: '患者姓名' },
+        { sig: '-String gender', note: '性别' },
+        { sig: '-String phone', note: '联系电话' },
+        { sig: '-String doctorId', note: '医生编号' },
+        { sig: '-String department', note: '科室' },
+        { sig: '-String regTime', note: '挂号时间' }
+      ],
+      methods: [
+        { sig: '+Patient(String,String,String,String,String,String)', note: '新建挂号' },
+        { sig: '+Patient(String,String,String,String,String,String,String)', note: '读取恢复' },
+        { sig: '+toString() String', note: 'CSV格式' },
+        { sig: '+formatDisplay() String', note: '表格显示' }
+      ]
+    },
+    { name: 'HospitalSystem', type: 'business',
+      fields: [
+        { sig: '-ArrayList doctors', note: '医生集合' },
+        { sig: '-ArrayList records', note: '挂号记录' },
+        { sig: '-String DOCTOR_FILE', note: 'doctors.txt' },
+        { sig: '-String PATIENT_FILE', note: 'patients.txt' }
+      ],
+      methods: [
+        { sig: '+loadDoctors() void', note: '文件→集合' },
+        { sig: '+showAllDoctors() void', note: 'F01' },
+        { sig: '+registerPatient(Patient) int', note: 'F04 核心逻辑' },
+        { sig: '+showAllRecords() void', note: 'F05' },
+        { sig: '+savePatients() void', note: '集合→文件' }
+      ]
+    },
+    { name: 'TestSystem', type: 'client',
+      fields: [
+        { sig: '-Scanner sc', note: '键盘输入' },
+        { sig: '-HospitalSystem hs', note: '业务系统' }
+      ],
+      methods: [
+        { sig: '+main(String[]) void', note: '程序入口' },
+        { sig: '+run() void', note: '主循环' },
+        { sig: '+printMenu() void', note: '显示菜单' },
+        { sig: '+handleRegister() void', note: 'F04处理' },
+        { sig: '+handleShowDoctors() void', note: 'F01处理' }
+      ]
+    },
+    { name: 'BufferedReader', type: 'interface',
+      stereotype: '<<java.io>>',
+      fields: [],
+      methods: [
+        { sig: '+BufferedReader(Reader in)', note: '包装字符流' },
+        { sig: '+readLine() String', note: '读取一行' },
+        { sig: '+close() void', note: '关闭流' }
+      ]
+    },
+    { name: 'PrintWriter', type: 'interface',
+      stereotype: '<<java.io>>',
+      fields: [],
+      methods: [
+        { sig: '+PrintWriter(Writer out)', note: '包装字符流' },
+        { sig: '+println(String) void', note: '写入一行' },
+        { sig: '+close() void', note: '关闭流' }
+      ]
+    },
+    { name: 'Scanner', type: 'interface',
+      stereotype: '<<java.io>>',
+      fields: [],
+      methods: [
+        { sig: '+Scanner(InputStream in)', note: '键盘输入' },
+        { sig: '+nextLine() String', note: '读取一行' },
+        { sig: '+nextInt() int', note: '读取整数' }
+      ]
+    }
+  ],
+  calls: [
+    { from: 'TestSystem', to: 'HospitalSystem', desc: '调用(三层架构)' },
+    { from: 'TestSystem', to: 'Scanner', desc: '读取输入' },
+    { from: 'HospitalSystem', to: 'Doctor', desc: '聚合(ArrayList)' },
+    { from: 'HospitalSystem', to: 'Patient', desc: '依赖(创建对象)' },
+    { from: 'HospitalSystem', to: 'BufferedReader', desc: '读取文件' },
+    { from: 'HospitalSystem', to: 'PrintWriter', desc: '写入文件' }
+  ]
+};
+
+// 复制 buildUMLMermaidText 函数
+function buildUMLMermaidText(data) {
+  if (!data || !data.classes) return '';
+  var lines = ['classDiagram'];
+  data.classes.forEach(function(cls) {
+    lines.push('    class ' + cls.name + ' {');
+    if (cls.stereotype) {
+      lines.push('        <<' + cls.stereotype.replace(/<</g, '').replace(/>>/g, '').trim() + '>>');
+    }
+    cls.fields.forEach(function(f) {
+      var sig = f.sig.replace(/\b(static|final|abstract|volatile|transient)\b/g, '').replace(/\s+/g, ' ').trim();
+      sig = sig.replace(/\//g, '&#47;');
+      lines.push('        ' + sig);
+    });
+    cls.methods.forEach(function(m) {
+      var sig = m.sig;
+      sig = sig.replace(/\//g, '&#47;');
+      sig = sig.replace(/\(([^)]*)\)/g, function(match, params) {
+        if (!params.trim()) return '()';
+        var types = params.split(',').map(function(p) {
+          var t = p.trim().split(/\s+/)[0].replace(/\[\]/g, '');
+          return t;
+        });
+        return '(' + types.join(',') + ')';
+      });
+      lines.push('        ' + sig);
+    });
+    lines.push('    }');
+  });
+  if (data.calls) {
+    data.calls.forEach(function(c) {
+      lines.push('    ' + c.from + ' --> ' + c.to + ' : ' + c.desc);
+    });
+  }
+  var fullText = lines.join('\n');
+  return fullText || 'classDiagram\n    class Test {\n        +String name\n    }';
+}
+
+var text = buildUMLMermaidText(umlData);
+document.getElementById('rawText').textContent = text;
+
+// 1. 先 parse 看是否报错
+mermaid.initialize({ startOnLoad: false, theme: 'dark' });
+mermaid.parse(text).then(function(result) {
+  document.getElementById('parseResult').innerHTML = '<div class="ok">✅ parse() 成功</div><pre>' + JSON.stringify(result, null, 2) + '</pre>';
+}).catch(function(err) {
+  document.getElementById('parseResult').innerHTML = '<div class="err">❌ parse() 失败</div><pre>' + (err.message || err) + '</pre>';
+});
+
+// 2. 尝试渲染
+var renderId = 'diag-uml-' + Date.now();
+mermaid.render(renderId, text).then(function(result) {
+  document.getElementById('mermaidTarget').innerHTML = result.svg;
+}).catch(function(err) {
+  document.getElementById('mermaidTarget').innerHTML = '<div class="err">❌ 渲染失败: ' + (err.message || err) + '</div>';
+});
+</script>
+</body>
+</html>

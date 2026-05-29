@@ -1,0 +1,11 @@
+第五个知识点——资源关闭与try-with-resources。
+
+数据库连接、语句、结果集，这些都是有限资源。每个连接都在数据库服务器上占用一个线程和一段内存，用完了不关，服务器资源很快就会被耗尽。生产环境中常见的"Too many connections"错误，很多时候就是因为代码里忘了关闭连接。
+
+在JDK 7之前，我们只能在finally块里手动关闭资源。代码非常啰嗦——先判断是不是null，再调close，close自己还要套一层try-catch，因为close也会抛异常。如果三个资源都要关，十几行代码就没了。
+
+JDK 7引入了一个非常好用的语法糖——try-with-resources。你只需要在try后面的括号里声明资源，Java会自动按声明逆序调用close。不管是正常执行完还是抛了异常，close都会被调用到，不会遗漏。
+
+来看对比。左边是推荐写法：try(Connection conn = ...; PreparedStatement ps = ...; ResultSet rs = ...) 里面直接写业务逻辑，不需要任何close调用。右边是传统写法：finally加三层if判断加三层try-catch，光是关资源的代码就占了十几行，而且很容易漏掉某个资源的关闭。
+
+所以实训11里面，所有CRUD方法统一使用try-with-resources。这是现代JDBC编程的标准写法，希望大家从入门第一天就养成这个习惯。

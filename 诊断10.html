@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><title>JS诊断</title></head>
+<body style="font:16px sans-serif;padding:20px;background:#111;color:#eee">
+<h2>🔍 JS 文件加载诊断</h2>
+<div id="log"></div>
+<script>
+var logEl = document.getElementById('log');
+function log(msg, color) {
+  var d = document.createElement('div');
+  d.textContent = msg;
+  if (color) d.style.color = color;
+  logEl.appendChild(d);
+}
+
+// 计时器：看看多久能检测到 slidesReady
+var checkCount = 0;
+var timer = setInterval(function() {
+  checkCount++;
+  var hasReady = typeof window._slidesReady !== 'undefined';
+  var hasSlides = typeof window.slides !== 'undefined';
+  var hasSub = typeof window.slideSubtitles !== 'undefined';
+  log('[' + (checkCount*0.5) + 's] _slidesReady=' + window._slidesReady + ' slides=' + (hasSlides ? '✅' : '❌') + ' subtitles=' + (hasSub ? '✅' : '❌'), hasReady ? '#8f8' : '#f88');
+  if (hasReady || checkCount > 20) { clearInterval(timer); log('--- 诊断结束 ---', '#aaa'); }
+}, 500);
+</script>
+<script src="实训10_课堂演示.js?v=RAND"></script>
+</body></html>

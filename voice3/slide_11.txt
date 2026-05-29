@@ -1,4 +1,7 @@
-来看类设计。
-上页展示的是UML类图。整个程序有三个核心类：Item实体类，ShoppingCart业务类，和TestSystem测试类。
-Item类属于数据层，它封装了商品的编号、名称、价格和数量四个私有字段。ShoppingCart类属于业务层，它持有ArrayList商品集合，提供了完整的增删改查方法。TestSystem是表现层，负责菜单循环和用户交互。
-从类图中可以清楚地看到三层架构的依赖关系。
+现在来看类设计。这一页展示的是UML类图。
+
+整个程序有三个核心类：Item实体类、ShoppingCart业务类和TestSystem测试类。Item类属于数据层，它封装了商品的编号、名称、单价和数量四个私有字段。ShoppingCart类属于业务层，它持有ArrayList商品集合，提供了完整的增删改查方法。TestSystem是表现层，负责菜单循环和用户交互。
+
+从类图中可以清晰地看到三层架构的依赖关系。Entity层在最底层，Service层依赖Entity层，UI层依赖Service层。上层调用下层，下层不依赖上层——这就是三层架构的核心思想。
+
+好，继续看类设计的下一部分。

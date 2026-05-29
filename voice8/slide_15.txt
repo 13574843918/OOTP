@@ -1,0 +1,5 @@
+好，现在开始动手编码。第一步，创建项目和包结构。
+打开IDEA，新建一个Java项目，包名叫 com.swingdemo，在里面创建 SwingDemo 类。
+接下来，我们来实现F01——创建第一个窗口。代码其实很简单，就几行：创建一个 JFrame 对象，设置标题为"我的第一个Swing窗口"，设置大小为400×300像素，设置关闭操作为 EXIT_ON_CLOSE，调用 setLocationRelativeTo(null) 让窗口居中，最后调用 setVisible(true) 显示窗口。
+这里要特别提醒一下：import javax.swing.*; 这个导入语句不能少，因为 JFrame 就在 javax.swing 包里面。
+运行之后，你会看到一个400×300的窗口出现在屏幕中央，标题栏显示"我的第一个Swing窗口"，点击关闭按钮，程序就退出了。恭喜你——你的第一个桌面图形界面程序就这么诞生了！
